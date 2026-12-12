@@ -1,14 +1,106 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script id="luux-offline-client">
+// Web build only. The single-file HTML already includes all assets.
+window.luuxOfflineReady=(async()=>{
+ if(!isSecureContext||!('serviceWorker' in navigator))return null
+ const here=new URL('.',location.href)
+ const city=here.pathname.endsWith('/3d/')
+ const base=city?new URL('../',here):here
+ const manager=navigator.serviceWorker
+ const script=new URL('sw.js',base).href
+ const own=()=>manager.controller?.scriptURL===script?manager.controller:null
+ const current=own()
+ const register=manager.register(script,{scope:base.href,updateViaCache:'none'}).catch(()=>null)
+ if(current)return current
+ // First visit: gate the costly requests on control, with an online fallback.
+ const worker=await Promise.race([
+  new Promise(resolve=>{
+   const listen=()=>{if(own()){manager.removeEventListener('controllerchange',listen);resolve(own())}}
+   manager.addEventListener('controllerchange',listen)
+   listen()
+   register.then(reg=>{if(!reg)resolve(null)})
+  }),
+  new Promise(resolve=>setTimeout(()=>resolve(null),5500))
+ ])
+ if(city&&worker)worker.postMessage({action:'city'},[new MessageChannel().port2])
+ return worker
+})().catch(()=>null)
+document.addEventListener('DOMContentLoaded',()=>{
+ const manual=document.querySelector('#manual .manual-body')
+ if(!manual)return
+ const section=document.createElement('section')
+ section.style.cssText='padding:0 0 16px;border-bottom:1px solid #39404e;margin-bottom:18px'
+ section.innerHTML='<h3>오프라인 사용</h3><p>열어 본 사진과 3D 모델을 이 브라우저에 자동 저장합니다. 원본 크기 출력까지 인터넷 없이 사용하려면 전체 저장을 선택하세요.</p><button id="saveOffline" class="primary" style="padding:0 16px;margin-top:10px;min-height:36px" disabled>전체 저장</button><p id="cacheInfo" role="status" style="color:#b8ccff">저장 상태 확인 중…</p>'
+ manual.prepend(section)
+ const button=section.querySelector('button'),info=section.querySelector('#cacheInfo')
+ let busy=false
+ async function request(save){
+  if(busy)return
+  busy=button.disabled=true
+  const worker=await window.luuxOfflineReady||navigator.serviceWorker?.controller
+  if(!worker){
+   info.textContent='오프라인 저장을 사용할 수 없습니다. 인터넷 연결과 브라우저 설정을 확인하세요.'
+   busy=false;return
+  }
+  const channel=new MessageChannel()
+  const mb=n=>Math.max(.1,n/1e6).toFixed(1)+' MB'
+  let timer
+  const close=()=>{
+   channel.port1.close()
+   busy=false;clearTimeout(timer)
+  }
+  function renew(){
+   clearTimeout(timer)
+   timer=setTimeout(()=>{close();button.disabled=false;info.textContent='저장 상태를 확인하지 못했습니다. 다시 시도해 주세요.'},90000)
+  }
+  renew()
+  channel.port1.onmessage=({data:d})=>{
+   renew()
+   if(d.error){
+    close();button.disabled=false;button.textContent='다시 저장'
+    info.textContent='일부 파일을 저장하지 못했습니다. 네트워크와 남은 공간을 확인하세요.'
+    return
+   }
+   if(!d.done){
+    button.textContent='저장 중 · '+Math.floor(100*(d.total-d.remaining)/d.total)+'%'
+    info.textContent='완료될 때까지 이 탭을 열어 두세요.'
+    return
+   }
+   close()
+   button.disabled=!d.remaining
+   button.textContent=d.remaining?'전체 저장 · '+mb(d.remaining):'전체 저장 완료 ✓'
+   info.textContent=d.remaining?'전체 '+mb(d.total)+' 중 '+mb(d.total-d.remaining)+' 저장됨':'사진 6장과 원본 출력, 3D를 오프라인에서 사용할 수 있습니다.'
+  }
+  worker.postMessage({action:save?'save':'status'},[channel.port2])
+ }
+ button.addEventListener('click',()=>request(true))
+ document.getElementById('help').addEventListener('click',()=>request(false))
+})
+</script>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#e7eff7">
  <meta name="description" content="동아미디어센터와 일민미술관을 중심으로 청계천로 1 주변 반경 200m를 둘러보는 3D 도시 모형">
  <link rel="icon" href="./assets/mark.svg">
  <title>청계천로 1 · LUUX 시점과 서울의 하루</title>
-  <script type="module" crossorigin src="./assets/index-C6puEX54.js"></script>
+  <script type="module">await window.luuxOfflineReady;await import("./assets/index-C6puEX54.js")</script>
   <link rel="stylesheet" crossorigin href="./assets/index-CQpumaIp.css">
+ <style>
+  .map-credits{position:fixed;display:flex;align-items:center;gap:8px;left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none}
+  .map-credits .attribution{position:static;pointer-events:auto}
+  .luux-credit{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;background:#101622ee;color:#e0e7f4;border:1px solid #97acc84d;font:600 10px/1.1 Arial,sans-serif;letter-spacing:.085em;word-spacing:1px;white-space:nowrap}
+  .luux-credit:before{content:"";width:10px;height:10px;border-radius:50%;background:#9fbaff;mask:radial-gradient(circle at 73% 31%,transparent 43%,#000 47%)}
+  body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}
+  @media(max-width:760px){
+   .luux-credit{font-size:9px;letter-spacing:.04em;padding:5px 8px;gap:5px}
+   .map-credits{gap:5px;right:5px;left:max(6px,env(safe-area-inset-left))}
+   .map-credits .attribution{font-size:9px;text-align:center;line-height:1.1;white-space:normal}
+   body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}
+  }
+  @media(max-width:365px){.luux-credit{font-size:8px;letter-spacing:0;word-spacing:0;padding:5px}}
+ </style>
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -148,7 +240,7 @@
   <button id="hideUI" class="panel hide-ui" aria-label="메뉴 숨기기" title="메뉴 숨기기 (H)"><i data-icon="eyeoff"></i></button>
  </div>
  <button id="showUI" class="panel hide-ui" aria-label="메뉴 표시" title="메뉴 표시 (H)" hidden><i data-icon="eye"></i></button>
- <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+ <div class="map-credits"><div class="luux-credit">2027 / LEE JUNGHO / LUNARGRAPHICS</div><a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
  <div role="status" aria-live="polite" id="toast" hidden></div>
  <div role="alert" id="error" class="panel" hidden><h2>장면을 열 수 없습니다</h2><p id="error-message"></p><button id="reload">다시 불러오기</button></div>
  <noscript>이 3D 모형을 보려면 자바스크립트와 WebGL 2를 지원하는 브라우저가 필요합니다.</noscript>

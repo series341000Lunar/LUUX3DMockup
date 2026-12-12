@@ -9,6 +9,20 @@
  <title>청계천로 1 · LUUX 시점과 서울의 하루</title>
   <script type="module" crossorigin src="./assets/index-C6puEX54.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CQpumaIp.css">
+ <style>
+  .map-credits{position:fixed;display:flex;align-items:center;gap:8px;left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none}
+  .map-credits .attribution{position:static;pointer-events:auto}
+  .luux-credit{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;background:#101622ee;color:#e0e7f4;border:1px solid #97acc84d;font:600 10px/1.1 Arial,sans-serif;letter-spacing:.085em;word-spacing:1px;white-space:nowrap}
+  .luux-credit:before{content:"";width:10px;height:10px;border-radius:50%;background:#9fbaff;mask:radial-gradient(circle at 73% 31%,transparent 43%,#000 47%)}
+  body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}
+  @media(max-width:760px){
+   .luux-credit{font-size:9px;letter-spacing:.04em;padding:5px 8px;gap:5px}
+   .map-credits{gap:5px;right:5px;left:max(6px,env(safe-area-inset-left))}
+   .map-credits .attribution{font-size:9px;text-align:center;line-height:1.1;white-space:normal}
+   body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}
+  }
+  @media(max-width:365px){.luux-credit{font-size:8px;letter-spacing:0;word-spacing:0;padding:5px}}
+ </style>
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -148,7 +162,7 @@
   <button id="hideUI" class="panel hide-ui" aria-label="메뉴 숨기기" title="메뉴 숨기기 (H)"><i data-icon="eyeoff"></i></button>
  </div>
  <button id="showUI" class="panel hide-ui" aria-label="메뉴 표시" title="메뉴 표시 (H)" hidden><i data-icon="eye"></i></button>
- <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+ <div class="map-credits"><div class="luux-credit">2027 / LEE JUNGHO / LUNARGRAPHICS</div><a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
  <div role="status" aria-live="polite" id="toast" hidden></div>
  <div role="alert" id="error" class="panel" hidden><h2>장면을 열 수 없습니다</h2><p id="error-message"></p><button id="reload">다시 불러오기</button></div>
  <noscript>이 3D 모형을 보려면 자바스크립트와 WebGL 2를 지원하는 브라우저가 필요합니다.</noscript>

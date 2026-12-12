@@ -3,6 +3,7 @@
 import {readFileSync,writeFileSync,appendFileSync,readdirSync,mkdirSync,cpSync,copyFileSync,statSync,existsSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {build} from 'vite'
+import {cacheBuild} from './cache-build.mjs'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const read=p=>readFileSync(p,'utf8')
@@ -71,3 +72,4 @@ if(!process.argv.includes('--web')){
  appendFileSync(offline,'<script>'+protect(read(dist+'app.js'))+'</script>\n</body></html>')
  console.log('Standalone',statSync(offline).size)
 }
+cacheBuild(dist)

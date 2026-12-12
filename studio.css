@@ -339,5 +339,17 @@ body.saving main,body.saving .mast{pointer-events:none}
 @media(max-width:760px){#quickOutput{display:inline-flex;color:#b0c3ff}}
 @media(max-height:830px){#gradeControls{padding:8px 12px 9px;margin-bottom:9px}.gradeRange{margin-top:6px}}
 .credit-link{display:inline-block;margin-top:12px;text-decoration:none;font-size:13px;color:#a5bfff}
+.luux-credit{position:fixed;z-index:4;left:max(14px,env(safe-area-inset-left));bottom:calc(7px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;background:#101622ee;color:#e0e7f4;border:1px solid #97acc84d;font:600 10px/1.1 Arial,sans-serif;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;pointer-events:none}
+.luux-credit:before{content:"";width:10px;height:10px;border-radius:50%;background:#9fbaff;mask:radial-gradient(circle at 73% 31%,transparent 43%,#000 47%)}
+body[data-page=home] .luux-credit{left:var(--gutter);bottom:calc(16px + env(safe-area-inset-bottom))}
+body[data-page=home] #home{padding-bottom:max(65px,9vh)}
+body[data-page=city] .luux-credit{display:none}
+body[data-page=legacy] .workarea{padding-bottom:30px}
+body[data-page=legacy] #shots{padding-bottom:12px}
+@media(max-width:760px){
+ .luux-credit{font-size:9px;letter-spacing:.05em;padding:5px 9px}
+ body[data-page=legacy] .workarea{padding-bottom:0}
+ body[data-page=legacy] #legacy{margin-bottom:calc(34px + env(safe-area-inset-bottom))}
+}
 
 
