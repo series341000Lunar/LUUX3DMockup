@@ -1,0 +1,23 @@
+{
+  "errors": [],
+  "network": [],
+  "views": [
+    "front75f",
+    "back75f",
+    "supports",
+    "squarePlan",
+    "hotelPlan"
+  ],
+  "raw": [
+    "mockNight",
+    20.55,
+    false,
+    true,
+    true,
+    false,
+    0.56,
+    0.56
+  ],
+  "manual": 17.066666666666666,
+  "success": true
+}

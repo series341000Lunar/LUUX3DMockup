@@ -33,7 +33,12 @@
     <button disabled data-view="museum">일민미술관</button>
     <button disabled data-view="creek">청계천</button>
     <button disabled data-view="city">조감도</button>
+    <button disabled data-view="front75f">Front 75F</button>
+    <button disabled data-view="back75f">Back</button>
+    <button disabled id="play">15초 재생</button>
     <button disabled id="night">야간</button>
+    <button disabled id="plain" aria-pressed="false">주변 단색</button>
+    <button disabled id="reflect" aria-pressed="true">반사</button>
    </nav>
   </header>
   <div id="city"><div id="progress">3D 모형을 준비하고 있습니다</div></div>
@@ -50,10 +55,17 @@
     viewer.view(b.dataset.view);
     for(const item of document.querySelectorAll('[data-view]'))item.setAttribute('aria-pressed',String(item===b))
    };
-   document.getElementById('night').onclick=e=>{
-    viewer.setNight(!viewer.settings.night);
-    e.currentTarget.textContent=viewer.settings.night?'주간':'야간'
-   };
+   const el=id=>document.getElementById(id);
+   el('play').onclick=()=>viewer.settings.running?viewer.pause():viewer.play(15);
+   el('night').onclick=()=>viewer.setNight(!viewer.settings.night);
+   el('plain').onclick=()=>viewer.monochrome(!viewer.settings.contextWhite);
+   el('reflect').onclick=()=>viewer.reflections(!viewer.settings.reflections);
+   viewer.onChange(s=>{
+    el('play').textContent=s.running?'일시 정지':'15초 재생';
+    el('night').textContent=s.night?'주간':'야간';
+    el('plain').setAttribute('aria-pressed',String(s.contextWhite));
+    el('reflect').setAttribute('aria-pressed',String(s.reflections))
+   });
    window.exampleViewer=viewer;
   }catch(e){progress.textContent=e.message;console.error(e)}
  </script>

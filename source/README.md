@@ -1,150 +1,176 @@
-# 청계천로 1 · Three.js 도시 모형
+# 청계천로 1 · Three.js 도시 모형 2.0
 
-동아미디어센터와 일민미술관을 중심으로 서울 종로구 청계천로 1의 반경 200 m를 재구성했습니다. 기존 프리비즈 모델은 크기 확인에만 사용했습니다. 배포 모델의 형상과 UV는 사진과 공개 도면을 참고해 새로 작성한 Three.js 코드로 만듭니다. 현장 사진을 외벽에 투영하지 않았습니다.
+서울특별시 종로구 청계천로 1의 동아미디어센터와 일민미술관, 반경 200 m의 주변 거리, 세종대로 사거리, 광화문광장 남단, 청계광장과 청계천을 한 장면으로 제작했습니다. 하늘과 조명, 창문 반사, 카메라 프레임, 미디어 입력 및 전개도 저장은 Three.js 뷰어에서 동작합니다.
 
 ## 바로 열기
 
-**`Cheonggye_200m.html`** 을 Chrome이나 Edge에서 엽니다. 네트워크 연결이나 서버가 필요 없습니다. 웹에 게시하려면 **`Seoul200_Web.zip`** 을 풀고 내용물 전체를 같은 경로 구조로 올립니다. 배포용 `dist/index.html`은 HTTP 또는 HTTPS로 열어야 합니다.
+- **PC에서 확인할 때**는 `Cheonggye_200m.html`을 Chrome 또는 Edge에서 직접 엽니다. WebGL 2와 하드웨어 가속이 필요합니다. 모델, 글꼴, 코드, 미리보기와 전광판 가이드를 한 파일에 포함했습니다.
+- **웹에 게시할 때**는 `Seoul200_Web.zip`을 풀어 파일 구조를 유지하고 해당 폴더를 정적 호스팅에 올립니다. 시작 페이지는 `index.html`, 삽입 예시는 `example.html`입니다. 작업 폴더 안에서는 `dist/`가 동일한 구성입니다. `dist/index.html`을 파일 방식으로 열 때는 모듈과 모델의 로컬 경로에 브라우저 제한이 생깁니다.
+- **연출을 먼저 볼 때**는 `previews/Seoul_July15.mp4`를 재생합니다. 대표 전경에서 14시 30분부터 21시 30분까지 진행되는 15초 영상입니다. 1920×1080, H.264, 24fps, 무음입니다.
+- **시간별 비교**는 `previews/DayNight_web.jpg`에서 봅니다. `node tools/dayline.mjs`로 동일 구도의 세 가지 시간대를 나란히 출력할 수 있습니다.
+- **정지 화면**은 `Seoul200_Previews.zip`에 37장 있습니다. 01·13·14는 같은 전경의 낮·저녁·밤, 16·17·33은 단색과 반사 비교, 18–21은 보행 시점, 22는 지지 구조, 23–27은 카메라 보정 예시, 36·37은 두 보도 구역의 수직 조감입니다.
+- 편집용 GLB는 `models/`, 웹 코드와 모델 생성 자료는 `Seoul200_Source.zip`, 전광판 작업용 가이드와 카메라 정보는 `LUUX_Templates.zip`에 있습니다. 배포용 ZIP에는 참고 사진이나 원본 C4D 장면이 들어 있지 않습니다.
 
-| 용도 | 파일 |
-| --- | --- |
-| 오프라인 3D 뷰어 | `Cheonggye_200m.html` (약 47.3 MB) |
-| 정적 호스팅 | `dist/` 또는 `Seoul200_Web.zip` |
-| 기존 사이트에 넣는 예제 | `dist/example.html`, `dist/seoul200.js` |
-| 두 건물 통합 | `models/Landmarks.glb` (약 61.7 MB) |
-| 동아미디어센터 단독 | `models/Donga.glb` (약 38.0 MB) |
-| 일민미술관 단독 | `models/Ilmin.glb` (약 24.1 MB) |
-| 전체 지구, 편집용 | `models/Cheonggye_200m.glb` (약 210.7 MB) |
-| 주간·야간·상세 렌더 16장 | `previews/`의 3,840 × 2,400 JPG |
-| 코드와 재생성 데이터 | `Seoul200_Source.zip` |
-| 모델과 배포 파일 검사 | `checks/summary.json`, `checks/validation.json`, `checks/placement.json` |
+## 시간과 조명
 
-이 표는 전체 작업 폴더를 기준으로 합니다. 소스 압축본에는 개발에 필요한 파일과 웹용 모델이 들어 있습니다. 웹 배포 ZIP에는 정적 사이트 운영에 필요한 파일만 들어 있습니다.
+서울 **2026년 7월 15일 KST**로 고정했습니다. 연도는 작업 연도를 적용했습니다. 브라우저의 현지 시각이나 컴퓨터 시계가 바뀌어도 태양의 위치는 같습니다.
 
-## 조작과 외관 확인
+1. 화면 왼쪽 위에서 재생 시간 3·5·10·15·20·30·45·60·90·120·180·300초 중 하나를 선택합니다. 기본값은 30초입니다.
+2. **재생**은 현재 진행 위치에서 이어집니다. 원형 화살표를 누르면 14시 30분부터 다시 시작합니다. 왕복 반복을 켜면 21시 30분에서 시간을 되돌립니다. 초 단위 설정은 편도에 적용됩니다.
+3. **슬라이더**는 05시부터 23시까지 1분 단위로 움직입니다. 재생 도중에 조작하면 자동 진행을 멈춥니다. 낮·저녁·밤 버튼은 각각 14시 30분, 19시 40분, 21시 30분으로 이동합니다. 하단 숫자를 누르면 일출, 남중, 일몰, 23시로 이동합니다.
+4. 일몰 근처에서 천천히 진행되도록 시간의 재생 속도를 조정했습니다. 화면에 표시된 매 시각의 태양 방위각과 고도는 같은 천문 계산식을 사용합니다. 방위각은 진북 0°부터 동쪽으로 증가합니다.
 
-- 왼쪽 드래그로 회전하고 오른쪽 드래그로 이동합니다. 휠로 확대하고 원하는 부위를 더블클릭하면 그곳으로 회전 중심이 이동합니다. 터치 화면에서는 한 손가락으로 회전하고 두 손가락으로 이동하거나 확대합니다.
-- 아래 카메라 7개로 전경·미디어센터·미술관·광장·청계천·모전교·조감도를 볼 수 있습니다. **상세 시점**에는 커튼월, 미술관 입구, 옥상, 광화문 사거리, 수직 조감도가 있습니다.
-- **레이어 → 두 건물만 보기**로 주변 맥락을 숨길 수 있습니다. **전광판과 지지 구조**를 끄면 가려진 외벽이 보입니다. 이 상태는 외벽 검토용입니다. 과거 특정 시점의 철거 전 입면을 복원한 기록이 아닙니다.
-- **두 건물 백색 모형**으로 부재의 돌출·함몰을 살펴볼 수 있습니다. **전체 표시**는 모든 레이어와 기본 재질을 복구합니다.
-- **반경 200 m 표시**는 수평 기준선을 모형 위에 겹쳐 그립니다. 건물이 경계를 가려도 범위를 읽을 수 있습니다.
-- **전광판**에서 각각 이미지 또는 음소거 반복 영상을 적용합니다. 브라우저가 지원하는 JPG, PNG, WebP, AVIF, MP4, WebM을 사용합니다. 파일을 서버로 올리지 않으며 새로 고치면 예시 화면으로 돌아갑니다.
-- 카메라 아이콘은 긴 변이 최대 3,840 px인 PNG를 저장합니다. 메뉴는 제외하고 지도 출처를 포함합니다.
-- 단축키는 `1`~`7` 시점, `R` 현재 시점 복귀, `H` 메뉴, `D` 주야간, `L` 레이어, `M` 전광판, `P` 저장, `F` 전체 화면, `I` 정보, `Esc` 패널 닫기입니다.
+주소 기준점에서 계산한 일출은 05시 22분, 남중은 12시 38분, 일몰은 19시 53분입니다. 해의 중심 고도 −0.833°를 일출과 일몰에 적용했습니다. 주변 건물에 가려 직사광이 사라지는 시점은 위치마다 다릅니다. [NOAA 계산식](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF)과 [서울 일출·일몰표](https://sunrise-sunset.org/kr/seoul/2026)를 참고했습니다.
 
-## 기존 사이트에 삽입
+주간·석양·야간의 하늘과 도시 반사를 보간하며 직사광과 그림자는 시각에 따라 움직입니다. 제공된 낮·저녁·야간 및 조감 사진과 비교해 하늘, 유리, 실내 창문, 글자, 미술관 벽면, 전조등, 신호등, 가로등과 청계천의 색을 조정했습니다. 기상 상황, 광도, 실제 점등 스케줄은 시각화를 위해 근사했습니다.
 
-아래 예시는 배포 ZIP을 사이트의 `/seoul200/` 아래에 푼 경우입니다. 전용 서버 프로그램이나 외부 API 키는 사용하지 않습니다. 스크립트와 폰트, 모델을 모두 같은 도메인에서 제공합니다.
+## 보기와 조작
 
-### iframe
+| 메뉴 | 동작 |
+|---|---|
+| 레이어 → 주변 단색 모형 | 동아미디어센터와 일민미술관의 세부 재질을 유지하고 주변 건물·지면·하천·시설물·차량·사람을 단색으로 전환합니다. 로우폴리 수목도 함께 켭니다. |
+| 레이어 → 로우폴리 수목 | 각각의 기존 식재 위치에서 나무와 관목을 각진 형상으로 바꿉니다. 단색 여부와 독립해 바꿀 수 있습니다. |
+| 레이어 → 하늘·도시 반사 | 두 모드에서 유리와 물의 환경 반사를 끌 수 있습니다. 끄면 단순한 색조만 남습니다. 하늘과 직사광은 유지합니다. |
+| 레이어 → 두 건물만 보기 | 주변을 감추고 두 건물의 재질을 유지합니다. 두 건물 백색 모형은 별도 스위치입니다. |
+| 레이어 → LUUX 화면과 캐비닛 | 전광판의 발광면과 캐비닛을 감춰 뒤쪽 트러스와 점검로를 노출합니다. 전광판과 지지 구조 전체도 별도로 감출 수 있습니다. |
+| LUUX 시점 | 보정 카메라 2개, 사진 카메라 4개, 두 보행 구역의 시점과 조감도, 전광판 지지 구조에 바로 접근합니다. |
+| 마우스와 터치 | 왼쪽 드래그로 회전, 오른쪽 드래그로 이동, 휠로 확대·축소, 더블클릭으로 회전 중심 변경. 터치는 한 손가락으로 회전하고 두 손가락으로 이동하거나 확대합니다. |
+
+단축키는 `V` LUUX 시점, `M` 전광판, `L` 레이어, `P` 현재 화면 PNG, `R` 현재 시점 초기화, `H` 도구 숨김, `F` 전체 화면, `D` 낮·밤 전환, `I` 정보, `1`부터 `7`까지 대표 시점입니다. 모바일에서는 도구 아이콘을 누릅니다.
+
+## LUUX 이미지와 영상
+
+**전광판**에서 입력 형식을 선택하고 동아미디어센터의 **파일 선택**을 누릅니다. 원본은 해당 브라우저에서만 읽고 전송하지 않습니다. JPG, PNG, WebP, 브라우저에서 해독 가능한 MP4와 WebM을 권장합니다. 동영상은 음소거 상태로 반복 재생되며 일시 정지할 수 있습니다. 새로 고치면 기본 화면으로 돌아갑니다.
+
+| 입력 | 기준 해상도 | GLB 속성 | 쓰임 |
+|---|---:|---|---|
+| 일반 전개도 | 4728 × 5760 | TEXCOORD_0 | 이미 펼친 송출 형식과 일반 이미지 |
+| 아나몰픽 · Front 75F | 3000 × 3840 | TEXCOORD_3 | 원본 Front 75F 카메라 기준 작업 이미지 |
+| 아나몰픽 · Back | 2100 × 3840 | TEXCOORD_4 | 원본 Back 카메라 기준 작업 이미지 |
+| Baker UV · Front | 3000 × 3840 | TEXCOORD_1 | 이전 Baker 전면 UV 기준 |
+| Baker UV · Back | 2100 × 3840 | TEXCOORD_2 | 이전 Baker 후면 UV 기준 |
+| 일민미술관 전광판 | 3720 × 1152 | 별도 메시 | 일민미술관 옥상의 독립 전개 이미지 |
+
+- 자동 인식은 이미지 가로세로 비율로 Front 75F와 Back을 구분합니다. 같은 비율로 줄인 파일도 사용할 수 있습니다. 두 비율에 해당하지 않는 파일은 일반 전개도로 적용합니다. Baker 프로젝트에서 만든 UV에 맞출 때는 수동으로 Baker UV를 고릅니다. 완성된 4728×5760 전개도에는 일반 전개도를 지정합니다.
+- **테스트 패턴**을 눌러 보정 시점에서 원과 격자를 확인합니다. **해당 시점 보기**는 현재 입력 방식에 맞는 카메라로 이동합니다. 전광판의 모서리 때문에 다른 각도에서 이미지가 휘어 보이는 것은 아나몰픽 투영의 특성입니다.
+- **투명 가이드**를 원본 크기 그대로 편집 프로그램의 맨 위 레이어에 놓습니다. 청록색 선 안쪽이 이 모형의 해당 카메라에서 보이는 부분입니다. **흑백 마스크**에서 흰색은 LED가 보이는 영역입니다. Back은 일민미술관에 가려지는 하단도 반영했습니다. 제작 이미지 저장 전에 가이드를 숨깁니다.
+- **카메라 아이콘**은 주변 환경과 조명이 포함된 현재 구도를 PNG로 만듭니다. 보정 카메라는 중앙 테두리 안만 각각 3000×3840, 2100×3840으로 저장합니다. 사진 매칭은 3840×2560으로, 자유 시점은 화면 비율을 유지해 긴 변 3840px로 저장합니다. 기기 한도에 따라 줄어들 수 있습니다.
+- **LUUX 전개도 저장**은 현재 전광판 레이어를 조명이나 배경 없이 4728×5760 PNG로 펼칩니다. 영상은 버튼을 누른 시점의 한 프레임, 테스트 패턴을 켜 두었다면 패턴을 저장합니다. 원본의 세부 정보는 입력 해상도에 영향을 받습니다. 실제 송출 전에는 현장 기준의 색, 안전 영역, 좌표와 출력 규격을 별도로 확인하세요.
+
+## 카메라 기준과 외관의 정확도
+
+**Front 75F**와 **Back**은 SignagePrevizMaster의 기준 자세와 롤을 보존했습니다. 수직 화각은 19.778°와 18.374°입니다. 이전의 2D 합성 카메라를 3D 거리 좌표에 등록하면서, 보정 화면을 가리는 가까운 건물과 수목을 피하기 위해 두 카메라는 근거리 절단 거리를 49 m로 설정했습니다. 테두리 안이 원래 작업 프레임입니다. 드래그나 줌을 시작하면 자유 시점으로 해제되며, 원래 프레임은 시점 이름을 다시 누르거나 `R`로 되돌립니다.
+
+**Front · Front Sweet Spot · Back Photo · Back Night**는 제공된 사진 합성 프로젝트의 3대 2 구도입니다. 일부 원본 카메라의 높이가 이 모형의 포장면보다 낮거나 매우 가깝습니다. 기본으로 Sweet Spot과 두 Back 사진 시점에 한해 눈높이 좌표를 Y=1.78 m로 바꾸고 LED 기준점의 투영 위치를 유지합니다. **사진 시점 보도 높이 보정**을 끄거나 `?eye=raw`를 쓰면 원본 좌표가 적용됩니다. 사진용 카메라의 근거리 절단은 원본 기준 31 m, 보정 상태에서 약 10.7~11.9 m입니다. Back Night는 20시 33분의 청색 박명 연출로 시작합니다. 보도와 전경의 실제 가림을 검토할 때는 사거리 북서 모퉁이·코리아나호텔 앞 등 보행 시점을 사용하세요.
+
+- **공간 기준**은 WGS84 위도 37.569477583193°, 경도 126.97779641524°입니다. 1 단위는 1 m, +X는 동쪽, −Z는 북쪽, +Y는 위입니다. 반경에 걸친 건물은 건물 전체를 남겼습니다.
+- **모델 규모**는 두 주요 건물 1,386,168개 삼각형, 전체 고유 형상 4,313,238개, 인스턴스 배치 기준 15,830,641개입니다. 주변 62동, 가로수와 조경수 340그루, 관목 3,363개, 차량 258대와 보행자 288명을 포함합니다. 차량과 사람은 정적 배치입니다.
+- **외관**은 기존 건물의 치수를 참고해 새로 만들었습니다. 전광판에는 별도로 제공한 LUUX 보정 형상, Baker와 Previz UV 및 카메라를 적용했고 보행자는 제공된 C4D 인물 13종에서 변환했습니다. 세부 배경, 건물의 일부 높이와 비가시 면, 노면 표시, 수목과 시설물 위치에는 추정이 포함됩니다.
+- **전광판**은 49.25 × 60 m 전개 기준입니다. 제공한 GLB와 신고 도면 사이에서 화면의 투영과 UV는 GLB를 우선했습니다. 2025년 2월 5일자 외벽 LED미디어 구축공사 신고용 도면을 참고해 21개 단 높이, 캐비닛 3,480개, 가새 구획 580개, 점검로·사다리·팬·흡기구를 표현했습니다. 볼트와 접합 상세, 단면과 부재 배치는 시각화에 맞춘 근사입니다. 구조 계산이나 시공에는 원도면이 필요합니다.
+- **거리**는 [네이버 지도 위성뷰](https://map.naver.com/p/search/%EA%B4%91%ED%99%94%EB%AC%B8%EC%97%AD%205%EB%B2%88%EC%B6%9C%EA%B5%AC?c=18.56,0,0,1,dh)와 조감 사진을 비교해 횡단보도, 우회전 차로, 교통섬, 버스 정류장, 호텔 앞 승하차 공간을 조정했습니다. 차도 상면 −0.095 m, 보도 +0.159 m, 상세 포장재 약 +0.202 m로 두어 단차를 읽기 쉽게 강조했습니다. 사진에서 표시한 광화문광장 남단과 코리아나호텔 앞에는 입체 포장 4,589장, 점자블록, 배수구, 조경, 벤치와 도로 시설이 있습니다. 조사 측량 수치는 아닙니다.
+
+## 편집 파일
+
+| 파일 | 구성 |
+|---|---|
+| `models/Cheonggye_200m.glb` | 편집용 전체 장면. 9개 상위 그룹과 내장 텍스처 |
+| `models/Landmarks.glb` | 동아미디어센터와 일민미술관 |
+| `models/Donga.glb`, `models/Ilmin.glb` | 개별 건축물 |
+| `models/LUUX_Rig.glb` | 전광판 곡면, 외곽, 캐비닛, 지지 구조, 점검 시설과 원본 자세의 카메라 6개. 454,738개 삼각형과 UV 5세트 |
+| `models/Ground.glb`, `Stream.glb`, `City.glb`, `Streets.glb`, `Planting.glb`, `Traffic.glb`, `People.glb` | 같은 원점의 개별 레이어. 식재, 차량, 인물에는 EXT_mesh_gpu_instancing 사용 |
+
+전체 통합본에는 전광판과 건물이 이미 포함되어 있습니다. 전광판 GLB를 한 번 더 불러오면 같은 위치에 겹칩니다. 카메라만 필요하면 `CAM_` 노드를 가져오거나 `src/rigs.json`을 사용하세요. GLB만 불러오는 경우 기본 PBR 재질로 보이며 시간 변화, 창문과 물의 셰이더, 반사 스위치와 미디어 입력은 웹 코드가 담당합니다.
+
+## 웹사이트에 연결하기
+
+서버는 JavaScript 모듈을 올바른 MIME 형식으로 제공해야 합니다. `models/*.glb.gz`는 원본 gzip 바이트를 전송하거나 서버의 `Content-Encoding: gzip` 설정으로 풀어 전송할 수 있습니다. 뷰어가 gzip 헤더를 판별합니다. 이중 압축은 피합니다. 외부 CDN 호출은 없습니다. 고밀도 형상을 유지하므로 고해상도 화면과 대용량 영상은 GPU 메모리와 디코더 성능에 영향을 받습니다. 모바일 조작은 데스크톱 Chrome의 터치 에뮬레이션 환경에서 확인했습니다.
 
 ```html
-<iframe
-  title="청계천로 1의 3D 모형"
-  src="/seoul200/index.html?view=front"
-  style="display:block;width:100%;height:75vh;min-height:420px;border:0"
-  allow="fullscreen"
-  loading="lazy">
-</iframe>
+<iframe src="/seoul/index.html?view=front&play=1&seconds=30&repeat=1"
+        title="청계천로 1 3D 모형" allowfullscreen
+        style="width:100%;height:80vh;border:0"></iframe>
 ```
 
-| 매개변수 | 동작 |
-| --- | --- |
-| `?view=front` | 첫 시점 지정. `tower`, `museum`, `plaza`, `creek`, `bridge`, `city`, `detail`, `gallery`, `roof`, `north`, `map`도 가능 |
-| `?embed=1&view=museum` | 메뉴를 숨긴 상태로 미술관에서 시작. 회전·이동·확대는 가능 |
-| `?ui=0` | 메뉴를 접고 표시 버튼만 유지 |
-| `?night=1&view=front` | 야경으로 시작 |
-| `?radius=1&view=map` | 수직 조감도에서 반경 표시 |
-| `?hide=Traffic,Planting` | 차량과 수목을 숨기고 시작 |
-| `?white=1&boards=0` | 전광판과 지지 구조를 숨기고 두 건물을 백색으로 표시 |
-| `?water=0` | 수면 효과의 시간 변화 정지 |
+`?embed=1`로 조작창을 감추거나 `?ui=0`으로 숨긴 뒤 다시 펼칠 수 있습니다. 두 방식 모두 지도 기여자 표시는 유지됩니다.
 
-### JS 모듈
+| URL 뒷부분 | 초기 화면 |
+|---|---|
+| `?view=front75f&format=front75f&guide=1` | Front 75F 아나몰픽 테스트 |
+| `?view=back75f&format=back75f&guide=1` | Back 아나몰픽 테스트 |
+| `?view=mockNight` | 야간 사진 시점 |
+| `?view=mockSweet&eye=raw&time=19:40` | 원본 높이와 저녁 조명 |
+| `?view=squarePlan` · `?view=hotelPlan` | 표시한 두 장소의 수직 조감 |
+| `?view=supports` | 전광판 배후 지지 구조 |
+| `?view=front&simple=1&trees=low&reflect=0` | 주변 단색, 로우폴리 수목, 단순한 반사 |
+| `?view=city&radius=1&hide=Traffic,People` | 반경 표시, 차량·보행자 숨김 |
 
-`dist/example.html`은 실행 가능한 예제입니다. `seoul200.js`에는 필요한 Three.js 코드가 들어 있습니다. 삽입하는 요소의 높이는 0보다 크게 지정합니다.
-
-```html
-<div id="city" style="width:100%;height:70vh"></div>
-<script type="module">
-  import {mount} from '/seoul200/seoul200.js';
-  const viewer = await mount('#city', {view: 'front', night: false});
-  viewer.view('museum');
-  viewer.show('Traffic', false);
-  // 화면을 제거할 때 viewer.dispose()를 호출합니다.
-</script>
-```
-
-기존 Three.js 장면에 두 건물만 넣는 경우입니다. 원본 페이지가 이미 Three.js를 번들한다면 이 소스의 `src/seoul.js`를 같은 프로젝트에 통합하면 라이브러리 중복을 피할 수 있습니다.
+다른 페이지에 직접 넣을 때는 `dist/example.html`을 참고합니다. 삽입용 ES 모듈은 Three.js를 자체 포함합니다.
 
 ```js
-import {loadDistrict} from '/seoul200/seoul200.js';
-const {groups, screens} = await loadDistrict({layers: ['Donga', 'Ilmin']});
-scene.add(groups.Donga, groups.Ilmin);
-const panel = screens.Donga.mesh;
+import { mount, FORMATS } from './seoul200.js'
+const viewer = await mount('#city', { view: 'front', time: 14.5 })
+viewer.duration(30)
+viewer.play(30, true)
+viewer.pause()
+viewer.setTime(19 + 40 / 60)
+viewer.monochrome(true)
+viewer.lowTrees(true)
+viewer.reflections(false)
+viewer.view('front75f', false)
+viewer.format('front75f')
+viewer.guide(true)
+// 파일을 고른 뒤 적용하는 예시
+document.querySelector('input[type=file]').onchange = async event => {
+  const file = event.target.files[0]
+  if (!file) return
+  const result = await viewer.setScreen('Donga', file, 'auto')
+  viewer.view(FORMATS[result.format].camera, false)
+  const master = await viewer.masterPNG()
+  console.log(master.size)
+}
+// 페이지를 떠날 때 viewer.dispose()를 호출합니다.
 ```
 
-이 방식은 메시와 기본 PBR 재질을 가져옵니다. 카메라·조명·특수 유리 셰이더·애니메이션·출처 표시는 호스트 장면에서 구성합니다. 원본 `src/seoul.js`를 별도 번들러로 직접 이식하면 `loadDistrict`의 기본 확장자가 Vite의 `import.meta.env.PROD`에 따라 달라집니다. 완성된 배포 모듈은 같은 폴더의 `models/*.glb.gz`를 사용합니다.
+`mount`의 컨테이너는 표시할 높이가 필요합니다. 일반 뷰어에서는 `window.seoul200`으로 같은 API를 쓸 수 있습니다. `show('People', false)`, `boards(false)`, `face(false)`, `eyeLevel(false)`, `repeat(true)`, `png(3840)`, `clearScreen('Donga')`를 지원합니다. 장면만 따로 불러올 때는 `loadDistrict({layers:['Donga','Ilmin']})`이 Three.js 그룹과 전광판 재질을 반환합니다. 직접 구성한 페이지에도 지도 기여자 표시와 라이선스 링크를 유지하세요.
 
-### 호스팅 점검
+## 소스 재생성
 
-상대경로를 사용하므로 하위 폴더에도 배포할 수 있습니다. `models`와 `assets`의 대소문자, `licenses`, `district.json`, `credits.txt`를 유지합니다. `.glb.gz`를 바이너리로 전달하면 뷰어가 gzip을 해제합니다. 서버가 `Content-Encoding: gzip`으로 전송해 브라우저가 이미 해제한 응답도 처리합니다. JavaScript 모듈은 JavaScript MIME 형식으로 제공해야 합니다. 사이트 보안 정책에서 WebAssembly 또는 blob 미디어를 제한한 경우 해당 사이트 정책에서 사용 가능 여부를 확인합니다.
-
-정적 모델 8개의 합산 gzip 전송량은 약 33.7 MB입니다. 폴리곤을 생략하지 않으며 메시 압축과 인스턴싱을 사용합니다. 데스크톱 WebGL 2 환경을 권장합니다. 작은 화면에서 UI를 확인했지만 실제 모바일 기기의 메모리나 프레임률은 보증하지 않습니다.
-
-## 좌표와 정밀도
-
-- 원점은 청계천로 1의 [주소 좌표](https://jusoga.com/b/1111012300101590001017415/서울특별시-종로구-청계천로-1-서린동)인 WGS84 북위 37.569477583193°, 동경 126.97779641524°입니다. 이를 중심으로 한 국지 방위정거리 투영을 사용합니다.
-- Three.js 1단위가 1 m입니다. +X는 동쪽, -Z는 북쪽, +Y는 위쪽입니다. 차도 기준면은 Y=0입니다. 모델의 원점을 건물별로 재설정하지 않아 같은 좌표계에 그대로 조립할 수 있습니다.
-- 지도상 외곽선이 200 m 원과 만나는 건물을 선택해 전체를 남겼습니다. 부지 경계는 돌출된 건물 주변을 포함합니다. 66개 지도 윤곽 중 중복된 기념비전 지붕과 출입구 덮개는 각각 별도 구조물에 통합했습니다.
-- 두 건물은 현장 사진, [건축사 2000년 7월호의 사옥 배치·평면·단면](https://masilwide.smilecast.co.kr/Image/backissues/V35-375.compressed.pdf#page=19), 서울시 [동아미디어센터](https://openab.seoul.go.kr/build/detail.do?mgmBldrgstPk=1002111735) 및 [일민미술관](https://openab.seoul.go.kr/build/detail.do?mgmBldrgstPk=1002123358) 건축물대장, [미술관 정면 자료](https://image.donga.com/docs/intro/company/down/donga_digital_signage_Gwanghwamun.pdf)를 바탕으로 새로 구성했습니다.
-- 주변 62개 건물 중 32개는 지도 높이, 1개는 층수 환산, 29개는 주변 자료와 규모에 따른 추정 높이를 사용했습니다. 지도 누락 또는 현장 변경이 있을 수 있습니다. `data/district.json` 내 `source` 필드로 구별할 수 있습니다.
-- 지상은 대체로 평탄하게 근사했습니다. 보도와 차도의 단차, 경사로와 계단, [청계광장](https://www.sisul.or.kr/open_content/cheonggye/enjoy/guide.jsp?bridge=cheonggye)의 약 4 m 낙차와 [모전교](https://www.sisul.or.kr/open_content/cheonggye/intro/sculpture.jsp?bridge=mojeon)의 폭 27.5 m·연장 19.5 m를 반영했습니다. 정밀 지형측량 자료는 사용하지 않았습니다.
-- 비가시 면·옥상 설비·실내 일부·창호 간격·차로 폭과 표지·수종·수목 배치·차량·야간 조명은 시각화를 위해 추정했습니다. 수목 346그루 가운데 4개는 지도상의 개별 수목점을 참고했고 나머지는 화단 경계와 보도 동선에 맞춰 배치했습니다. 화면 먼 곳의 흐린 산과 도심 실루엣은 뷰어 배경입니다.
-- 외관 감상과 웹용 시각화가 목적입니다. 실측 도면, 수치 지형도, 전체 실내 모델, 준공 상태 증명 또는 현장 송출용 광학 보정 데이터로 사용하기에는 정밀도가 부족합니다.
-
-## 전광판과 모델 데이터
-
-[동아일보 제작 가이드](https://image.donga.com/docs/intro/company/down/Digital_Signage.pdf)의 구간 분할을 반영했습니다. UV는 가로 0~1로 이어지며 예시 이미지는 별도로 그렸습니다. 브라우저에서 교체하면 원본 파일 전체가 해당 UV에 펼쳐집니다.
-
-| 건물 | 노드 | 콘텐츠 기준 | 가로 구간 |
-| --- | --- | --- | --- |
-| 동아미디어센터 | `D10_LUUX_4728x5760` | 4,728 × 5,760 px | 2,304 / 2,208 / 216 px |
-| 일민미술관 | `I10_LED_3720x1152` | 3,720 × 1,152 px | 768 / 264 / 2,688 px |
-
-LUUX 전개면은 약 49.5 × 60.5 m로 두었습니다. 일민미술관 옥상은 정면 23.09 m, 측면 7.56 m, 높이 9.94 m의 자료를 기준으로 코너를 처리했습니다. 전광판 예시 텍스처는 전송량을 낮추기 위해 각각 1,576 × 1,920과 1,860 × 576으로 제작했습니다. 입력 소재의 적합한 비율은 표의 콘텐츠 기준을 따릅니다.
-
-| 그룹 | 삼각형 수 | 대표 요소 |
-| --- | ---: | --- |
-| Donga | 660,108 | 21층 규모, 곡선 코너, 커튼월, 차양, 아트리움과 설비 |
-| Ilmin | 366,410 | 지상 6층, 테라코타 기둥, 창호, 돌출창, 석재 주출입구, 유리 증축부 |
-| Ground | 314,142 | 차도, 횡단보도 17곳, 연석, 보도, 지하철 출입구 4곳 |
-| Stream | 406,908 | 스프링, 캔들분수, 2단 폭포, 산책로, 모전교 |
-| City | 1,010,554 | 주변 62개 건축물 |
-| Streets | 354,491 | 가로등 82개, 정류장 8곳, 신호등, 표지, 광장 시설 |
-| Planting | 10,589,144 | 가로수·조경수 346그루 및 관목 3,254개 |
-| Traffic | 709,740 | 정지 상태의 승용차 246대 및 버스 10대 |
-| 전체 | **14,411,497** | 인스턴스 반복 배치 포함. 원본 기하 합계 3,450,021개 |
-
-통합 GLB에서는 반복되는 나무와 차량을 일반 glTF 노드가 공통 메시를 참조하는 방식으로 저장했습니다. 별도의 Planting.glb와 Traffic.glb는 `EXT_mesh_gpu_instancing` 지원이 필요합니다. 전체 GLB에는 텍스처가 내장됩니다. 주야간 셰이더, 실제 주변 건물 기반 반사, 움직이는 물결, 전광판 영상, 카메라와 메뉴는 웹 뷰어에서 구현했습니다.
-
-지도 데이터 © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 가공 데이터와 참고 자료는 배포본의 `district.json`, `credits.txt`, `licenses/`에 담았습니다. 모델을 다른 사이트에 사용해도 지도 출처와 라이선스 표시를 유지해 주세요.
-
-## 소스에서 실행하고 수정하기
-
-Node.js 24와 npm으로 확인했습니다. 아래 명령은 소스 압축본을 푼 최상위 폴더에서 실행합니다. 웹 개발과 배포에는 포함된 Web GLB를 그대로 사용할 수 있습니다.
+소스 ZIP은 웹 배포용 모델과 재생성용 데이터를 담고 있습니다. 일반 개발에는 3D 편집기나 원본 네트워크 드라이브가 필요하지 않습니다. Node.js 24와 npm, Windows의 Chrome에서 확인했습니다.
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-`npm.cmd run build`는 정적 배포 폴더와 삽입 모듈을 만듭니다. `npm.cmd run offline`은 그 배포 폴더를 읽어 단일 HTML을 생성합니다. `npm.cmd run preview`로 배포 폴더를 로컬에서 확인할 수 있습니다.
+정적 사이트와 단일 HTML만 다시 만들 때는 다음 명령을 사용합니다.
 
-- `src/seoul.js`는 카메라, 로딩, 레이어, 미디어 교체, 캡처를 담당합니다. `src/daylight.js`, `src/surfaces.js`, `src/illumination.js`는 조명과 반사 및 수면 처리입니다.
-- `tools/model/donga.mjs`와 `tools/model/ilmin.mjs`에서 입면과 부재를 변경합니다. `tools/model/mesh.mjs`에는 벽, 패널, 곡면, 돌출 문자 등 공통 모델링 함수가 있습니다.
-- `data/`에 가공 지도, 글자 윤곽, 절차적으로 생성한 텍스처가 들어 있습니다. 기존 3D 제작 파일이 없어도 재생성할 수 있습니다.
-- `npm.cmd run models`는 모든 레이어, 표준 GLB, 두 건물 통합본 및 전체 통합본을 다시 만듭니다. 음영 계산에는 Windows의 Visual Studio C++ Build Tools 또는 C++17 컴파일러가 필요합니다. 이 프로젝트에서는 Windows MSVC 빌드를 확인했습니다. 빠른 작업용으로 PowerShell에서 `$env:AO='off'`를 설정하면 꼭짓점 음영 계산을 생략합니다. 기본값으로 돌리려면 `Remove-Item Env:AO`를 실행합니다.
-- 모델 수정 후에는 `npm.cmd run models`, `npm.cmd run build`, `npm.cmd run offline`, `npm.cmd test` 순서로 실행합니다. 검사 명령은 재생성한 GLB와 배포용 압축 데이터를 비교합니다.
-- 지도나 텍스처까지 수정할 경우에만 Python 패키지가 필요합니다. `python -m pip install -r tools/requirements.txt`로 설치한 다음 필요에 따라 `python tools/district.py`, `python tools/letters.py`, `python tools/surfaces.py`를 사용합니다. 지도 스크립트의 검사용 평면도는 Windows의 맑은 고딕을 사용합니다. 서체·지도 가공이 끝나면 모델을 재생성합니다.
-- `tools/test-site.mjs`, `tools/test-module.mjs`, `tools/inspect-blender.py`는 별도 검사 도구입니다. 부가 검사용 브라우저와 Blender는 배포 대상에 설치하지 않아도 됩니다. `node tools/test-site.mjs web`은 로컬 Chromium 계열 브라우저에서 웹 동작을 확인합니다. `web-full` 검사는 `checks/panel-test.mp4`, `checks/panel-test.webm` 두 개의 테스트 영상을 추가로 사용합니다.
+```powershell
+npm.cmd run build
+npm.cmd run offline
+npm.cmd run preview
+```
+
+전체 편집용 GLB까지 다시 만들 때는 아래 순서입니다. `npm.cmd run models`는 파라메트릭 모델과 조명 위치, 9개 레이어, 두 건물 합본, 전체 합본과 LUUX 카메라 파일을 생성합니다. Windows는 Visual Studio C++ Build Tools, 다른 운영체제는 C++17 컴파일러가 필요합니다. PowerShell에서 `$env:AO='off'`로 설정하면 빠른 초안용으로 꼭짓점 음영 계산을 생략할 수 있습니다. 이 경우 결과의 음영은 완성본과 달라집니다.
+
+```powershell
+npm.cmd run models
+npm.cmd run build
+npm.cmd run offline
+npm.cmd test
+```
+
+- `data/baker.bin`에는 등록한 LED 표면의 27,020개 점과 UV 5세트, 53,130개 면의 인덱스가 있습니다. `data/cast/`에는 정적으로 변환한 인물, 자세와 재질이 있습니다. 웹에서 원래 C4D나 별도 Baker 프로젝트를 읽지 않습니다.
+- 지도, 글자, 절차적 표면을 수정하는 경우 `python -m pip install -r tools/requirements.txt` 후 필요에 따라 `python tools/district.py`, `python tools/letters.py`, `python tools/surfaces.py`를 실행합니다. 검사용 평면도에는 Windows의 맑은 고딕을 씁니다. 자료 변경 후 모델과 웹 배포본을 다시 생성합니다.
+- `python tools/verify_placement.py`는 준비한 보도·차도 경계와 실제 차량 인스턴스, 가로수, 보행자, 등록한 시설물 밑동을 대조합니다. 실외 시각화에 맞춘 평면 검사입니다. 모든 구조물의 3D 물리적 충돌 검사를 의미하지 않습니다.
+- `node tools/v2check.mjs web all`과 `node tools/v2check.mjs offline-mobile all`로 시각 변화, 시점, 단색과 반사를 검사합니다. `node tools/check-anamorphic.mjs offline`은 테스트 PNG 입력, 원본 구도 출력, 4728×5760 전개, 재투영과 색 비교를 수행합니다.
+- `node tools/prints.mjs`는 단일 HTML에서 정지 화면을, `node tools/assets.mjs`는 그 결과에서 배포용 미리보기와 썸네일을 만듭니다. `node tools/masks.mjs`는 가시 영역 PNG를 만듭니다. 미리보기나 마스크를 바꾼 뒤에는 웹과 오프라인 파일을 다시 빌드합니다. `node tools/sunmovie.mjs`는 정상 실행되는 FFmpeg와 Chrome을 사용합니다. 환경 변수 `FFMPEG`, `CHROME`으로 실행 파일 위치를 지정할 수 있습니다.
+- `node tools/test-workflow.mjs`로 파일 방식에서 보정 높이, 자동 패턴, 지지 구조, 두 수직 조감과 재생 도중 수동 시각 변경을 확인합니다. `python tools/package_release.py`로 배포 ZIP과 체크섬을, `python tools/verify-delivery.py`로 패키지 검증 결과를 생성합니다. 이 단계에는 먼저 편집용 모델, 배포 폴더, HTML, 미리보기와 영상을 만들어 두어야 합니다.
+- `checks/`에 모델 규모, 배치, glTF 검사, Blender 불러오기, 시점과 이미지 입력 등 검증 당시의 결과가 기록됩니다. 배포본 해시는 `SHA256SUMS.txt`에 있습니다.
+
+## 출처와 공개 전 확인
+
+지도 데이터 © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright). 가공 데이터는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)에 따라 `district.json`으로 동봉했습니다. 건물 자료와 참고 주소는 `public/credits.txt`, 라이브러리·서체의 라이선스는 `public/licenses/`에 있습니다. 배포본에는 같은 내용의 `credits.txt`, `licenses/`가 있습니다.
+
+기본 전광판 무늬는 예시 콘텐츠입니다. 의뢰인이 제공한 전광판 보정 자료, 인물과 텍스처, 별도로 적용하는 광고의 공개 사용 권한은 게시 전에 확인하세요. 배포는 사이트용 폴더만 이용하세요. 작업용 `refs`와 `tmp`, 검사 중 만든 중간 파일은 배포 대상에서 제외했습니다.
+
 

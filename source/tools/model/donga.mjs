@@ -145,78 +145,7 @@ function upperStoreys(){
  }
 }
 
-// July 2025 media specification. U is defined by the three physical module banks.
-function led(){
- const H=60.5,Y=23.75,R=8.10,T=2.26825;
- const points=[],U=[];
- const w1=24.10,w2=23.13,w3=2.27;
- const angle=PI/2+.028;
- const center=[0,.25];
- const P=[R*cos(angle),.25+R*sin(angle)];
- const Q=[P[0]+cos(.028)*w2,P[1]+sin(.028)*w2];
- const end=[Q[0]-T*cos(angle),Q[1]-T*sin(angle)];
- for(let i=0;i<=192;i++){
-  const t=i/192,a=angle+w1/R*(1-t);
-  points.push([R*cos(a),center[1]+R*sin(a)]);U.push(t*2304/4728)
- }
- for(let i=1;i<=92;i++){
-  points.push(mix2(P,Q,i/92));U.push((2304+2208*i/92)/4728)
- }
- for(let i=1;i<=36;i++){
-  const a=angle-w3/T*i/36;
-  points.push([end[0]+T*cos(a),end[1]+T*sin(a)]);
-  U.push((4512+216*i/36)/4728)
- }
- g.group('D10_LUUX_4728x5760',()=>{
-  g.band('LUUX',points,Y,H,{us:U,rows:120});
- });
- g.group('D11_LUUX_Casing',()=>{
-  const shifted=dep=>points.map(([x,z],i)=>{
-   const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],l=dist(a,b);
-   return [x-dep*(b[1]-a[1])/l,z+dep*(b[0]-a[0])/l];
-  });
-  const inner=shifted(-.225),outer=shifted(.02);
-  g.band('dotPanel',inner,Y,H,{reverse:true});
-  g.band('steelDark',[points[0],inner[0]],Y,H);
-  g.band('steelDark',[inner.at(-1),points.at(-1)],Y,H);
-  for(const top of [true,false]){
-   const y=top?Y+H:Y-.19;
-   g.band('tvFrame',outer,y,.19);
-   g.band('steelDark',inner,y,.19,{reverse:true});
-   g.band('zinc',outer,top?y+.149:y,.039);
-   for(let i=0;i<outer.length-1;i++){
-    const edge=[outer[i],outer[i+1],inner[i+1],inner[i]];
-    const back=[inner[i],inner[i+1]];
-    g.quad('steelDark',...edge.map(([x,z])=>[x,y+.19,z]));
-    g.quad(top?'steelDark':'coal',...edge.reverse().map(([x,z])=>[x,y,z]));
-    if(i%6===0){
-     const dx=inner[i][0],dz=inner[i][1],nx=dx-outer[i][0],nz=dz-outer[i][1];
-     g.beam('steelDark',[dx,y+.06,dz],[dx+4.1*nx,y+.06,dz+4.1*nz],.1,.112);
-    }
-   }
-  }
-  for(const j of [0,outer.length-1]){
-   const [x,z]=outer[j];g.post('tvFrame',x,Y-.16,z,.077,H+.32,10);
-  }
-  // Braced steel behind the wrap is visible at the north return and soffit.
-  for(let k=0;k<24;k++){
-   const p=inner[k*8],q=inner[(k+1)*8];
-   g.post('steelDark',p[0]*.978,Y,p[1]*.978,.076,H,10);
-   for(let i=0;i<15;i++){
-    const bottom=Y+i*H/15;
-    const pt=(a,y)=>[a[0]*.955,y,a[1]*.955];
-    g.beam('zinc',pt(p,bottom),pt(q,bottom+H/15),.072,.07);
-    g.beam('zinc',pt(p,bottom),pt(q,bottom),.11,.07);
-   }
-  }
-  const p=inner[0];
-  for(let i=0;i<=30;i++){
-   const y=Y+i*H/30;
-   g.beam('steelDark',[p[0],y,p[1]],[-1.53,y,-6.15],.098,.103)
-  }
-  g.counts.luux={width:49.5,height:60.5,pixels:[4728,5760],wrapRadius:R,rightRadius:T,spanPixels:[2304,2208,216],bottom:Y+ground};
- });
-}
+import {luux as led} from './luux.mjs';
 function penthouse(){
  const high=94.83,top=101.24;
  g.group('D05_Crown',()=>{
@@ -504,7 +433,7 @@ function podium(){
  });
 }
 g.at(-7.19,ground,-5.62,.0875,()=>{
- upperStoreys();penthouse();rooftop();atrium();podium();led();
+ upperStoreys();penthouse();rooftop();atrium();podium();led(g);
 });
 g.counts.ground=ground;
 g.counts.crown=104.27;

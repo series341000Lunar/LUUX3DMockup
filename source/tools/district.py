@@ -90,7 +90,21 @@ site=base.difference(areas([water,shafts]))
 # centre lines alone leave gaps between carriageways, so bridge them with medians.
 mainNorth=[(-51.3,-256),(-53.42,-191.4),(-55.17,-146.21),(-55.26,-111.36),(-57.12,-89.02),(-58.21,-73.39)]
 mainSouth=[(-58.21,-73.41),(-58.97,-56.1),(-59.74,-17.28),(-59.25,47.28),(-58.35,118.96),(-57.18,171.1),(-55.91,225),(-55.1,280)]
-sejong=areas([roadpoly(mainNorth,12.68),roadpoly(mainSouth,15.65),Polygon([(-72.92,-104),(-70.34,-74),(-43.01,-73.56),(-42.36,-101.85)])])
+# Manually reconstructed kerb lines. The southbound lanes flare at the bypass
+# and the hotel side has separate lay-bys. The NE corner has no separate island.
+westEdge=[(-64,-258),(-66.28,-191.4),(-67.88,-146.21),(-68.13,-118.2),
+ (-69.61,-113.18),(-70.02,-107.81),(-70.52,-104.53),(-72.18,-101.91),
+ (-75.17,-99.27),(-79.92,-96.7),(-85.41,-94.89),(-84,-86.24),
+ (-72.87,-67.1),(-72.69,-53.75),(-74.26,-50.16),(-77.8,-44.3),
+ (-79.66,-39.74),(-79.81,-19),(-78.3,16),(-77.44,47),(-76.31,90.1),
+ (-78.73,96.4),(-79.2,100.4),(-78.73,109.23),(-77.15,112.16),(-74.61,114.8),
+ (-73.85,120.15),(-73.7,124.01),(-75.3,127.1),(-77.27,130.41),(-76.96,140.2),
+ (-75.21,143.44),(-73.05,146.62),(-72.92,154),(-73.68,158),(-76.29,160.88),
+ (-75.77,173),(-72.91,178.16),(-71.62,218),(-70.91,276)]
+eastEdge=[(-38.65,-258),(-40.63,-190),(-42.05,-146),(-42.48,-111),(-42.08,-105.8),
+ (-40.67,-102),(-38.15,-99),(-34.87,-96.91),(-28.1,-94.31),(-27.06,-72.4),
+ (-43.36,-65.49),(-43,-39),(-43.85,-17.03),(-43.14,47.3),(-42.3,117.4),(-41.48,174.96),(-40.04,276)]
+sejong=Polygon(westEdge+eastEdge[::-1]).buffer(0)
 eastwest=[(-270,-75.03),(-200,-79.32),(-110,-80.31),(-65,-81.08),(-19,-81.27),(54,-80.93),(133,-80.4),(190,-80.24),(250,-80.02)]
 jongno=roadpoly(eastwest,14.03)
 northCreek=[(-51.4,-15),(-40.9,1.1),(-34.7,6.9),(-28.7,9.7),(-17.9,10.6),(7.6,12.7),(54.3,16.2),(59.1,16.7),(121.3,20.3),(133.1,20.3),(145.1,21.3),(186.1,23.9),(259,29.87)]
@@ -101,8 +115,14 @@ extra=[];sideStreets=[]
 for i,(t,c,s) in features.items():
  if not traffic(t) or s.distance(base)>1 or s.geom_type!='LineString':continue
  typ=t['highway']
- if typ in ('primary','secondary','busway') or i==620634302:continue
- if typ=='primary_link':w=2.42 if i==184083127 else 2.72
+ if typ in ('primary','secondary','busway') or i in (620634302,536153617,536153619):continue
+ if typ=='primary_link':
+  if i==184083127:
+   s=LineString([(-201.9,-70.3),(-178,-62.67),(-149,-60.99),(-130,-58.79),(-112,-56.92),(-100.7,-55.82),(-94.87,-55.21),(-89.13,-54.31),(-84.62,-52.78),(-81.21,-50.27),(-78.56,-47.41),(-76.22,-43.64),(-74.31,-38.71),(-71.5,-26.55)])
+   w=3.987
+  else:
+   s=LineString([(-48.24,-35.73),(-44.46,-42.77),(-39.12,-52.39),(-34.52,-58.46),(-30.16,-63.8),(-21.4,-73.98)])
+   w=2.716
  elif typ=='secondary_link':w=2.44
  elif typ=='service':w=2.05
  elif typ=='residential':w=3.35 if minf(t,'lanes')==2 or t.get('oneway')!='yes' else 2.82
@@ -111,7 +131,9 @@ for i,(t,c,s) in features.items():
  sideStreets.append((i,t,s,w))
 # Place short service access roads towards inner-block parking bays.
 roads+=extra
-roadAll=expand(areas(roads),1.93).difference(buildArea.buffer(.6))
+roadAll=expand(areas(roads),2.64).difference(buildArea.buffer(.6))
+median=areas([oriented(-115.97,-80.6,63.36,3.04,-.73),oriented(48.06,-80.92,162.32,2.826,.247),oriented(169.18,-80.23,45.6,2.61,.093)]).buffer(-.42).buffer(.42)
+roadAll=roadAll.difference(median)
 road=roadAll.intersection(site.union(bridge))
 sidewalk=site.difference(road)
 curb=sidewalk.boundary.intersection(road.boundary.buffer(.038)).difference(water.buffer(.15))
@@ -147,13 +169,18 @@ def lineset(path,n,w,two=True,cycle=False):
   for d in [-1,1]:stripe(lane(path,d*(length-w+.09)),blue,.131)
 lineset(mainSouth,5,3.127,True,True)
 lineset(mainNorth,4,3.143,True,True)
-lineset(eastwest,4,3.438,True)
-for d in [3.68,-3.68]:stripe(lane(eastwest,d),blue,.183)
+for s in [1,-1]:
+ for pos in [4.554,7.674,10.794]:
+  stripe(lane(eastwest,s*pos),white,.118,1.46,7.04,3.432)
+ stripe(lane(eastwest,s*4.81),blue,.141)
+ stripe(lane(eastwest,s*1.559),yellow,.133)
+ stripe(lane(eastwest,s*13.73),yellow,.142)
 lineset(northCreek,2,3.57,False);lineset(southCreek,2,3.48,False)
 lineset(mugyo,2,3.812,False)
 for i,t,s,w in sideStreets:
  if w>=3.2 and t.get('oneway')!='yes':stripe(s,yellow,.119)
  if t.get('highway')in ('primary_link','secondary_link'):
+  if i==184083127:stripe(s,white,.118,0,6.25,2.84)
   for d in [-1,1]:stripe(s.offset_curve(d*(w-.28)),white,.12)
 stripe(lane(mainSouth,-7.87),rose,.44,.02,13.47,7.17)
 stripe(lane(mainNorth,-7.95),rose,.41,.23,13.55,7.13)
@@ -163,7 +190,11 @@ for i,(t,c,s) in features.items():
   width=6.35 if i in {1208512903,1208512905,1053334032,1084408275} else 3.61 if s.length<14 else 4.51
   if i==1208512905:s=LineString([(-38.84,-98),(-39.1,-63.8)])
   if i==1053334032:s=LineString([(-79.1,-101),(-79.17,-64.93)])
+  if i==378453710:s=LineString([(-39.8,-62.64),(-29.81,-54.88)]);width=4.46
+  if i==1217116837:s=LineString([(-81.94,-57.15),(-89.051,-47.51)]);width=6.312
+  if i==1084408275:s=LineString([(-74.03,-103.7),(-39,-103.81)])
   xings.append((s,width))
+xings.append((LineString([(-122.84,-93.44),(-116.04,-99.01)]),3.56))
 for a,b in [((54.06,10.46),(54.68,22.03)),((121.69,15.32),(121.15,26.02)),((145.27,16.58),(144.51,26.51)),((-38,156.3),(-35.25,164.91))]:
  xings.append((LineString([a,b]),3.77))
 for s,width in xings:
@@ -173,7 +204,9 @@ for s,width in xings:
   count=max(1,round(line.length/.93))
   for i in range(count):
    a=substring(line,(i+.17)/count,(i+.712)/count,normalized=True)
-   stops.append(a.buffer(width/2,cap_style=2))
+   shapeBar=a.buffer(width/2,cap_style=2)
+   if width>5.65:shapeBar=shapeBar.difference(line.buffer(.249))
+   stops.append(shapeBar)
 for a,b in [
  ((-71,-109),(-54.97,-108.89)),((-59.92,-57.68),(-43.77,-57.68)),
  ((-33.93,-95.25),(-33.93,-81.2)),((-84.64,-81),(-84.6,-66.78)),
@@ -185,12 +218,26 @@ def paint(lista,exclude=True):
  v=union_all(lista)
  if exclude:v=v.difference(masks)
  return v.intersection(road.buffer(-.023))
-painted={'white':dump_poly(paint(white)),'yellow':dump_poly(paint(yellow)),'pink':dump_poly(paint(rose)),'blue':dump_poly(paint(blue)),'crossing':dump_poly(paint(stops,False))}
+guides=[];pinkGuides=[];blueGuides=[]
+for x1,x2 in [(-71.13,-63.37),(-67.87,-60.07),(-64.53,-56.81),(-61.21,-53.7)]:
+ stripe(LineString([(x1,-64.18),(x2,-101.91)]),guides,.134,0,3.51,1.41)
+for x in [-55.44,-52.27,-49.13,-46.03]:
+ stripe(LineString([(x,-65.54),(x+1.79,-100.75)]),guides,.134,0,3.51,1.41)
+for z in [-91.51,-88.29,-85.21,-76.74,-73.61,-70.203]:
+ stripe(LineString([(-75.36,z),(-42.8,z+.28)]),guides,.106,.35,3.2,1.23)
+for i in range(3):
+ stripe(LineString([(-67.221+i*3.31,-64.12),(-60.43+i*3.46,-102.6)]),blueGuides,.262)
+for i in range(2):stripe(LineString([(-51.174+i*3.363,-65.15),(-49.335+i*3.424,-101.9)]),pinkGuides,.284)
+for j in range(14):
+ x=-145.93+j*1.541
+ stripe(LineString([(x,-65.19),(x-3.38,-60.611),(x,-57.375)]),guides,.151)
+stripe(LineString([(-147,-65.54),(-119,-65.27),(-112.42,-63.798),(-111.97,-59.014),(-117.84,-56.752),(-147,-56.978)]),guides,.161)
+painted={'white':dump_poly(paint(white).union(paint(guides,False))),'yellow':dump_poly(paint(yellow)),'pink':dump_poly(paint(rose).union(paint(pinkGuides,False))),'blue':dump_poly(paint(blue).union(paint(blueGuides,False))),'crossing':dump_poly(paint(stops,False))}
 def arrow(x,z,deg,mode=0):
  if road.contains(Point(x,z)) and hypot(x,z)<200:arrows.append([x,z,deg,mode])
 for z,x in [(139,-58.3),(86,-58.88),(12,-59.64),(-48,-59.25)]:
  for i in range(5):arrow(round(x+(i+.5)*3.13,2),z,-90,i==0 and -1 if z==-48 else 0)
-for z,x in [(-119,-55),(-34.4,-59.37),(31,-59.19),(99,-58.5),(152,-57.74)]:
+for z,x in [(-119,-55),(-34.4,-59.37),(31,-59.19),(99,-58.5),(145,-57.74)]:
  for i in range(4 if z< -105 else 5):arrow(round(x-(i+.5)*3.126,2),z,90,-1 if i==0 and z<-105 else 0)
 for x in [-154,-96.7,19,87,116,169]:
  for k in range(1,4):arrow(x,-81.12+3.4*(k+.5),0,1 if k==3 and x==-96.7 else 0)
@@ -216,12 +263,42 @@ for x,z,w,h,a in [
 ]:
  parcels.append(oriented(x,z,w,h,a).buffer(.557,quad_segs=4))
 for z in [-145,-178]:
- parcels.append(oriented(-111.5,z,18,30.44,-3).buffer(1.2))
+ parcels.append(oriented(-111.5,z,16.11,30.44,-3).buffer(1.2))
+parcels+=[oriented(-81.17,118.82,7.78,10.86,-1.93).buffer(1.18),oriented(-81.17,149.24,7.88,10.37,-1.93).buffer(.94),oriented(-102,-62.03,13.18,3.212,1.7).buffer(.62)]
 gardens=expand(areas(parcels),.24).intersection(sidewalk.buffer(-.285)).difference(buildArea.buffer(1.68)).difference(water.buffer(1.52)).buffer(-.2).buffer(.2)
 parking=areas([s for i,(t,c,s) in features.items()if t.get('amenity')=='parking' and s.geom_type=='Polygon']).intersection(sidewalk).difference(gardens).difference(buildArea)
 track=areas([s.buffer(.866,cap_style=2) for i,(t,c,s) in features.items() if t.get('highway')=='cycleway' and s.intersects(base)]).intersection(sidewalk.buffer(-.116)).difference(gardens.union(buildArea.buffer(.61)))
+track=track.difference(box(-107,90,-63,186))
+tourLine=LineString([(-83.45,89.92),(-84.37,101.56),(-84.21,112.4),(-85.94,115.7),(-86.09,124.35),(-84.22,128.41),(-84.001,140.12),(-86.4,146.23),(-86.4,153.6),(-83.69,158.54),(-81.5,172.79),(-80.76,186.1)])
+track=track.union(tourLine.buffer(.807).intersection(sidewalk).difference(gardens))
+track=track.difference(median)
+places=areas([oriented(-78.98,-133.71,6.56,23.7,.56),oriented(-77.15,-116.26,3.77,11.83,.48)])
+gardens=gardens.difference(places.buffer(.47))
+from shapely import segmentize,constrained_delaunay_triangles
+crossCuts=[]
+for s,w in xings:
+ footprint=s.buffer(w*.5+.25,cap_style=3).intersection(road.buffer(1.868)).intersection(sidewalk)
+ crossCuts+=list(as_polys(footprint,.29))
+ramps=areas(crossCuts).difference(shafts.buffer(.29))
+def tessellate(geom):
+ tris=[]
+ for p in as_polys(geom,.008):
+  for tri in get_parts(constrained_delaunay_triangles(segmentize(p,.464))):
+   tris.append([[round(x,4),round(.016+.143*min(1,road.distance(Point(x,z))/1.58),5),round(z,4)]for x,z in list(tri.exterior.coords)[:3]])
+ return tris
+rampTris=tessellate(ramps)
+strips=road.buffer(1.41).boundary.intersection(ramps.buffer(-.07))
+curbline=curbline.difference(ramps.buffer(.077))
+gardens=gardens.difference(ramps.buffer(.083))
+track=track.difference(ramps)
+plaza=plaza.difference(ramps)
+walk=walk.difference(ramps)
+sidewalkSurface=sidewalk.difference(ramps)
+detailArea=areas([box(-118.84,-161.05,-66.82,-94.76),box(-91.41,98.01,-72.43,173.29),box(-96.5,-68,-71.89,-47.15)])
+tileMask=detailArea.intersection(sidewalkSurface.buffer(-.12)).difference(areas([buildArea.buffer(.11),gardens.buffer(.123),track.buffer(.024),shafts.buffer(.12),places]))
+tileRegions=dump_poly(tileMask,.064)
 trees=[];rng=random.Random(8720)
-available=sidewalk.buffer(-.58).difference(buildArea.buffer(2.209)).difference(water.buffer(.76)).difference(shafts.buffer(1.18)).difference(bridge).intersection(base.buffer(-1.13))
+available=sidewalk.buffer(-.797).difference(buildArea.buffer(2.209)).difference(water.buffer(.76)).difference(shafts.buffer(1.18)).difference(bridge).intersection(base.buffer(-1.13)).difference(median.buffer(1)).difference(places.buffer(1.42)).difference(ramps.buffer(.613))
 def tree(x,z,height=10,kind=None,width=1,dmin=4.44,src='authored'):
  if not available.contains(Point(x,z)) or hypot(x+1.88,z-29)<6.98 or any(hypot(t[0]-x,t[1]-z)<dmin for t in trees):return
  if -29<x< -20 and -56<z< -22:return
@@ -242,8 +319,8 @@ for x,z,h,kind in [(-21.05,-3,10,'pine'),(-17.33,.58,8.31,'pine'),(-27.85,-12.63
  tree(x,z,h,kind,1.03,3.95)
 for a,b,step,h,k in [
  ((-39.578,-41.1),(-40.663,-1.8),8.5,9.2,'ginkgo'),((-41,63),(-40.64,184),9.3,10.53,None),
- ((-78,-43),(-79,37),10.5,11.52,None),((-81.3,52),(-75,198),9.5,10.8,'plane'),
- ((-97,-118),(-103,-184),7.6,10.1,None),((-72,-113),(-66,-209),8.9,9.1,'zelkova'),
+ ((-83,-43),(-83,37),10.5,11.52,None),((-82.3,52),(-75,198),9.5,10.8,'plane'),
+ ((-97,-118),(-103,-184),7.6,10.1,None),((-99.3,-114),(-105.1,-162),9.1,8.2,'zelkova'),
  ((-34.8,-118),(-32.7,-188),9.35,10.81,None),((-20,-106),(-15.4,-191),9.75,9.34,'pine'),
  ((-13.5,-63.57),(176,-63.06),8.77,9.84,'ginkgo'),((-30.47,-98.89),(175,-98.76),9.6,10.88,None),
  ((-95.1,-61.28),(-182.6,-55.31),9.3,11.21,None),((-93.54,-102),(-180.71,-99.88),8.32,9.86,'plane'),
@@ -264,7 +341,7 @@ for p in as_polys(gardens,35):
   if p.contains(Point(x,z)):tree(x,z,rng.uniform(5.55,10.6),None,rng.uniform(.71,1.07),4.93)
 
 # Keep tree grilles clear of the cycleway, tactile strip and platform canopies.
-stopsLayout=[[-79.323,-2.071,-90],[-77.726,68.57,-90],[-76.914,82.778,-90],[-39.931,117.51,90],[-166.64,-56.2,180]]
+stopsLayout=[[-81.823,-2.071,-90],[-79.726,68.57,-90],[-79.914,82.778,-90],[-39.931,117.51,90],[-166.64,-56.2,180]]
 stationSpace=areas([oriented(x,z,10.1,3.96,a) for x,z,a in stopsLayout])
 keepClear=areas([stationSpace,track.buffer(.775),oriented(12,-61.1,85,1.66),oriented(89.7,-61.1,56,1.66)])
 from shapely.prepared import prep
@@ -289,7 +366,7 @@ used={'attribution':'© OpenStreetMap contributors','license':'ODbL 1.0','source
  'origin':{'latitude':lat,'longitude':lon,'projection':'WGS84 local AEQD','axes':['east','south'],'units':'m','radius':R},
  'buildings':builds,'primary':list(primary),'pavilionSubparts':list(skip),'footprintsInRange':sorted(ids200),
  'base':dump_poly(base),'ground':dump_poly(site),'road':dump_poly(road),'curb':dump_lines(curbline),
- 'sidewalk':dump_poly(sidewalk),'plaza':dump_poly(plaza),'pedestrian':dump_poly(walk),
+ 'sidewalk':dump_poly(sidewalk),'raisedSidewalk':dump_poly(sidewalkSurface),'ramps':rampTris,'rampTactile':dump_lines(strips),'median':dump_poly(median),'tileRegions':tileRegions,'plaza':dump_poly(plaza),'pedestrian':dump_poly(walk),
  'soil':dump_poly(gardens),'parking':dump_poly(parking),'cycle':dump_poly(track),
  'paint':painted,'arrows':arrows,'trees':trees,'subway':subway,
  'streetShelters':stopsLayout,

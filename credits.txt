@@ -1,7 +1,8 @@
 청계천로 1  ·  CHEONGGYECHEON-RO 1
 서울특별시 종로구 서린동 159-1
 
-이 모형은 공개 자료를 바탕으로 외관을 재구성한 건축 시각화 작업입니다.
+이 모형은 공개 자료와 의뢰인이 제공한 사진 및 제작 자료를 바탕으로
+외관과 주변 환경을 재구성한 건축 시각화 작업입니다.
 준공 도면이나 측량 성과로 사용할 수 없습니다. 도로 시설의 위치와 수목, 차량,
 전광판 콘텐츠, 보이지 않는 옥상과 뒷면의 세부 형상은 시각화를 위한 추정 또는 연출입니다.
 전광판에 표시된 물결과 산수는 예시 그래픽입니다. 실제 광고나 전시 일정과 무관합니다.
@@ -25,7 +26,23 @@ https://masilwide.smilecast.co.kr/Image/backissues/V35-375.compressed.pdf#page=1
 한국건축가협회 일민미술관 리노베이션  https://kia.or.kr/m/data/works.php?code=works&idx=15737&page=14&ptype=view
 동아일보 디지털 사이니지 규격  https://image.donga.com/docs/intro/company/down/Digital_Signage.pdf
 일민미술관 외관  https://image.donga.com/docs/intro/company/down/donga_digital_signage_Gwanghwamun.pdf
-현장 사진은 관찰용으로 참고했습니다. 사진과 기존 메시 및 기존 UV는 배포 파일에 사용하지 않았습니다.
+건축 외관과 시가지는 이 장면을 위해 작성했습니다. 현장 사진과 항공사진은 외관, 도로, 조명 비교에 사용했습니다.
+
+LUUX 프로젝트 제공 자료
+사이니지의 곡면, 카메라와 UV는 LUUX Signage Baker와 SignagePrevizMaster의 보정 자료를 사용했습니다.
+전광판 배후 구조는 2025년 2월 5일 동아미디어센터 외벽 LED미디어 구축공사 신고용 도면을 참고했습니다.
+구조물의 체결 위치와 단면은 시각화용 근사치입니다. 설치나 제작 검토에는 원도면을 사용하세요.
+보행자는 의뢰인이 제공한 City 및 Disaster 인물의 외형과 텍스처에서 만든 정적 자세를 인스턴싱했습니다.
+웹 파일에 입력 자료의 원본 사진, 지도 영상, 도면, C4D 장면이나 리그는 포함되어 있지 않습니다.
+의뢰인 제공 자산의 권리는 각 권리자에게 있습니다. 공개 서비스에는 사용 권한이 있는 자산만 적용하세요.
+
+위성 사진 확인과 일조
+네이버 지도 위성뷰에서 세종대로 사거리와 광화문광장 남쪽, 우회전 차로, 보행섬 및 횡단보도를 대조했습니다.
+https://map.naver.com/p/search/%EA%B4%91%ED%99%94%EB%AC%B8%EC%97%AD%205%EB%B2%88%EC%B6%9C%EA%B5%AC?c=18.56,0,0,1,dh
+2026년 7월 15일 한국 표준시, 기준 좌표에서 계산한 태양의 기하학적 방위각과 고도를 사용합니다.
+NOAA Solar Calculator  https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF
+일출과 일몰 시각 대조  https://sunrise-sunset.org/kr/seoul/2026
+하늘과 유리의 색, 가로등 및 창문 점등은 현장 사진에 맞춰 연출했으며 실측 광도값이 아닙니다.
 
 공공시설과 조형물
 서울시설공단 청계광장  https://www.sisul.or.kr/open_content/cheonggye/enjoy/guide.jsp?bridge=cheonggye

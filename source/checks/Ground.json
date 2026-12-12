@@ -1,14 +1,17 @@
 {
   "id": "Ground",
-  "vertices": 653820,
-  "triangles": 314142,
-  "drawnTriangles": 314142,
-  "groups": 8,
-  "materials": 34,
-  "kerbstones": 5840,
-  "crossings": 17,
+  "vertices": 1433360,
+  "triangles": 735043,
+  "drawnTriangles": 735043,
+  "groups": 12,
+  "materials": 54,
+  "kerbstones": 6073,
+  "crossings": 18,
   "arrows": 97,
   "metroEntrances": 4,
+  "pavingSlabs": 4589,
+  "roadElevation": -0.095,
+  "sidewalkElevation": 0.159,
   "radius": 200,
   "axis": {
     "latitude": 37.569477583193,
@@ -21,16 +24,20 @@
     "units": "m",
     "radius": 200
   },
-  "bytes": 8622732,
-  "rawBytes": 21317436,
+  "bytes": 17352528,
+  "rawBytes": 46788360,
   "breakdown": {
     "G01_StonePlinth": 4707,
-    "G02_Carriageways": 8150,
-    "G03_GraniteCurbs": 140160,
-    "G04_PaintedLines": 19942,
-    "G05_Gardens": 15439,
+    "G02_Carriageways": 9438,
+    "G03_GraniteCurbs": 291504,
+    "G04_PaintedLines": 20877,
+    "G05_Gardens": 16749,
     "G06_PlazaPaving": 31116,
     "G07_SubwayEntrances": 73056,
-    "G08_Drainage": 21572
+    "G08_Drainage": 21572,
+    "G09_DroppedKerbs": 95060,
+    "G10_ApproachPavers": 100958,
+    "G11_SquareSouthEnd": 35782,
+    "G12_KoreanaWalk": 34224
   }
 }

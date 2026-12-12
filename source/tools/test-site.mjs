@@ -44,13 +44,23 @@ try{
  const error=await evaluate(()=>document.querySelector('#error-message').textContent);
  assert.equal(error,'');
  await p.waitForFunction(()=>document.getElementById('load').hidden,null,{timeout:10000});
- await p.evaluate(()=>document.fonts.ready.then(()=>true));
+ // In embedded mode all Seoul text can be hidden before the first paint.
+ // fonts.ready only waits on faces already used, so also check on-demand use.
+ state.fontProbe=await evaluate(async()=>{
+  await document.fonts.ready;
+  const spec='14px Seoul',label='청계천로 1 · 일민미술관';
+  const before=[...document.fonts].map(f=>[f.family,f.status]);
+  const used=await document.fonts.load(spec,label);
+  await document.fonts.ready;
+  return {before,loaded:used.map(f=>[f.family,f.status]),check:document.fonts.check(spec,label)}
+ });
+ assert.ok(state.fontProbe.check&&state.fontProbe.loaded.some(([family,status])=>family==='Seoul'&&status==='loaded'));
  state.scene=await evaluate(()=>{
    const v=window.seoul200,gl=v.renderer.getContext();
    return {layers:Object.keys(v.groups),displayCount:v.count,views:document.querySelectorAll('[data-view]').length,screenIds:Object.keys(v.screens),thumbs:[...document.images].map(x=>x.naturalWidth),gpu:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),font:document.fonts.check('14px Seoul'),ui:getComputedStyle(document.querySelector('#interface')).display,view:v.current,night:v.settings.night}
  });
  console.log(JSON.stringify(state));
- assert.equal(state.scene.layers.length,8);
+ assert.equal(state.scene.layers.length,9);assert.equal(state.scene.views,25);
  assert.equal(state.scene.displayCount,JSON.parse(readFileSync('checks/summary.json')).placedTriangles);
  assert.equal(state.scene.screenIds.length,2);
  assert.ok(state.scene.thumbs.every(n=>n>0));assert.ok(state.scene.font);
@@ -143,6 +153,7 @@ try{
  }
  state.outsideRequests=requests.filter(s=>/^https?:/.test(s)&&!s.startsWith('http://127.0.0.1:'));
  assert.equal(state.outsideRequests.length,0);
+ if(!offline)assert.ok(requests.some(url=>url.endsWith('/assets/site.woff2')),'Missing local web font request');
  state.consoleErrors=consoleErrors;state.requestFailures=failures;
  assert.equal(consoleErrors.length,0);assert.equal(failures.length,0);
  state.success=true;console.log('PASS',JSON.stringify(state))

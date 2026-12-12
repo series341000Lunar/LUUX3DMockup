@@ -1,11 +1,11 @@
 {
-  "placedTriangles": 14411497,
+  "placedTriangles": 15830641,
   "assets": [
     {
       "file": "models/Donga.glb",
       "errors": 0,
       "warnings": 0,
-      "infos": 2
+      "infos": 6
     },
     {
       "file": "models/Ilmin.glb",
@@ -50,16 +50,28 @@
       "infos": 31
     },
     {
+      "file": "models/People.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 100
+    },
+    {
       "file": "models/Landmarks.glb",
       "errors": 0,
       "warnings": 0,
-      "infos": 4
+      "infos": 8
+    },
+    {
+      "file": "models/LUUX_Rig.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 5
     },
     {
       "file": "models/Cheonggye_200m.glb",
       "errors": 0,
       "warnings": 0,
-      "infos": 4
+      "infos": 8
     }
   ]
 }

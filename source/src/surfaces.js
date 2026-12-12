@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {streetLighting} from './illumination.js';
+import {headlights} from './traffic-lights.js';
 // Surface additions for the online viewer. All of the physical geometry,
 // vertex occlusion, UVs and a PBR fallback remain inside the GLBs.
 const util=`
@@ -7,8 +8,15 @@ const util=`
  uniform float late;
  uniform float clockSec;
  uniform samplerCube districtProbe;
+ uniform samplerCube eveningProbe;
+ uniform samplerCube nightProbe;
+ uniform float sunsetMix;
+ uniform float streetOn;
+ uniform vec3 solarVector;
  uniform float probeStrength;
  uniform sampler2D streetLux;
+ uniform sampler2D vehicleLux;
+ uniform float hasVehicles;
  uniform float hasLamps;
  float h21(vec2 p){
   vec3 q=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
@@ -21,7 +29,11 @@ const util=`
   return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);
  }
  vec3 skyReflection(vec3 d,float blur){
-  return textureLod(districtProbe,d,blur).rgb;
+  if(probeStrength<.5)return vec3(0.);
+  vec3 daylight=textureLod(districtProbe,d,blur).rgb;
+  vec3 dusk=textureLod(eveningProbe,d,blur).rgb;
+  vec3 cityNight=textureLod(nightProbe,d,blur).rgb;
+  return mix(mix(daylight,dusk,sunsetMix),cityNight,late);
  }
 `;
 const glass=`
@@ -49,10 +61,15 @@ const glass=`
  vec3 reflectTint=vec3(.705,.861,1.);
  vec3 through=outgoingLight*(.72+.30*win)+(.034*soffit+.029*blinds)*vec3(.802,.914,.954);
  vec3 warm=mix(vec3(.79,.88,1.),vec3(1.,.686,.365),h21(cell*.55));
- float on=step(.54,room)*step(.14,win);
- float lightInRoom=on*(.052+.408*pow(win,2.))*(.36+.44*inCell.y+.17*louver+.47*soffit);
+ float on=step(.668,room)*step(.14,win)*smoothstep(.036+.573*win,.41+.545*win,streetOn);
+ float lightInRoom=on*(.07+.571*pow(win,2.))*(.40+.36*inCell.y+.15*louver+.66*soffit);
  outgoingLight=through+max(vec3(0.),reflection)*glassTransmission*reflectTint*probeStrength;
- outgoingLight+=warm*late*lightInRoom;
+ outgoingLight+=mix(vec3(.084,.122,.168),vec3(.021,.034,.061),late)*(1.-probeStrength)*(.58+.74*(1.-side));
+ #ifdef VEHICLE_GLASS
+  outgoingLight+=streetOn*vec3(.046,.043,.034)*(.73+.18*win);
+ #else
+  outgoingLight+=warm*lightInRoom;
+ #endif
 `;
 const river=`
  vec2 p=geoPosition.xz;
@@ -71,7 +88,8 @@ const river=`
  outgoingLight=body+caustic*(1.-late*.946)+(.138+.477*pow(fresnel,3.))*ref*probeStrength;
  outgoingLight+=late*(.62+.64*wave)*vec3(.004,.109,.179)*exp(-.093*abs(geoPosition.x-73.));
  outgoingLight+=late*vec3(.095,.067,.028)*smoothstep(.23,.48,wave)*pow(.5+.5*cos(q.x*1.61),7.);
- outgoingLight+=pow(max(0.,dot(ray,normalize(vec3(-.988,1.046,.68)))),68.)*vec3(2.83,2.37,1.94)*(1.-late);
+ outgoingLight+=pow(max(0.,dot(ray,solarVector)),68.)*mix(vec3(2.83,2.37,1.94),vec3(2.55,1.31,.53),sunsetMix)*(1.-late)*probeStrength;
+ outgoingLight+=mix(vec3(.038,.106,.116),vec3(.003,.031,.056),late)*(1.-probeStrength);
 `;
 const falling=`
  vec2 sheet=vec2(geoPosition.z*12.,geoPosition.y*1.36+clockSec*1.77);
@@ -89,7 +107,20 @@ const groundLight=`
  vec2 p=geoPosition.xz;
  float pool=texture2D(streetLux,p/540.+.5).r*hasLamps;
  float studio=.31*exp(-.0068*dot(p-vec2(-13.,2.),p-vec2(-13.,2.)));
- outgoingLight+=late*(vec3(1.,.647,.312)*pool*.158+studio*vec3(.22,.26,.53));
+ outgoingLight+=streetOn*(vec3(1.,.674,.357)*pool*.191+studio*vec3(.27,.31,.54));
+ if(geoPosition.y<.115){
+  vec2 uv=p/540.+.5;
+  vec3 lux=texture2D(vehicleLux,uv).rgb;
+  vec3 toEye=normalize(cameraPosition-geoPosition);
+  float shallow=1.-smoothstep(.042,.389,abs(toEye.y));
+  vec2 reach=toEye.xz*.00337;
+  vec3 glints=texture2D(vehicleLux,uv-reach).rgb*.29+
+              texture2D(vehicleLux,uv+reach).rgb*.29+
+              texture2D(vehicleLux,uv-reach*2.).rgb*.21+texture2D(vehicleLux,uv+reach*2.).rgb*.21;
+  float grain=noise2(p*vec2(8.1,3.9));
+  outgoingLight+=streetOn*hasVehicles*(lux*.358+glints*(.328+.489*grain)*shallow);
+  outgoingLight+=streetOn*shallow*vec3(.016,.013,.009)*(.37+.65*grain);
+ }
  outgoingLight+=late*vec3(.066,.151,.165)*smoothstep(.25,.87,-geoPosition.y)*.425;
 `;
 const museum=`
@@ -98,7 +129,10 @@ const museum=`
  float cornice=exp(-.319*abs(h-21.88));
  float front=smoothstep(15.,27.,-geoPosition.x);
  float lift=.078+.156*cornice+.196*exp(-.311*abs(h-3.27))*(.21+.91*rhythm)+.089*front;
- outgoingLight+=late*diffuseColor.rgb*vec3(1.27,.836,.535)*lift;
+ outgoingLight+=streetOn*diffuseColor.rgb*vec3(.426,.381,.506)*lift;
+ outgoingLight+=streetOn*diffuseColor.rgb*vec3(.35,.286,.24)*exp(-abs(h-23.15)*.946)*front;
+ float spot=pow(.5+.5*cos((geoPosition.x+26.03)*.955),17.)*exp(-.287*abs(h-19.21));
+ outgoingLight+=streetOn*(.109+diffuseColor.rgb)*vec3(.61,.527,.357)*spot*(1.-smoothstep(-50.,-46.,z));
 `;
 const riverWall=`
  float lamp=pow(.5+.5*cos((geoPosition.x-68.05)*1.293),3.)*exp(-.71*abs(geoPosition.y+.94));
@@ -106,8 +140,10 @@ const riverWall=`
 `;
 const tower=`
  float h=geoPosition.y;
- float halo=.283*exp(-.42*abs(h-94.88))+.125*exp(-.48*abs(h-17.7))+.144*exp(-.31*abs(h-4.04));
- outgoingLight+=late*(halo*vec3(1.,.60,.23)*(.384+diffuseColor.rgb)+diffuseColor.rgb*vec3(.053,.074,.155));
+ float halo=.13*exp(-.42*abs(h-94.88))+.125*exp(-.48*abs(h-17.7))+.144*exp(-.31*abs(h-4.04));
+ outgoingLight+=streetOn*(halo*vec3(.78,.498,.262)*(.384+diffuseColor.rgb)+diffuseColor.rgb*vec3(.035,.051,.115));
+ outgoingLight+=streetOn*vec3(.056,.127,.372)*exp(-.613*abs(h-89.45))*(.45+diffuseColor.rgb);
+ outgoingLight+=streetOn*vec3(.933,.271,.021)*exp(-5.166*abs(h-94.64));
 `;
 const foliage=`
  outgoingLight*=vec3(.885,.94,.832);
@@ -134,7 +170,17 @@ export function finish(renderer,lighting){
  const street=streetLighting();
  const time={value:0},active={value:1};
  const neutral=new THREE.CubeTexture();
- const uniforms={late:lighting.night,clockSec:time,districtProbe:{value:lighting.env},probeStrength:active,streetLux:{value:street.texture},hasLamps:{value:1}};
+ const uniforms={late:lighting.night,clockSec:time,districtProbe:{value:lighting.env},eveningProbe:{value:lighting.probes[1]},nightProbe:{value:lighting.probes[2]},sunsetMix:lighting.evening,streetOn:lighting.lamps,solarVector:lighting.sunDir,probeStrength:active,streetLux:{value:street.texture},hasLamps:{value:1}};
+ let detailed=true,contextWhite=false;
+ let cars=null;
+ uniforms.hasVehicles={value:0};
+ uniforms.vehicleLux={value:street.texture};
+ function vehicleLights(root,scene){
+  cars=headlights(root);
+  uniforms.vehicleLux.value=cars.lux;uniforms.hasVehicles.value=Number(!!root?.visible);
+  scene.add(cars.lights);update(lighting.clock)
+ }
+ function traffic(on){uniforms.hasVehicles.value=Number(on);update(lighting.clock)}
  const seen=new Set(),emitting=[],media=[];
  const maxAniso=Math.min(renderer.capabilities.getMaxAnisotropy(),12);
  function apply(root){
@@ -159,7 +205,8 @@ export function finish(renderer,lighting){
    }
    if(s.glass){
     m.envMapIntensity=.93;
-    patch(m,'curtain',glass,uniforms);
+    if(root.name==='Traffic'||root.name==='Streets')patch(m,'mobileGlass','#define VEHICLE_GLASS 1\n'+glass,uniforms);
+    else patch(m,'curtain',glass,uniforms);
    }else if(s.water){
     m.roughness=.19;m.metalness=.27;m.color.multiplyScalar(.76);
     patch(m,'ripples',river,uniforms);
@@ -173,24 +220,30 @@ export function finish(renderer,lighting){
     patch(m,'sills',tower,uniforms);
    }else if(root.name==='Stream'){
     patch(m,'banks',riverWall,uniforms);
-   }else if(['pavement','pitch','plaza','concrete','granite','roof','grass'].includes(m.name)){
+   }else if(['pavement','pitch','plaza','concrete','granite','roof','grass','granitePaver','slatePaver','basaltPaver','tactile','bicycle','trafficWhite','trafficYellow','trafficBlue','trafficPink'].includes(m.name)){
     patch(m,'paving',exterior+groundLight,uniforms);
    }
   });
  }
- function update(dark){
-  street.lights.visible=dark&&uniforms.hasLamps.value>0;
-  for(const [m,base]of emitting)m.emissiveIntensity=base*(dark?(m.name==='letter'?4.42:3.859):1);
-  for(const m of media)m.color.setScalar(dark?.797:1);
+ function update(clock){
+  const s=typeof clock==='object'?clock:lighting.clock;
+  street.power.value=s.lamps;
+  if(cars){cars.power.value=s.lamps;cars.lights.visible=s.lamps>.001&&!!uniforms.hasVehicles.value&&!contextWhite}
+  street.lights.visible=s.lamps>.001&&uniforms.hasLamps.value>0&&!contextWhite;
+  for(const [m,base]of emitting)m.emissiveIntensity=base*(1+s.lamps*(m.name==='letter'?5.2:4.22));
+  for(const m of media)m.color.setScalar(1+.147*s.lamps);
  }
  function capture(world=true){
   // Never sample a render target while drawing to it.
-  uniforms.districtProbe.value=neutral;
+  const samplers=[uniforms.districtProbe,uniforms.eveningProbe,uniforms.nightProbe];
+  for(const u of samplers)u.value=neutral;
   active.value=0;
-  lighting.captureSky(world);
-  uniforms.districtProbe.value=lighting.env;
-  active.value=1;
+  lighting.captureSky(world,undefined,update);
+  samplers.forEach((u,i)=>u.value=lighting.probes[i]);
+  active.value=Number(detailed);
  }
- function lamps(on){uniforms.hasLamps.value=Number(on);street.lights.visible=on&&lighting.night.value>0}
- return {apply,update,time,capture,lamps,lights:street.lights,dispose(){neutral.dispose();street.dispose();seen.clear()}};
+ function lamps(on){uniforms.hasLamps.value=Number(on);update(lighting.clock)}
+ function reflections(on){detailed=!!on;active.value=Number(detailed);lighting.reflections(on)}
+ function neutralize(on){contextWhite=!!on;update(lighting.clock)}
+ return {apply,update,time,capture,lamps,neutralize,reflections,lights:street.lights,vehicleLights,traffic,dispose(){neutral.dispose();street.dispose();cars?.dispose();seen.clear()}};
 }

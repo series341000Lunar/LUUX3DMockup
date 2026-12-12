@@ -1,12 +1,12 @@
 {
   "file": "Cheonggye_200m.glb",
   "blender": "5.2.0 LTS",
-  "triangles": 14411497,
-  "objects": 4220,
-  "meshes": 133,
+  "triangles": 15830641,
+  "objects": 4638,
+  "meshes": 173,
   "groups": {
     "Donga": {
-      "triangles": 660108,
+      "triangles": 1019758,
       "lo": [
         -16.4286,
         -7.8819,
@@ -17,7 +17,7 @@
         14.3107,
         104.68
       ],
-      "objects": 14
+      "objects": 17
     },
     "Ilmin": {
       "triangles": 366410,
@@ -34,7 +34,7 @@
       "objects": 11
     },
     "Ground": {
-      "triangles": 314142,
+      "triangles": 735043,
       "lo": [
         -225.589,
         -267.969,
@@ -43,9 +43,9 @@
       "hi": [
         255.416,
         226.864,
-        4.0035
+        5.877
       ],
-      "objects": 8
+      "objects": 12
     },
     "Stream": {
       "triangles": 406908,
@@ -76,46 +76,60 @@
       "objects": 62
     },
     "Streets": {
-      "triangles": 354491,
+      "triangles": 356851,
       "lo": [
         -171.5095,
-        -171.7212,
+        -169.802,
         -0.03
       ],
       "hi": [
-        185.5984,
+        182.1862,
         175.449,
         17.18
       ],
       "objects": 5
     },
     "Planting": {
-      "triangles": 10589144,
+      "triangles": 10496220,
       "lo": [
-        -194.9265,
-        -192.9555,
-        -0.0832
+        -195.2201,
+        -192.2783,
+        -0.0977
       ],
       "hi": [
-        256.7724,
-        217.4375,
-        14.649
+        256.0168,
+        217.0074,
+        14.3937
       ],
-      "objects": 3823
+      "objects": 3910
     },
     "Traffic": {
-      "triangles": 709740,
+      "triangles": 714828,
       "lo": [
         -177.7489,
         -178.4313,
-        0.023
+        -0.086
       ],
       "hi": [
         181.59,
         178.7483,
-        3.559
+        3.45
       ],
-      "objects": 256
+      "objects": 258
+    },
+    "People": {
+      "triangles": 724069,
+      "lo": [
+        -107.8212,
+        -165.8345,
+        -3.504
+      ],
+      "hi": [
+        165.1524,
+        162.5115,
+        1.9977
+      ],
+      "objects": 288
     }
   },
   "maps": [
@@ -129,6 +143,84 @@
       "banner",
       760,
       2016,
+      true
+    ],
+    [
+      "cast/City_Man01",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/City_Man02",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/City_Woman01",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Boy01",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Boy02",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Girl01",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Man01",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Man02",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Man03",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Man04",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Woman01",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Woman02",
+      512,
+      512,
+      true
+    ],
+    [
+      "cast/Disaster_Woman03",
+      512,
+      512,
       true
     ],
     [
@@ -192,7 +284,7 @@
       true
     ]
   ],
-  "seconds": 21.56,
-  "expected": 14411497,
+  "seconds": 30.14,
+  "expected": 15830641,
   "pass": true
 }

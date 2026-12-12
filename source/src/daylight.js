@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import perimeter from './perimeter.json';
+import {daylight,TIME} from './solar.js';
 // Sun and analytic sky are independent of camera orbit. No network or HDRI service.
 const vertex=`
  varying vec3 ray;
@@ -12,6 +13,10 @@ const vertex=`
 const fragment=`
  varying vec3 ray;
  uniform float night;
+ uniform float evening;
+ uniform float blueHour;
+ uniform float sunPower;
+ uniform float sunElevation;
  uniform float altitude;
  uniform float studio;
  uniform vec3 sunDir;
@@ -39,16 +44,22 @@ const fragment=`
    vec3 d=normalize(ray);
    float h=max(.0,d.y);
    float s=max(.0,dot(d,normalize(sunDir)));
-   vec3 sky=mix(vec3(.63,.832,1.21),vec3(.021,.143,.495),pow(h,.32));
+   vec3 sky=mix(vec3(.513,.764,1.23),vec3(.006,.086,.448),pow(h,.278));
+   float facing=clamp(dot(normalize(d.xz+vec2(.0001)),normalize(sunDir.xz+vec2(.0001)))*.5+.5,0.,1.);
+   float glow=pow(facing,3.)*exp(-h*4.4);
+   vec3 twilight=mix(vec3(.387,.385,.448),vec3(.038,.113,.265),pow(h,.474));
+   twilight+=glow*vec3(1.8,.433,.074)+vec3(.226,.064,.04)*pow(1.-h,5.);
+   sky=mix(sky,twilight,evening);
    float high=smoothstep(73.,196.,altitude);
    float az=atan(d.x,d.z);
    float screenLuma=0.;
    if(d.y>0.){
     vec2 p=d.xz*3.2/(.14+d.y)+vec2(11.12,2.);
     float n=clouds(p*vec2(.8,1.35));
-    float haze=smoothstep(.544,.84,n)*smoothstep(.021,.24,h);
-    sky=mix(sky,vec3(1.87,1.945,2.12),haze*.95);
-    sky+=vec3(1.4,1.26,1.08)*(.47*pow(s,18.)+1.6*pow(s,260.)+21.*pow(s,5400.));
+    float haze=smoothstep(.558,.843,n)*smoothstep(.021,.24,h);
+    vec3 cloudColor=mix(vec3(1.87,1.945,2.12),mix(vec3(.278,.259,.307),vec3(1.72,.603,.252),facing),evening);
+    sky=mix(sky,cloudColor,haze*mix(.91,.514,evening));
+    sky+=mix(vec3(1.4,1.26,1.08),vec3(2.5,.813,.264),evening)*sunPower*(.37*pow(s,18.)+1.28*pow(s,260.)+18.*pow(s,5400.));
    }else sky=mix(sky,vec3(.73,.809,.861),smoothstep(0.,.365,-d.y));
    if(d.y<.275){
     float farHill=.026+.139*clouds(d.xz*3.74)+.088*pow(max(-d.z,0.),4.)-.0009*altitude;
@@ -69,9 +80,13 @@ const fragment=`
      screenLuma+=silhouette*panes*step(.71,hash(floor(grid)+floor(t)))*.12;
     }
    }
-   sky=mix(sky,vec3(.793,.856,.971)*(.933+.23*d.z),high);
-   sky=mix(sky,mix(vec3(.078,.113,.245),vec3(.002,.009,.04),pow(h,.27))+vec3(1.,.653,.256)*screenLuma,night);
-   sky=mix(sky,mix(vec3(.88,.951,1.09)*(.928-.19*d.y),vec3(.025,.035,.079),night),studio);
+   vec3 marine=mix(vec3(.032,.179,.394),vec3(.002,.044,.172),pow(h,.346))+glow*vec3(.301,.086,.069);
+   vec3 navy=mix(vec3(.046,.063,.132),vec3(.0018,.005,.024),pow(h,.208));
+   vec3 after=mix(navy,marine,blueHour);
+   after+=blueHour*.047*vec3(.224,.72,1.)*pow(max(.0,d.x),3.83)*(1.-h);
+   sky=mix(sky,after+vec3(1.,.642,.224)*screenLuma,max(night,1.-smoothstep(-6.8,1.3,sunElevation)));
+   sky=mix(sky,mix(vec3(.773,.856,.971),vec3(.046,.062,.103),night)*(.933+.23*d.z),high);
+   sky=mix(sky,mix(vec3(.444,.557,.697)*(.928-.19*d.y),vec3(.025,.035,.079),night),studio);
    gl_FragColor=vec4(sky,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -93,7 +108,10 @@ export function rig(renderer,scene,size=4096){
  sun.shadow.autoUpdate=false;
  sun.shadow.needsUpdate=true;
  scene.add(hemi,sun,sun.target);
- const uniforms={night:{value:0},sunDir:{value:sunDir},altitude:{value:0},studio:{value:0}};
+ const uniforms={night:{value:0},evening:{value:0},blueHour:{value:0},sunElevation:{value:45},sunPower:{value:1},sunDir:{value:sunDir},altitude:{value:0},studio:{value:0}};
+ const lamps={value:0};
+ const moonFill=new THREE.DirectionalLight(0x8ba7e2,0);
+ moonFill.position.set(-120,248,97);scene.add(moonFill);
  const sky=new THREE.Mesh(new THREE.SphereGeometry(1,48,22),new THREE.ShaderMaterial({
   vertexShader:vertex,fragmentShader:fragment,uniforms,side:THREE.BackSide,depthWrite:false,fog:false,
  }));
@@ -118,10 +136,14 @@ export function rig(renderer,scene,size=4096){
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.04;
  const hdr=renderer.extensions.has('EXT_color_buffer_float');
- const env=new THREE.WebGLCubeRenderTarget(512,{type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
- const capture=new THREE.CubeCamera(.26,760,env);
- function captureSky(world=false,position=[-30,34,9]){
-  const previous=uniforms.altitude.value,wasStudio=uniforms.studio.value;
+ const probes=[TIME.day,19.66,TIME.night].map(time=>{
+  const map=new THREE.WebGLCubeRenderTarget(384,{type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+  return {time,map,camera:new THREE.CubeCamera(.26,760,map)}
+ });
+ const env=probes[0].map;
+ let current=daylight(TIME.day),detailed=true;
+ function captureSky(world=false,position=[-30,34,9],onLight=()=>{}){
+  const previous=uniforms.altitude.value,wasStudio=uniforms.studio.value,old=current;
   uniforms.studio.value=0;
   uniforms.altitude.value=0;
   scene.environment=null;
@@ -129,24 +151,45 @@ export function rig(renderer,scene,size=4096){
   for(const child of scene.children)if(child.isObject3D&&child.visible&&child!==sky&&!child.isLight&&(!world||!['City','Ground','Planting','Streets','Traffic','Stream'].includes(child.name))){
     hidden.push(child);child.visible=false;
   }
-  capture.position.set(...position);
-  capture.update(renderer,scene);
-  env.texture.needsPMREMUpdate=true;
-  scene.environment=env.texture;
+  for(const {time,map,camera}of probes){
+   onLight(light(time));
+   camera.position.set(...position);
+   camera.update(renderer,scene);
+   map.texture.needsPMREMUpdate=true;
+  }
+  scene.environment=detailed?env.texture:null;
   for(const child of hidden)child.visible=true;
   sun.shadow.needsUpdate=true;
   uniforms.altitude.value=previous;uniforms.studio.value=wasStudio;
-  scene.environmentIntensity=uniforms.night.value?.24:.56;
+  onLight(light(old.time));
  }
- function light(dark){
-  uniforms.night.value=dark?1:0;
-  sun.color.setHex(dark?0x9ab8f4:0xffecd1);sun.intensity=dark?.56:3.94;
-  hemi.intensity=dark?.446:.91;
-  hemi.color.setHex(dark?0x7397d3:0xd9ecff);
-  hemi.groundColor.setHex(dark?0xaca0a6:0xf7dac8);
-  scene.fog.color.setHex(dark?0x304875:0xbacddd);
-  renderer.toneMappingExposure=dark?1.13:1.033;
+ const tone=(out,day,dusk,night,s)=>out.setHex(day).lerp(new THREE.Color(dusk),s.evening).lerp(new THREE.Color(night),s.night);
+ function reflections(on){
+  detailed=!!on;scene.environment=detailed?env.texture:null;
+  light(current.time)
+ }
+ function light(time){
+  if(typeof time==='boolean')time=time?TIME.night:TIME.day;
+  const s=daylight(time);
+  current=s;lamps.value=s.lamps;
+  uniforms.night.value=s.night;
+  uniforms.evening.value=s.evening;
+  uniforms.blueHour.value=s.blue;
+  uniforms.sunElevation.value=s.altitude;
+  uniforms.sunPower.value=Math.min(1,s.direct*2.5);
+  sunDir.fromArray(s.direction);
+  sun.position.copy(sunDir).multiplyScalar(425);
+  sun.color.setHex(0xfff3e0).lerp(new THREE.Color(0xff9a54),1-s.day);
+  sun.intensity=s.direct*4.46;
+  moonFill.intensity=s.night*.382+s.evening*.082;
+  hemi.intensity=(.885+.148*s.evening)*(1-s.night)+s.night*(.329+.194*s.blue)+(detailed?0:.328*(1-.79*s.night));
+  tone(hemi.color,0xd9ecff,0xc2cff6,0x7c9eda,s);
+  tone(hemi.groundColor,0xf7dac8,0xf5b198,0xc2a396,s);
+  tone(scene.fog.color,0xbacddd,0xd1b5ad,0x243b64,s);
+  renderer.toneMappingExposure=1.027+.066*s.evening+.064*s.night;
+  scene.environmentIntensity=.55*(1-s.night)*(1-.43*s.evening)+.028*s.night;
   sun.shadow.needsUpdate=true;
+  return s;
  }
  function height(h){
    uniforms.altitude.value=h;
@@ -155,8 +198,9 @@ export function rig(renderer,scene,size=4096){
    skirt.material.opacity=Math.min(.31,Math.max(0,(h-85)*.003));
  }
  function studio(on){uniforms.studio.value=Number(on);plate.visible=!!on}
- return {sun,hemi,sky,captureSky,light,height,studio,night:uniforms.night,env:env.texture,dispose(){
-  env.dispose();sun.shadow.dispose();sm.dispose();
+ return {sun,hemi,sky,captureSky,light,height,studio,night:uniforms.night,lamps,reflections,evening:uniforms.evening,sunDir:uniforms.sunDir,env:env.texture,probes:probes.map(p=>p.map.texture),get clock(){return current},dispose(){
+  for(const {map}of probes)map.dispose();sun.shadow.dispose();sm.dispose();
+  moonFill.removeFromParent();sun.removeFromParent();sun.target.removeFromParent();
   for(const mesh of [sky,skirt,plate]){mesh.geometry.dispose();mesh.material.dispose()}
  }};
 }

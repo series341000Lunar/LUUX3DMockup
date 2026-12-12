@@ -1,6 +1,6 @@
-# LUUX 3D Mockup · V1
+# LUUX 3D Mockup · V2
 
-서울 청계천로 1 반경 200m의 Three.js 도시 모형
+서울 일조 시뮬레이션, 아나몰픽 보정 시점과 거리 상세 추가
 
 [웹 시작 페이지](index.html) · [소스와 빌드 안내](source/README.md)
 

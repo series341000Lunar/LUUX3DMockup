@@ -94,6 +94,10 @@ export async function write(model,{occlusion=false,instances=null}={}){
    .setAttribute('NORMAL',acc('VEC3',s.n))
    .setIndices(acc('SCALAR',s.t));
   if(model.styles[s.m].map)prim.setAttribute('TEXCOORD_0',acc('VEC2',s.uv));
+  if(s.calibration)for(const [i,uv]of s.calibration.entries()){
+   if(uv.length!==v*2||!uv.every(Number.isFinite))throw Error('Invalid UV in '+s.name);
+   prim.setAttribute('TEXCOORD_'+(i+1),acc('VEC2',new Float32Array(uv)));
+  }
   if(s.c.some(c=>c<.998)){
    const c=new Uint8Array(v*4);
    for(let i=0;i<v;i++){

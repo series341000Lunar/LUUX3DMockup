@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {Model,PI,TAU,cos,sin,abs,max,min,rng,arc,dist,eachEdge,samples,mix2,lerp,clamp} from './mesh.mjs';
 import {styles,mat} from './materials.mjs';
 import {write} from './write.mjs';
+import {accessiblePaving} from './publicspace.mjs';
 import {guard} from './details.mjs';
 const g=new Model('Ground',styles);
 const data=JSON.parse(readFileSync('data/district.json','utf8'));
@@ -29,14 +30,15 @@ g.group('G01_StonePlinth',()=>{
   g.flat('earth',p,-7.338,1,[],1,true);
   g.band('base',p.concat([p[0]]),-6.72,.16);
  }
- blocks(data.ground,'earth',-6.633,6.584,'concrete',1);
+ blocks(data.ground,'earth',-6.633,6.467,'concrete',1);
  for(const [p,...rest]of data.ground){
   g.band('inset',p.concat([p[0]]),-5.91,.162);
  }
 });
 g.group('G02_Carriageways',()=>{
- blocks(data.road,'pitch',-.048,.053,'pitch',6);
- blocks(data.sidewalk,'granite',-.047,.206,'pavement',5.6);
+ blocks(data.road,'pitch',-.165,.07,'pitch',6);
+ blocks(data.raisedSidewalk,'granite',-.164,.323,'pavement',5.6);
+ for(const [polygon,...holes] of data.median)g.flat('warmStone',polygon,.168,1,holes);
  all(data.plaza,'plaza',.171,7.2);
  all(data.pedestrian,'plaza',.167,7.2,.916);
  all(data.parking,'parkLot',.179);
@@ -49,13 +51,15 @@ g.group('G03_GraniteCurbs',()=>{
   const n=Math.max(1,Math.round(l/1.035));
   for(let i=0;i<n;i++){
    const span=l/n,x=(i+.5)*span;
-   g.box('concrete',x,.088,0,span-.012,.161,.201,.735+.241*rnd());
-   g.box('granite',x,.031,0,span,.045,.241);
+   g.box('concrete',x,.043,0,span-.011,.287,.277,.755+.216*rnd());
+   g.box('granite',x,-.07,0,span,.044,.315);
+   g.box('stone',x,.181,0,span-.011,.033,.25,.811+.174*rnd());
+   g.box('darkStone',x,-.089,0,span,.01,.437,.874);
    g.mark('kerbstones')
   }
  });
 });
-g.group('G04_PaintedLines',()=>{
+g.group('G04_PaintedLines',()=>g.at(0,-.1,0,0,()=>{
  for(const [key,m,h]of [['white','trafficWhite',.016],['yellow','trafficYellow',.019],['pink','trafficPink',.022],['blue','trafficBlue',.025],['crossing','trafficWhite',.027]]){
   all(data.paint[key],m,h)
  }
@@ -98,7 +102,7 @@ g.group('G04_PaintedLines',()=>{
  });
  g.counts.crossings=data.crosswalks.length;
  g.counts.arrows=data.arrows.length;
-});
+}));
 g.group('G05_Gardens',()=>{
  blocks(data.soil,'warmStone',.155,.249,'grass',3.4);
  for(const [p,...holes]of data.soil)g.path(p,(l)=>{
@@ -204,7 +208,7 @@ function entrance(x,z,a,num){
  })
 }
 g.group('G07_SubwayEntrances',()=>{for(const m of data.subway)entrance(...m)});
-g.group('G08_Drainage',()=>{
+g.group('G08_Drainage',()=>g.at(0,-.1,0,0,()=>{
  for(let j=0;j<21;j++){
   const x=2.3+9.75*j,z=12.25+x*.068;
   for(const s of [-1,1]){
@@ -224,7 +228,8 @@ g.group('G08_Drainage',()=>{
    g.at(x,.041,z,a,()=>g.box('darkStone',0,0,0,.633,.007,.022));
   }
  }
-});
+}));
+accessiblePaving(g,data);
 g.counts.radius=200;
 g.counts.axis=data.origin;
 await write(g);

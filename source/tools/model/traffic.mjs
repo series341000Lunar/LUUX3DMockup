@@ -24,7 +24,7 @@ function at(key,x,z,a,w=1,h=1,d=1){
  const bx=abs(half*cos(a))+abs(1.003*sin(a)),bz=abs(half*sin(a))+abs(1.003*cos(a));
  if(vehicleBoxes.some(([cx,cz,dx,dz])=>abs(cx-x)<dx+bx+.13&&abs(cz-z)<dz+bz+.13))return;
  vehicleBoxes.push([x,z,bx,bz]);
- (instances[key]??=[]).push({TRANSLATION:[x,.023,z],ROTATION:[0,-sin(a/2),0,cos(a/2)],SCALE:[w,h,d]});
+ (instances[key]??=[]).push({TRANSLATION:[x,-.086,z],ROTATION:[0,-sin(a/2),0,cos(a/2)],SCALE:[w,h,d]});
  g.mark(bus?'buses':'cars')
 }
 function wheel(x,z,side,r=.342){
@@ -149,7 +149,7 @@ function sampleRoad(name,coordinate,axis){
 for(const [x,z,angle,key] of [
  [-73.57,3.28,PI/2,'busBlue'],[-71.38,67.78,PI/2,'busGreen'],[-49.84,111.9,-PI/2,'busRed'],
  [-54.86,-36.17,-PI/2,'busBlue'],[-62.53,-127.61,PI/2,'busGreen'],
- [-104.51,-77.56,-.021,'busBlue'],[-.259,-84.23,PI+.003,'busRed'],[54.81,-77.65,.004,'busBlue'],
+ [-104.51,-77.18,-.021,'busBlue'],[-.259,-84.38,PI+.003,'busRed'],[54.81,-77.62,.004,'busBlue'],
  [97.15,-84.02,PI,'busGreen'],[-69.03,128.82,PI/2,'busBlue']
 ])at(key,x,z,angle);
 for(const s of [-1,1]){
@@ -164,7 +164,7 @@ for(const s of [-1,1]){
   for(let x=-176+rnd()*11;x<174;x+=11.37+rnd()*14.15){
    if(x>-92&&x<-28||x>122&&x<160||abs(x-56)<7.87||i===0&&(abs(x+106)<13.7||abs(x+3)<14.2))continue;
    const [axis,heading]=sampleRoad('Jong-ro',x,0);
-   randomCar(x,axis+s*3.43*(i+.5),heading+(s===1?0:PI));
+   randomCar(x,axis+s*(3.16+3.054*i),heading+(s===1?0:PI));
   }
  }
 }

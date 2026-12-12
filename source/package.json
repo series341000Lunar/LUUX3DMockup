@@ -2,7 +2,7 @@
   "name": "cheonggye-200",
   "private": true,
   "type": "module",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node tools/pack.mjs && node tools/module.mjs",

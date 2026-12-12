@@ -47,6 +47,19 @@ await validate('models/Landmarks.glb');
 const pair=await io.read('models/Landmarks.glb');
 assert.deepEqual(pair.getRoot().listScenes()[0].listChildren().map(n=>n.getName()),['Donga','Ilmin']);
 assert.equal(pair.getRoot().listMeshes().reduce((sum,m)=>sum+m.listPrimitives().reduce((n,p)=>n+p.getIndices().getCount()/3,0),0),summary.primaryTriangles);
+const rigfile='models/LUUX_Rig.glb';
+await validate(rigfile);
+const rigdoc=await io.read(rigfile);
+const cams=JSON.parse(readFileSync('src/rigs.json'));
+const cameraNodes=rigdoc.getRoot().listNodes().filter(o=>o.getCamera());
+assert.equal(cameraNodes.length,6);
+for(const node of cameraNodes){
+ const source=cams[node.getCamera().getExtras().key];
+ assert.ok(Math.abs(node.getCamera().getYFov()-source.fov*Math.PI/180)<1e-9);
+ assert.deepEqual(node.getTranslation(),source.eye);
+ assert.ok(node.getRotation().every((v,i)=>Math.abs(source.quaternion[i]-v)<1e-6));
+ assert.ok(Math.abs(node.getCamera().getAspectRatio()-source.gate[0]/source.gate[1])<1e-9)
+}
 const full='models/Cheonggye_200m.glb';
 await validate(full);
 const d=await io.read(full);

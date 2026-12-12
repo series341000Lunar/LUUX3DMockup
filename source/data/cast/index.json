@@ -1,0 +1,314 @@
+[
+ {
+  "key": "City_Man02_0",
+  "surface": "City_Man02",
+  "vertices": 1463,
+  "indices": 6630,
+  "offset": 0,
+  "height": 1.732
+ },
+ {
+  "key": "City_Man02_1",
+  "surface": "City_Man02",
+  "vertices": 1463,
+  "indices": 6630,
+  "offset": 60076,
+  "height": 1.729
+ },
+ {
+  "key": "City_Man02_2",
+  "surface": "City_Man02",
+  "vertices": 1463,
+  "indices": 6630,
+  "offset": 120152,
+  "height": 1.728
+ },
+ {
+  "key": "City_Man01_0",
+  "surface": "City_Man01",
+  "vertices": 1494,
+  "indices": 6396,
+  "offset": 180228,
+  "height": 1.729
+ },
+ {
+  "key": "City_Man01_1",
+  "surface": "City_Man01",
+  "vertices": 1494,
+  "indices": 6396,
+  "offset": 240828,
+  "height": 1.725
+ },
+ {
+  "key": "City_Man01_2",
+  "surface": "City_Man01",
+  "vertices": 1494,
+  "indices": 6396,
+  "offset": 301428,
+  "height": 1.725
+ },
+ {
+  "key": "City_Woman01_0",
+  "surface": "City_Woman01",
+  "vertices": 1494,
+  "indices": 6447,
+  "offset": 362028,
+  "height": 1.643
+ },
+ {
+  "key": "City_Woman01_1",
+  "surface": "City_Woman01",
+  "vertices": 1494,
+  "indices": 6447,
+  "offset": 422730,
+  "height": 1.633
+ },
+ {
+  "key": "City_Woman01_2",
+  "surface": "City_Woman01",
+  "vertices": 1494,
+  "indices": 6447,
+  "offset": 483432,
+  "height": 1.634
+ },
+ {
+  "key": "Disaster_Girl01_0",
+  "surface": "Disaster_Girl01",
+  "vertices": 951,
+  "indices": 3573,
+  "offset": 544134,
+  "height": 0.867
+ },
+ {
+  "key": "Disaster_Girl01_1",
+  "surface": "Disaster_Girl01",
+  "vertices": 951,
+  "indices": 3573,
+  "offset": 581712,
+  "height": 0.869
+ },
+ {
+  "key": "Disaster_Girl01_2",
+  "surface": "Disaster_Girl01",
+  "vertices": 951,
+  "indices": 3573,
+  "offset": 619290,
+  "height": 0.869
+ },
+ {
+  "key": "Disaster_Boy02_0",
+  "surface": "Disaster_Boy02",
+  "vertices": 1078,
+  "indices": 4482,
+  "offset": 656868,
+  "height": 1.298
+ },
+ {
+  "key": "Disaster_Boy02_1",
+  "surface": "Disaster_Boy02",
+  "vertices": 1078,
+  "indices": 4482,
+  "offset": 700328,
+  "height": 1.293
+ },
+ {
+  "key": "Disaster_Boy02_2",
+  "surface": "Disaster_Boy02",
+  "vertices": 1078,
+  "indices": 4482,
+  "offset": 743788,
+  "height": 1.293
+ },
+ {
+  "key": "Disaster_Boy01_0",
+  "surface": "Disaster_Boy01",
+  "vertices": 914,
+  "indices": 3543,
+  "offset": 787248,
+  "height": 1.296
+ },
+ {
+  "key": "Disaster_Boy01_1",
+  "surface": "Disaster_Boy01",
+  "vertices": 914,
+  "indices": 3543,
+  "offset": 823582,
+  "height": 1.299
+ },
+ {
+  "key": "Disaster_Boy01_2",
+  "surface": "Disaster_Boy01",
+  "vertices": 914,
+  "indices": 3543,
+  "offset": 859916,
+  "height": 1.299
+ },
+ {
+  "key": "Disaster_Woman03_0",
+  "surface": "Disaster_Woman03",
+  "vertices": 1510,
+  "indices": 6588,
+  "offset": 896250,
+  "height": 1.643
+ },
+ {
+  "key": "Disaster_Woman03_1",
+  "surface": "Disaster_Woman03",
+  "vertices": 1510,
+  "indices": 6588,
+  "offset": 957746,
+  "height": 1.632
+ },
+ {
+  "key": "Disaster_Woman03_2",
+  "surface": "Disaster_Woman03",
+  "vertices": 1510,
+  "indices": 6588,
+  "offset": 1019242,
+  "height": 1.632
+ },
+ {
+  "key": "Disaster_Woman02_0",
+  "surface": "Disaster_Woman02",
+  "vertices": 2033,
+  "indices": 9108,
+  "offset": 1080738,
+  "height": 1.647
+ },
+ {
+  "key": "Disaster_Woman02_1",
+  "surface": "Disaster_Woman02",
+  "vertices": 2033,
+  "indices": 9108,
+  "offset": 1164010,
+  "height": 1.635
+ },
+ {
+  "key": "Disaster_Woman02_2",
+  "surface": "Disaster_Woman02",
+  "vertices": 2033,
+  "indices": 9108,
+  "offset": 1247282,
+  "height": 1.636
+ },
+ {
+  "key": "Disaster_Woman01_0",
+  "surface": "Disaster_Woman01",
+  "vertices": 2303,
+  "indices": 10179,
+  "offset": 1330554,
+  "height": 1.648
+ },
+ {
+  "key": "Disaster_Woman01_1",
+  "surface": "Disaster_Woman01",
+  "vertices": 2303,
+  "indices": 10179,
+  "offset": 1424608,
+  "height": 1.646
+ },
+ {
+  "key": "Disaster_Woman01_2",
+  "surface": "Disaster_Woman01",
+  "vertices": 2303,
+  "indices": 10179,
+  "offset": 1518662,
+  "height": 1.646
+ },
+ {
+  "key": "Disaster_Man04_0",
+  "surface": "Disaster_Man04",
+  "vertices": 1593,
+  "indices": 6654,
+  "offset": 1612716,
+  "height": 1.726
+ },
+ {
+  "key": "Disaster_Man04_1",
+  "surface": "Disaster_Man04",
+  "vertices": 1593,
+  "indices": 6654,
+  "offset": 1677000,
+  "height": 1.734
+ },
+ {
+  "key": "Disaster_Man04_2",
+  "surface": "Disaster_Man04",
+  "vertices": 1593,
+  "indices": 6654,
+  "offset": 1741284,
+  "height": 1.734
+ },
+ {
+  "key": "Disaster_Man03_0",
+  "surface": "Disaster_Man03",
+  "vertices": 1461,
+  "indices": 6702,
+  "offset": 1805568,
+  "height": 1.73
+ },
+ {
+  "key": "Disaster_Man03_1",
+  "surface": "Disaster_Man03",
+  "vertices": 1461,
+  "indices": 6702,
+  "offset": 1865724,
+  "height": 1.721
+ },
+ {
+  "key": "Disaster_Man03_2",
+  "surface": "Disaster_Man03",
+  "vertices": 1461,
+  "indices": 6702,
+  "offset": 1925880,
+  "height": 1.721
+ },
+ {
+  "key": "Disaster_Man02_0",
+  "surface": "Disaster_Man02",
+  "vertices": 2161,
+  "indices": 10104,
+  "offset": 1986036,
+  "height": 1.738
+ },
+ {
+  "key": "Disaster_Man02_1",
+  "surface": "Disaster_Man02",
+  "vertices": 2161,
+  "indices": 10104,
+  "offset": 2075396,
+  "height": 1.727
+ },
+ {
+  "key": "Disaster_Man02_2",
+  "surface": "Disaster_Man02",
+  "vertices": 2161,
+  "indices": 10104,
+  "offset": 2164756,
+  "height": 1.727
+ },
+ {
+  "key": "Disaster_Man01_0",
+  "surface": "Disaster_Man01",
+  "vertices": 1859,
+  "indices": 7632,
+  "offset": 2254116,
+  "height": 1.734
+ },
+ {
+  "key": "Disaster_Man01_1",
+  "surface": "Disaster_Man01",
+  "vertices": 1859,
+  "indices": 7632,
+  "offset": 2328868,
+  "height": 1.72
+ },
+ {
+  "key": "Disaster_Man01_2",
+  "surface": "Disaster_Man01",
+  "vertices": 1859,
+  "indices": 7632,
+  "offset": 2403620,
+  "height": 1.72
+ }
+]

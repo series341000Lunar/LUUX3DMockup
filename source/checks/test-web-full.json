@@ -1,6 +1,6 @@
 {
   "mode": "web-full",
-  "loadMs": 8621,
+  "loadMs": 11008,
   "scene": {
     "layers": [
       "Ilmin",
@@ -9,29 +9,30 @@
       "Stream",
       "Streets",
       "City",
+      "Traffic",
       "Planting",
-      "Traffic"
+      "People"
     ],
-    "displayCount": 14411497,
-    "views": 12,
+    "displayCount": 15830641,
+    "views": 25,
     "screenIds": [
       "Ilmin",
       "Donga"
     ],
     "thumbs": [
       150,
-      346,
-      346,
-      346,
-      346,
-      346,
-      346,
-      346,
-      346,
-      346,
-      346,
-      346,
-      346
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384
     ],
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5080 (0x00002C02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "font": true,
@@ -49,13 +50,13 @@
       "paused": {
         "width": 788,
         "height": 960,
-        "time": 1.6008,
+        "time": 1.5324,
         "paused": true
       },
       "started": {
         "width": 788,
         "height": 960,
-        "time": 0.1177,
+        "time": 0.0547,
         "paused": false
       },
       "restored": true
@@ -64,13 +65,13 @@
       "paused": {
         "width": 788,
         "height": 960,
-        "time": 1.4843,
+        "time": 1.4161,
         "paused": true
       },
       "started": {
         "width": 788,
         "height": 960,
-        "time": 0,
+        "time": 1.9541,
         "paused": false
       },
       "restored": true

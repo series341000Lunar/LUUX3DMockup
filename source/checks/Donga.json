@@ -1,29 +1,40 @@
 {
   "id": "Donga",
-  "vertices": 1104635,
-  "triangles": 660108,
-  "drawnTriangles": 660108,
-  "groups": 14,
-  "materials": 45,
+  "vertices": 1818630,
+  "triangles": 1019758,
+  "drawnTriangles": 1019758,
+  "groups": 17,
+  "materials": 49,
   "curtainUnits": 1590,
   "sunshades": 357,
   "acUnits": 28,
   "doorPairs": 4,
+  "ledCabinets": 3480,
+  "bracedBays": 580,
+  "inspectionLadders": 2,
+  "roofFans": 29,
+  "lowerInlets": 40,
   "luux": {
-    "width": 49.5,
-    "height": 60.5,
     "pixels": [
       4728,
       5760
     ],
-    "wrapRadius": 8.1,
-    "rightRadius": 2.26825,
-    "spanPixels": [
-      2304,
-      2208,
-      216
+    "native": [
+      386,
+      70
     ],
-    "bottom": 23.91
+    "width": 49.25,
+    "height": 60.47,
+    "activeHeight": 60,
+    "levels": 21,
+    "bottom": 23.89762663,
+    "uv": [
+      "master",
+      "Baker Front",
+      "Baker Back",
+      "Direct Front",
+      "Direct Back"
+    ]
   },
   "ground": 0.16,
   "crown": 104.27,
@@ -31,10 +42,10 @@
   "occlusion": {
     "passes": 42,
     "radius": 2.75,
-    "vertices": 1063410
+    "vertices": 1789226
   },
-  "bytes": 17812316,
-  "rawBytes": 38043664,
+  "bytes": 28878436,
+  "rawBytes": 62674280,
   "breakdown": {
     "D01_FloorPlates": 14976,
     "D02_South_CurtainWall": 145844,
@@ -48,7 +59,10 @@
     "D14_Base": 22920,
     "D15_Lower_HorizontalLouvers": 16782,
     "D16_TechnicalGallery": 55104,
-    "D10_LUUX_4728x5760": 76800,
-    "D11_LUUX_Casing": 18288
+    "D10_LUUX_4728x5760": 53130,
+    "D11_LUUX_Perimeter": 21028,
+    "D11_LUUX_Cabinets": 208800,
+    "D11_LUUX_Bracing": 138624,
+    "D11_LUUX_Service": 33156
   }
 }

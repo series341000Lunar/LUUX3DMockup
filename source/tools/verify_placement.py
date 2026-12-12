@@ -46,6 +46,21 @@ def check():
  forbidden=build.union(cycle.buffer(.66)).union(canopies.buffer(.47))
  tbad=[(x,z) for x,z,*_ in data['trees'] if not sidewalk.contains(Point(x,z)) or forbidden.contains(Point(x,z))]
  print('Trunk conflicts with roads, buildings, cycleways or shelters',len(tbad),tbad)
- result={'cars':cnt,'pavement_or_shelter':out,'on_crosswalk_or_stopbar':hits,'treeCollisions':tbad}
+ footings=sum([json.loads(Path('checks/'+kind+'-xy.json').read_text('utf8')) for kind in ['street','public']],[])
+ clear=union(data['raisedSidewalk']).difference(build.union(cycle)).difference(union_all([Point(x,z).buffer(1.26)for x,z,*_ in data['trees']]))
+ posts=clear.buffer(-.15)
+ postbad=[[tag,x,z]for tag,x,z in footings if not posts.contains(Point(x,z)) or road.contains(Point(x,z))]
+ people=json.loads(Path('checks/people-xy.json').read_text('utf8'))
+ crowded=[];pbad=[]
+ for i,p in enumerate(people):
+  pt=Point(p['x'],p['z'])
+  if p['kind']!='promenade' and (not clear.contains(pt) or road.contains(pt)):pbad.append(i)
+  if any(math.hypot(p['x']-q['x'],p['z']-q['z'])<.82 for q in people[:i]):crowded.append(i)
+ car_pairs=sum(1 for j,b in enumerate(allcars)for a in allcars[:j] if a.intersects(b))
+ print('Pavement anchors',len(footings),'conflicts',postbad[:12])
+ print('Pedestrians',len(people),'conflicts exterior',pbad,'pairs',crowded)
+ result={'cars':cnt,'pavement_or_shelter':out,'on_crosswalk_or_stopbar':hits,'treeCollisions':tbad,'vehiclePairs':car_pairs,
+         'registeredStreetFootings':len(footings),'misplacedFootings':postbad,'people':len(people),'pedestrianConflicts':pbad,'pedestrianPairs':crowded}
  Path('checks/placement.json').write_text(json.dumps(result,indent=2))
+ assert not (out or hits or tbad or car_pairs or postbad or pbad or crowded), 'Placement conflicts in checks/placement.json'
 check()

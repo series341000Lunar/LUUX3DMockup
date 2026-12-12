@@ -1,5 +1,6 @@
 import {mount as createViewer,loadDistrict as load} from './seoul.js';
-export {ORIGIN,RADIUS,LAYERS,SCREENS,VIEWS} from './seoul.js';
+export {ORIGIN,RADIUS,LAYERS,SCREENS,VIEWS,FORMATS,TIME,rigs} from './seoul.js';
+export {solar,daylight,EVENTS} from './solar.js';
 const base=new URL(/* @vite-ignore */ './models/',import.meta.url).href;
 // The stand-alone ES module has no CDN dependency. A site can control its
 // own Three.js scene via loadDistrict or mount an entire orbit viewer.

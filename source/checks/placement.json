@@ -1,6 +1,12 @@
 {
-  "cars": 256,
+  "cars": 258,
   "pavement_or_shelter": [],
   "on_crosswalk_or_stopbar": [],
-  "treeCollisions": []
+  "treeCollisions": [],
+  "vehiclePairs": 0,
+  "registeredStreetFootings": 349,
+  "misplacedFootings": [],
+  "people": 288,
+  "pedestrianConflicts": [],
+  "pedestrianPairs": []
 }

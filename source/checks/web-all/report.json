@@ -1,0 +1,177 @@
+{
+  "errors": [],
+  "outside": [],
+  "job": "all",
+  "mode": "web",
+  "start": {
+    "count": 15830641,
+    "trees": 340,
+    "uv": [
+      "position",
+      "normal",
+      "uv",
+      "uv1",
+      "uv2",
+      "uv3",
+      "texcoord_4"
+    ],
+    "settings": {
+      "night": false,
+      "time": 14.5,
+      "seconds": 30,
+      "running": false,
+      "repeat": false,
+      "contextWhite": false,
+      "lowTrees": false,
+      "eyeLevel": true,
+      "reflections": true,
+      "outline": false,
+      "water": false,
+      "white": false,
+      "boards": true,
+      "panel": true,
+      "format": "flat",
+      "guide": false,
+      "visible": {
+        "Donga": true,
+        "Ilmin": true,
+        "Ground": true,
+        "Stream": true,
+        "City": true,
+        "Streets": true,
+        "Planting": true,
+        "Traffic": true,
+        "People": true
+      }
+    }
+  },
+  "front75f": {
+    "dot": 1,
+    "gate": [
+      559.375,
+      716
+    ],
+    "diff": 0,
+    "maxError": [
+      0.5489015263322461,
+      0.9807470822234166
+    ]
+  },
+  "back75f": {
+    "dot": 0.9999999999999999,
+    "gate": [
+      391.5625,
+      716
+    ],
+    "diff": 0,
+    "maxError": [
+      1.395294823767912,
+      2.1273049420946677
+    ]
+  },
+  "mockFront": {
+    "dot": 1,
+    "gate": [
+      1074,
+      716
+    ],
+    "diff": 0,
+    "maxError": [
+      0,
+      0
+    ]
+  },
+  "mockSweet": {
+    "dot": 1.0000000000000002,
+    "gate": [
+      1074,
+      716
+    ],
+    "diff": 0,
+    "maxError": [
+      0,
+      0
+    ]
+  },
+  "mockBack": {
+    "dot": 1,
+    "gate": [
+      1074,
+      716
+    ],
+    "diff": 0,
+    "maxError": [
+      0,
+      0
+    ]
+  },
+  "mockNight": {
+    "dot": 1,
+    "gate": [
+      1074,
+      716
+    ],
+    "diff": 0,
+    "maxError": [
+      0,
+      0
+    ]
+  },
+  "simple": {
+    "geo": true,
+    "normalTrees": false,
+    "low": true,
+    "neutral": true
+  },
+  "manual": [
+    false,
+    18.3
+  ],
+  "mid": [
+    true,
+    19.08541250004917,
+    [
+      -392.72165677621206,
+      58.02789607948296,
+      -151.7480265951942
+    ]
+  ],
+  "solarChecks": [
+    [
+      5.5,
+      0.49128561118544883,
+      62.785034423563616
+    ],
+    [
+      12.634489065166653,
+      73.95792481184199,
+      180.00001986230666
+    ],
+    [
+      14.5,
+      61.021768331935064,
+      244.28110791362985
+    ],
+    [
+      18.5,
+      14.441705663902818,
+      286.2086878961185
+    ],
+    [
+      19.888921704645327,
+      -0.8329999997933163,
+      298.2428505810069
+    ],
+    [
+      20.17,
+      -3.740818581866488,
+      300.87856399384134
+    ],
+    [
+      21.5,
+      -16.23925121869298,
+      314.83006519635194
+    ]
+  ],
+  "success": true
+}

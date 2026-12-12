@@ -246,7 +246,7 @@ function bridge(){
    g.quad('bridge',[lo,y,z],[lo,v,q],[lo,-.081,q],[lo,-.081,z],null,.768+rnd()*.228);
    g.quad('bridge',[hi,v,q],[hi,y,z],[hi,-.081,z],[hi,-.081,q],null,.733+rnd()*.238);
   }
-  g.box('concrete',C,-.168,0,w,.174,19.63);
+  g.box('concrete',C,-.236,0,w,.159,19.63);
   for(const s of [-1,1]){
    const x=C+s*w*.5;
    g.box('pavement',x-4.81*s,.024,0,9.719,.269,19.64);

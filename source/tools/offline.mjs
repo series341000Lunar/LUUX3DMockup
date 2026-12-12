@@ -12,6 +12,7 @@ const css=txt(html.match(/<link rel="stylesheet"[^>]+href="\.\/(assets\/[^"]+\.c
  .replaceAll('../assets/cover.jpg',url('assets/cover.jpg','image/jpeg'));
 const files=Object.fromEntries(readdirSync('dist/assets/views').map(f=>['assets/views/'+f,url('assets/views/'+f,'image/webp')]));
 const license=txt('credits.txt')+'\n'+readdirSync('dist/licenses').map(f=>'\n\n'+f+'\n'+txt('licenses/'+f)).join('');
+for(const f of readdirSync('dist/assets/guides'))files['assets/guides/'+f]=url('assets/guides/'+f,'image/png');
 files['district.json']=url('district.json','application/json');
 files['credits.txt']='data:text/plain;charset=utf-8;base64,'+Buffer.from(license).toString('base64');
 html=html.replace(/<script type="module"[^>]*><\/script>/g,'')

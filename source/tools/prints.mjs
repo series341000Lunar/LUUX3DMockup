@@ -21,18 +21,34 @@ try{
   ['04_UpperFacade','detail'],['05_IlminEntry','gallery'],['06_Plaza','plaza'],
   ['07_Cheonggyecheon','creek'],['08_Mojeongyo','bridge'],['09_Overview','city'],
   ['10_Radius','map','map'],['11_North','north'],['12_Roof','roof'],
-  ['13_Evening','front','night'],['14_MuseumNight','museum','night'],['15_Landmarks','north','solo'],['16_Structure','front','white']
+  ['13_Evening','front','normal',19+40/60],['14_Night','front','normal',21.5],
+  ['15_BackNight','mockNight','normal',20.55],['16_Simple','front','simple'],['17_ReflectionOff','front','flat'],
+  ['18_Gwanghwamun','square'],['19_Crossing','backWalk'],['20_Koreana','hotel'],['21_DropOff','forecourt'],
+  ['22_Structure','supports'],['23_Front75F','front75f','guide'],['24_Back','back75f','guide'],
+  ['25_SweetSpot','mockSweet'],['26_BackPhoto','mockBack'],['27_FrontPhoto','mockFront'],
+  ['28_MuseumNight','museum','normal',20.42],['29_HotelNight','hotel','normal',20.62],
+  ['30_PromenadeNight','square','normal',20.67],['31_CreekNight','creek','normal',20.75],
+  ['32_CityNight','city','normal',20.66],['33_SimpleFlat','front','simpleFlat'],
+  ['34_Landmarks','north','solo'],['35_WhiteStudy','front','white'],
+  ['36_GwanghwamunPlan','squarePlan'],['37_KoreanaPlan','hotelPlan']
  ];
- for(const [name,id,mode='normal']of series){
-  await p.evaluate(({id,mode})=>{
-   const v=window.seoul200,other=['City','Traffic','Streets','Planting','Ground','Stream'];
-   if(mode==='solo')v.show(other,false);
-   if(mode==='white'){v.boards(false);v.white(true)}
-   if(v.settings.night!==(mode==='night'))v.setNight(mode==='night');
+ const filter=process.argv.slice(2);
+ for(const [name,id,mode='normal',hour=14.5]of series){
+  if(filter.length&&!filter.some(p=>name.startsWith(p)))continue;
+  await p.evaluate(({id,mode,hour})=>{
+   const v=window.seoul200,other=['City','Traffic','Streets','Planting','Ground','Stream','People'];
+   const solo=['solo','white'].includes(mode),simple=mode.startsWith('simple');
+   const refl=!['flat','simpleFlat'].includes(mode);
+   if(v.settings.visible.City===solo)v.show(other,!solo);
+   if(v.settings.white!==(mode==='white')){v.boards(mode!=='white');v.white(mode==='white')}
    if(v.settings.outline!==(mode==='map'))v.radius(mode==='map');
-   v.view(id,false)
-  },{id,mode});
-  await p.waitForTimeout(604);
+   if(v.settings.contextWhite!==simple)v.monochrome(simple);
+   if(v.settings.reflections!==refl)v.reflections(refl);
+   if(mode==='guide'){v.format(id);v.guide(true)}
+   else if(v.settings.guide){v.guide(false);v.format('flat')}
+   v.view(id,false);v.setTime(hour)
+  },{id,mode,hour});
+  await p.waitForTimeout(865);
   const dl=p.waitForEvent('download',{timeout:60000});
   await p.evaluate(async()=>{
    const blob=await window.seoul200.png(3840);
@@ -42,9 +58,7 @@ try{
   const result=await dl,temp=await result.path();
   const crop=sharp(temp);
   await crop.jpeg({quality:95,chromaSubsampling:'4:4:4',mozjpeg:true}).toFile(path+name+'.jpg');
-  if(['01_Front','02_Ilmin','09_Overview','13_Evening','16_Structure'].includes(name)){
-   await sharp(temp).resize(1400).jpeg({quality:93,chromaSubsampling:'4:4:4'}).toFile(path+name+'_web.jpg');
-  }
+  await sharp(temp).resize({width:1440,height:1510,fit:'inside'}).jpeg({quality:93,chromaSubsampling:'4:4:4'}).toFile(path+name+'_web.jpg');
   console.log(name,'ok');await result.delete();
  }
  if(failed.length)throw Error(failed.join('\n'));
