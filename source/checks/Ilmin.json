@@ -1,0 +1,52 @@
+{
+  "id": "Ilmin",
+  "vertices": 658267,
+  "triangles": 366410,
+  "drawnTriangles": 366410,
+  "groups": 11,
+  "materials": 50,
+  "windowOpenings": 222,
+  "pilasters": 10,
+  "raisedTiles": 10276,
+  "doorPairs": 3,
+  "acUnits": 14,
+  "led": {
+    "front": 23.09,
+    "side": 7.56,
+    "height": 9.94,
+    "pixels": [
+      3720,
+      1152
+    ],
+    "segments": [
+      768,
+      264,
+      2688
+    ],
+    "cornerRadius": 1.362,
+    "bottom": 26.92
+  },
+  "storeys": 6,
+  "bays": 9,
+  "facadeMetres": 37.44,
+  "occlusion": {
+    "passes": 42,
+    "radius": 2.07,
+    "vertices": 651498
+  },
+  "bytes": 10826944,
+  "rawBytes": 24075644,
+  "breakdown": {
+    "I01_Sejong_Facade": 51428,
+    "I02_Terracotta_Piers": 82228,
+    "I04_Entry_CarvedStone": 11702,
+    "I03_Faceted_Oriel": 17834,
+    "I05_Exhibition": 15492,
+    "I06_Jongno_North": 71754,
+    "I07_EastAndSouth": 47294,
+    "I08_Presseum_Link": 20262,
+    "I09_Terrace": 31248,
+    "I10_LED_3720x1152": 12384,
+    "I11_LED_Structure": 4784
+  }
+}

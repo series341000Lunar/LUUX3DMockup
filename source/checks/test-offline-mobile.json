@@ -1,0 +1,47 @@
+{
+  "mode": "offline-mobile",
+  "loadMs": 8381,
+  "scene": {
+    "layers": [
+      "Ilmin",
+      "Donga",
+      "Stream",
+      "Ground",
+      "Streets",
+      "City",
+      "Planting",
+      "Traffic"
+    ],
+    "displayCount": 14411497,
+    "views": 12,
+    "screenIds": [
+      "Ilmin",
+      "Donga"
+    ],
+    "thumbs": [
+      150,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346
+    ],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5080 (0x00002C02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "font": true,
+    "ui": "block",
+    "view": "front",
+    "night": false
+  },
+  "interaction": "passed",
+  "outsideRequests": [],
+  "consoleErrors": [],
+  "requestFailures": [],
+  "success": true
+}

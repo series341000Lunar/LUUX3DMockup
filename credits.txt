@@ -1,0 +1,40 @@
+청계천로 1  ·  CHEONGGYECHEON-RO 1
+서울특별시 종로구 서린동 159-1
+
+이 모형은 공개 자료를 바탕으로 외관을 재구성한 건축 시각화 작업입니다.
+준공 도면이나 측량 성과로 사용할 수 없습니다. 도로 시설의 위치와 수목, 차량,
+전광판 콘텐츠, 보이지 않는 옥상과 뒷면의 세부 형상은 시각화를 위한 추정 또는 연출입니다.
+전광판에 표시된 물결과 산수는 예시 그래픽입니다. 실제 광고나 전시 일정과 무관합니다.
+
+지도와 좌표
+© OpenStreetMap contributors. Map data available under the Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+이 페이지에서 사용하는 경계와 가공 지리 데이터는 district.json으로 제공합니다.
+출처 표시와 ODbL 조건을 유지해 주세요. 건축물 3D 형상은 자체 작성한 파라메트릭 모델입니다.
+원본 지도 추출 범위는 경도 126.9747~126.98095, 위도 37.5671~37.5719입니다.
+지도의 주요 건물과 차도 중심선에서 좌표를 구했고, 주소점에서 200m 이내에 걸친 건물을 취했습니다.
+지도로 확인되지 않는 높이와 부속물, 도로폭, 노면 표시는 주변 사진에 맞춰 재구성했습니다.
+
+주소와 핵심 건축물
+주소 좌표  https://jusoga.com/b/1111012300101590001017415/서울특별시-종로구-청계천로-1-서린동
+서울특별시 건축물대장 동아일보미디어쎈터  https://openab.seoul.go.kr/build/detail.do?mgmBldrgstPk=1002111735
+서울특별시 건축물대장 일민미술관  https://openab.seoul.go.kr/build/detail.do?mgmBldrgstPk=1002123358
+대한건축사협회 『건축사』 2000년 7월호, 동아미디어센터, 14~24쪽. 특히 18쪽 차양, 22쪽 도면
+https://masilwide.smilecast.co.kr/Image/backissues/V35-375.compressed.pdf#page=19
+한국건축가협회 일민미술관 리노베이션  https://kia.or.kr/m/data/works.php?code=works&idx=15737&page=14&ptype=view
+동아일보 디지털 사이니지 규격  https://image.donga.com/docs/intro/company/down/Digital_Signage.pdf
+일민미술관 외관  https://image.donga.com/docs/intro/company/down/donga_digital_signage_Gwanghwamun.pdf
+현장 사진은 관찰용으로 참고했습니다. 사진과 기존 메시 및 기존 UV는 배포 파일에 사용하지 않았습니다.
+
+공공시설과 조형물
+서울시설공단 청계광장  https://www.sisul.or.kr/open_content/cheonggye/enjoy/guide.jsp?bridge=cheonggye
+서울시설공단 모전교  https://www.sisul.or.kr/open_content/cheonggye/intro/sculpture.jsp?bridge=mojeon
+서울미래유산 세종로 이순신 동상  https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=391
+청계광장 스프링  Claes Oldenburg & Coosje van Bruggen
+모형은 해당 장소의 맥락을 보여 주기 위한 외관 재구성입니다.
+
+소프트웨어와 서체
+Three.js, meshoptimizer, fflate는 MIT 라이선스를 따릅니다.
+Noto Sans KR, Nanum Myeongjo는 SIL Open Font License 1.1을 따릅니다.
+모든 라이선스의 원문은 배포본의 licenses 폴더에 있습니다.

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <link rel="icon" href="assets/mark.svg">
+ <title>청계천로 1 · 기존 페이지 삽입 예시</title>
+ <style>
+  @font-face{font-family:Seoul;src:url('./assets/site.woff2') format('woff2');font-display:swap}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f7fa;color:#142339;font-family:Seoul,system-ui,sans-serif}
+  main{max-width:1250px;width:92%;margin:5vh auto}
+  #city{height:min(68vh,800px);min-height:350px;position:relative;border-radius:16px;overflow:hidden;background:#d8e2ea url(assets/cover.jpg) center/cover}
+  #city canvas{position:absolute;inset:0}
+  #progress{position:absolute;inset:0;display:grid;place-items:center;background:#15223a8e;color:white;font-weight:650;font-size:16px;z-index:5;pointer-events:none}
+  header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  header{justify-content:space-between;margin:16px 0}
+  h1{font-size:clamp(20px,2.5vw,32px);letter-spacing:-.07em;margin:0}
+  nav button{font:inherit;font-weight:590;font-size:13px;border:1px solid #d9e0e8;background:#fff;color:inherit;padding:8px 13px;cursor:pointer;border-radius:9px}
+  nav button:disabled{cursor:wait;opacity:.65}
+  nav button:hover,nav button[aria-pressed=true]{background:#1c47d7;color:#fff;border-color:#1c47d7}
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#596a80;margin:13px 0;font-size:13px}
+  a{color:#1649ba}
+ </style>
+</head>
+<body>
+ <main>
+  <header>
+   <h1>청계천로 1</h1>
+   <nav aria-label="위치">
+    <button disabled data-view="front" aria-pressed="true">전경</button>
+    <button disabled data-view="tower">동아미디어센터</button>
+    <button disabled data-view="museum">일민미술관</button>
+    <button disabled data-view="creek">청계천</button>
+    <button disabled data-view="city">조감도</button>
+    <button disabled id="night">야간</button>
+   </nav>
+  </header>
+  <div id="city"><div id="progress">3D 모형을 준비하고 있습니다</div></div>
+  <footer><span>서울 종로구 · 반경 200 m</span><a href="./index.html">전체 뷰어 열기 ↗</a></footer>
+ </main>
+ <script type="module">
+  import {mount} from './seoul200.js';
+  const progress=document.getElementById('progress');
+  try{
+   const viewer=await mount('#city',{view:'front',progress:f=>progress.textContent='3D 모형 불러오는 중 '+Math.round(f*100)+'%'});
+   progress.remove();
+   for(const button of document.querySelectorAll('button'))button.disabled=false;
+   for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
+    viewer.view(b.dataset.view);
+    for(const item of document.querySelectorAll('[data-view]'))item.setAttribute('aria-pressed',String(item===b))
+   };
+   document.getElementById('night').onclick=e=>{
+    viewer.setNight(!viewer.settings.night);
+    e.currentTarget.textContent=viewer.settings.night?'주간':'야간'
+   };
+   window.exampleViewer=viewer;
+  }catch(e){progress.textContent=e.message;console.error(e)}
+ </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#e7eff7">
+ <meta name="description" content="동아미디어센터와 일민미술관을 중심으로 청계천로 1 주변 반경 200m를 둘러보는 3D 도시 모형">
+ <link rel="icon" href="./assets/mark.svg">
+ <title>청계천로 1 · 동아미디어센터와 일민미술관</title>
+  <script type="module" crossorigin src="./assets/index-CwgXOFkl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C6QZzl7z.css">
+</head>
+<body>
+ <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
+ <div id="load" role="status" aria-live="polite">
+  <div class="loading-copy">
+   <div class="kicker">SEOUL &nbsp; / &nbsp; JONGNO-GU</div>
+   <h1>청계천로 1</h1>
+   <p>동아미디어센터와 일민미술관</p>
+   <div class="rail"><b id="meter"></b></div>
+   <div class="meters"><span id="activity">3D 도시 모형을 준비하고 있습니다</span><span id="percent">0%</span></div>
+  </div>
+  <p class="load-credit">© OpenStreetMap contributors</p>
+ </div>
+ <div id="interface" hidden>
+  <header class="hud" id="hud">
+   <div class="site panel">
+    <img class="site-mark" src="./assets/mark.svg" alt="">
+    <div>
+     <div class="name">청계천로 1</div>
+     <div class="where">서울 종로구 <span class="bullet"></span> 반경 200 m</div>
+    </div>
+   </div>
+   <div class="actionbar">
+    <div class="panel daytime" role="group" aria-label="조명">
+     <button class="day" data-day="day" aria-pressed="true" title="주간" aria-label="주간"><i data-icon="sun"></i><span>주간</span></button>
+     <button class="day" data-day="night" aria-pressed="false" title="야간" aria-label="야간"><i data-icon="moon"></i><span>야간</span></button>
+    </div>
+    <div class="panel toolbar">
+     <button class="tool" aria-controls="layers" data-tab="layers" aria-expanded="false" aria-label="레이어" title="레이어 (L)"><i data-icon="layers"></i><span>레이어</span></button>
+     <button class="tool" aria-controls="media" data-tab="media" aria-expanded="false" aria-label="전광판" title="전광판 (M)"><i data-icon="media"></i><span>전광판</span></button>
+     <div class="divider"></div>
+     <button id="save" title="현재 화면 PNG 저장 (P)" aria-label="현재 화면 저장"><i data-icon="camera"></i></button>
+     <button id="fullscreen" title="전체 화면 (F)" aria-label="전체 화면"><i data-icon="expand"></i></button>
+     <button aria-controls="about" data-tab="about" aria-expanded="false" aria-label="모델 정보 및 사용법" title="정보 및 사용법 (I)"><i data-icon="info"></i></button>
+    </div>
+   </div>
+  </header>
+  <aside id="layers" class="panel pop" hidden aria-label="레이어">
+   <div class="panelhead"><h2>레이어</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="split-actions"><button id="isolate">두 건물만 보기</button><button id="showall">전체 표시</button></div>
+   <div id="checks"></div>
+   <div class="rule"></div>
+   <label class="row"><span><i data-icon="media"></i>전광판과 지지 구조</span><input type="checkbox" id="boards" class="switch" checked></label>
+   <label class="row"><span><i data-icon="tower"></i>두 건물 백색 모형</span><input type="checkbox" id="white" class="switch"></label>
+   <label class="row"><span><i data-icon="ring"></i>반경 200 m 표시</span><input type="checkbox" id="ring" class="switch"></label>
+   <label class="row"><span><i data-icon="wave"></i>물결 움직임</span><input type="checkbox" id="water" class="switch" checked></label>
+  </aside>
+  <aside id="media" class="panel pop" hidden aria-label="전광판 미리보기">
+   <div class="panelhead"><h2>전광판 미리보기</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <p class="small">이미지나 영상을 선택하면 곡면 전체에 맞춰 표시합니다. 파일은 이 브라우저에서만 사용됩니다.</p>
+   <div id="inputs"></div>
+   <p class="note">JPG · PNG · WebP · MP4 · WebM<br>음소거 반복 재생 · 새로 고치면 기본 화면 복원</p>
+  </aside>
+  <aside id="about" class="panel pop" hidden aria-label="모델 정보와 조작법">
+   <div class="panelhead"><h2>모델 정보</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <p class="small">서울특별시 종로구 청계천로 1을 중심으로 반경 200 m 안에 걸친 건물을 포함합니다. 경계 쪽 건물은 잘리지 않도록 전체를 남겼습니다.</p>
+   <dl class="details"><div><dt>기준 좌표</dt><dd>37.569478° N · 126.977796° E</dd></div><div><dt>건물</dt><dd>핵심 2동 · 주변 62동</dd></div><div><dt>가로수 및 조경수</dt><dd>346그루</dd></div><div><dt>모델 단위</dt><dd>1 단위 = 1 m</dd></div></dl>
+   <p class="small">사진과 공개 도면을 바탕으로 재구성한 시각화 모형입니다. 일부 건물 높이와 비가시 면, 조경, 시설물, 노면 표시는 추정했으며 전광판은 예시 콘텐츠입니다.</p>
+   <div class="rule"></div>
+   <h3>둘러보기</h3>
+   <dl class="details">
+    <div><dt>회전</dt><dd>왼쪽 드래그 · 손가락 하나</dd></div>
+    <div><dt>이동</dt><dd>오른쪽 드래그 · 두 손가락</dd></div>
+    <div><dt>확대 / 축소</dt><dd>휠 · 두 손가락 벌리기</dd></div>
+    <div><dt>중심 변경</dt><dd>대상을 더블클릭</dd></div>
+    <div><dt>메뉴 숨기기 / 표시</dt><dd>H</dd></div>
+   </dl>
+   <div class="rule"></div>
+   <p class="note">지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a><br><a id="dataLink" href="./district.json" download="district.json">가공 지도 데이터 받기</a> · <a id="creditsLink" href="./credits.txt" target="_blank">참고 자료와 라이선스</a></p>
+  </aside>
+  <nav class="orbit-tools" aria-label="시점 조작">
+   <button id="north" class="compass panel" title="북쪽 정렬" aria-label="북쪽 정렬">
+    <svg viewBox="0 0 44 44"><text x="22" y="9" font-weight="760" font-size="9" text-anchor="middle" fill="currentColor">N</text><path d="M22 11 28.3 25.3 22 23 15.7 25.3Z" fill="#eb4f42"/><path d="M22 39 15.7 25.3 22 27.6 28.3 25.3Z" fill="#385069"/></svg>
+   </button>
+   <div class="column panel">
+    <button id="home" title="현재 시점 초기화 (R)" aria-label="현재 시점 초기화"><i data-icon="reset"></i></button>
+    <div class="line"></div>
+    <button id="zoomin" title="확대 (+)" aria-label="확대"><i data-icon="plus"></i></button>
+    <button id="zoomout" title="축소 (-)" aria-label="축소"><i data-icon="minus"></i></button>
+   </div>
+  </nav>
+  <div id="tips" class="tips"><i data-icon="drag"></i>드래그로 회전<span></span>휠로 확대<span></span>우클릭으로 이동</div>
+  <nav class="cameras" aria-label="카메라 위치">
+   <div id="views" class="viewstrip"></div>
+   <button id="moreViews" class="more" data-tab="extra" aria-controls="extra" aria-label="상세 시점" title="상세 시점" aria-expanded="false"><i data-icon="grid"></i><span>상세 시점</span></button>
+  </nav>
+  <aside id="extra" class="panel pop" hidden aria-label="상세 시점">
+   <div class="panelhead"><h2>상세 시점</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div id="detailViews"></div>
+  </aside>
+  <button id="hideUI" class="panel hide-ui" aria-label="메뉴 숨기기" title="메뉴 숨기기 (H)"><i data-icon="eyeoff"></i></button>
+ </div>
+ <button id="showUI" class="panel hide-ui" aria-label="메뉴 표시" title="메뉴 표시 (H)" hidden><i data-icon="eye"></i></button>
+ <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+ <div role="status" aria-live="polite" id="toast" hidden></div>
+ <div role="alert" id="error" class="panel" hidden><h2>장면을 열 수 없습니다</h2><p id="error-message"></p><button id="reload">다시 불러오기</button></div>
+ <noscript>이 3D 모형을 보려면 자바스크립트와 WebGL 2를 지원하는 브라우저가 필요합니다.</noscript>
+</body>
+</html>

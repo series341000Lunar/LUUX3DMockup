@@ -1,0 +1,54 @@
+{
+  "id": "Donga",
+  "vertices": 1104635,
+  "triangles": 660108,
+  "drawnTriangles": 660108,
+  "groups": 14,
+  "materials": 45,
+  "curtainUnits": 1590,
+  "sunshades": 357,
+  "acUnits": 28,
+  "doorPairs": 4,
+  "luux": {
+    "width": 49.5,
+    "height": 60.5,
+    "pixels": [
+      4728,
+      5760
+    ],
+    "wrapRadius": 8.1,
+    "rightRadius": 2.26825,
+    "spanPixels": [
+      2304,
+      2208,
+      216
+    ],
+    "bottom": 23.91
+  },
+  "ground": 0.16,
+  "crown": 104.27,
+  "storeys": 21,
+  "occlusion": {
+    "passes": 42,
+    "radius": 2.75,
+    "vertices": 1063410
+  },
+  "bytes": 17812316,
+  "rawBytes": 38043664,
+  "breakdown": {
+    "D01_FloorPlates": 14976,
+    "D02_South_CurtainWall": 145844,
+    "D03_Rear_Core": 76324,
+    "D04_Rounded_West": 75324,
+    "D05_Crown": 20916,
+    "D06_SignLetters": 17568,
+    "D07_PlantAndRoof": 53124,
+    "D12_Atrium_Interior": 10818,
+    "D13_Atrium_SpiderGlazing": 55320,
+    "D14_Base": 22920,
+    "D15_Lower_HorizontalLouvers": 16782,
+    "D16_TechnicalGallery": 55104,
+    "D10_LUUX_4728x5760": 76800,
+    "D11_LUUX_Casing": 18288
+  }
+}

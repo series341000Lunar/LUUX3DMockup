@@ -1,0 +1,27 @@
+{
+  "id": "Stream",
+  "vertices": 661189,
+  "triangles": 406908,
+  "drawnTriangles": 406908,
+  "groups": 6,
+  "materials": 42,
+  "archWidth": 27.5,
+  "archSpan": 19.5,
+  "publicArtwork": 1,
+  "levelDifference": 4.01,
+  "occlusion": {
+    "passes": 26,
+    "radius": 1.37,
+    "vertices": 629491
+  },
+  "bytes": 11493784,
+  "rawBytes": 23683208,
+  "breakdown": {
+    "C01_RetainingWalls": 72762,
+    "C02_Promenades": 49136,
+    "C03_Stream": 17800,
+    "C04_TwoStageFalls": 52432,
+    "C05_Mojeongyo_Arch": 28832,
+    "C06_Spring": 185946
+  }
+}

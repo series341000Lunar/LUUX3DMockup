@@ -1,0 +1,36 @@
+{
+  "id": "Ground",
+  "vertices": 653820,
+  "triangles": 314142,
+  "drawnTriangles": 314142,
+  "groups": 8,
+  "materials": 34,
+  "kerbstones": 5840,
+  "crossings": 17,
+  "arrows": 97,
+  "metroEntrances": 4,
+  "radius": 200,
+  "axis": {
+    "latitude": 37.569477583193,
+    "longitude": 126.97779641524,
+    "projection": "WGS84 local AEQD",
+    "axes": [
+      "east",
+      "south"
+    ],
+    "units": "m",
+    "radius": 200
+  },
+  "bytes": 8622732,
+  "rawBytes": 21317436,
+  "breakdown": {
+    "G01_StonePlinth": 4707,
+    "G02_Carriageways": 8150,
+    "G03_GraniteCurbs": 140160,
+    "G04_PaintedLines": 19942,
+    "G05_Gardens": 15439,
+    "G06_PlazaPaving": 31116,
+    "G07_SubwayEntrances": 73056,
+    "G08_Drainage": 21572
+  }
+}

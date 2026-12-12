@@ -1,0 +1,46 @@
+{
+  "mode": "web-embed-gzip",
+  "loadMs": 7944,
+  "scene": {
+    "layers": [
+      "Ilmin",
+      "Donga",
+      "Ground",
+      "Stream",
+      "City",
+      "Streets",
+      "Traffic",
+      "Planting"
+    ],
+    "displayCount": 14411497,
+    "views": 12,
+    "screenIds": [
+      "Ilmin",
+      "Donga"
+    ],
+    "thumbs": [
+      150,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346
+    ],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5080 (0x00002C02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "font": true,
+    "ui": "none",
+    "view": "museum",
+    "night": true
+  },
+  "outsideRequests": [],
+  "consoleErrors": [],
+  "requestFailures": [],
+  "success": true
+}

@@ -1,0 +1,65 @@
+{
+  "placedTriangles": 14411497,
+  "assets": [
+    {
+      "file": "models/Donga.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 2
+    },
+    {
+      "file": "models/Ilmin.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 2
+    },
+    {
+      "file": "models/Ground.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0
+    },
+    {
+      "file": "models/Stream.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0
+    },
+    {
+      "file": "models/City.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0
+    },
+    {
+      "file": "models/Streets.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0
+    },
+    {
+      "file": "models/Planting.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 52
+    },
+    {
+      "file": "models/Traffic.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 31
+    },
+    {
+      "file": "models/Landmarks.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 4
+    },
+    {
+      "file": "models/Cheonggye_200m.glb",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 4
+    }
+  ]
+}

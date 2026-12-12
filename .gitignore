@@ -1,0 +1,13 @@
+node_modules/
+.work/
+__pycache__/
+*.pyc
+.env*
+.DS_Store
+Thumbs.db
+/source/dist/
+/source/models/
+/source/previews/
+/source/*.zip
+/source/Cheonggye_200m.html
+/source/LUUX_Studio.html

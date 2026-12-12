@@ -1,0 +1,24 @@
+{
+  "errors": [],
+  "embedded": [
+    "museum",
+    true,
+    14411497
+  ],
+  "subset": {
+    "count": 0,
+    "layers": [
+      "Ilmin",
+      "Donga"
+    ],
+    "boards": [
+      "Ilmin",
+      "Donga"
+    ],
+    "origin": {
+      "lat": 37.569477583193,
+      "lon": 126.97779641524
+    }
+  },
+  "success": true
+}

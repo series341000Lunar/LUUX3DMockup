@@ -1,0 +1,83 @@
+{
+  "mode": "web-full",
+  "loadMs": 8621,
+  "scene": {
+    "layers": [
+      "Ilmin",
+      "Donga",
+      "Ground",
+      "Stream",
+      "Streets",
+      "City",
+      "Planting",
+      "Traffic"
+    ],
+    "displayCount": 14411497,
+    "views": 12,
+    "screenIds": [
+      "Ilmin",
+      "Donga"
+    ],
+    "thumbs": [
+      150,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346,
+      346
+    ],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5080 (0x00002C02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "font": true,
+    "ui": "block",
+    "view": "front",
+    "night": false
+  },
+  "interaction": "passed",
+  "export": [
+    3840,
+    2304
+  ],
+  "video": {
+    "mp4": {
+      "paused": {
+        "width": 788,
+        "height": 960,
+        "time": 1.6008,
+        "paused": true
+      },
+      "started": {
+        "width": 788,
+        "height": 960,
+        "time": 0.1177,
+        "paused": false
+      },
+      "restored": true
+    },
+    "webm": {
+      "paused": {
+        "width": 788,
+        "height": 960,
+        "time": 1.4843,
+        "paused": true
+      },
+      "started": {
+        "width": 788,
+        "height": 960,
+        "time": 0,
+        "paused": false
+      },
+      "restored": true
+    }
+  },
+  "outsideRequests": [],
+  "consoleErrors": [],
+  "requestFailures": [],
+  "success": true
+}

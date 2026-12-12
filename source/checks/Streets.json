@@ -1,0 +1,28 @@
+{
+  "id": "Streets",
+  "vertices": 758569,
+  "triangles": 354491,
+  "drawnTriangles": 354491,
+  "groups": 5,
+  "materials": 41,
+  "signalHeads": 30,
+  "wayfindingGantries": 4,
+  "lamps": 82,
+  "benches": 48,
+  "busShelters": 8,
+  "bikes": 18,
+  "occlusion": {
+    "passes": 22,
+    "radius": 1.45,
+    "vertices": 753217
+  },
+  "bytes": 8733964,
+  "rawBytes": 24400096,
+  "breakdown": {
+    "S01_Intersection_Signals": 191945,
+    "S02_Lighting": 42476,
+    "S03_PublicTransport": 40684,
+    "S04_Kerbside": 54392,
+    "S05_Gwanghwamun": 24994
+  }
+}
