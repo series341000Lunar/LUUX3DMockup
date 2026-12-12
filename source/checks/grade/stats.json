@@ -1,0 +1,42 @@
+[
+  {
+    "strength": 0,
+    "ms": 0.3999999761581421,
+    "ledChanges": 0,
+    "outside": 0,
+    "total": 0,
+    "rim": 172,
+    "glass": 141,
+    "left": 233,
+    "sign": 135,
+    "right": 146
+  },
+  {
+    "strength": 1,
+    "ms": 40.60000002384186,
+    "ledChanges": 0,
+    "outside": 0,
+    "total": 228943,
+    "rim": 63,
+    "glass": 80,
+    "left": 168,
+    "sign": 95,
+    "right": 82
+  },
+  {
+    "strength": 1.5,
+    "ms": 37.40000009536743,
+    "ledChanges": 0,
+    "outside": 0,
+    "total": 233602,
+    "rim": 43,
+    "glass": 63,
+    "left": 144,
+    "sign": 82,
+    "right": 65
+  },
+  {
+    "nativeMs": 268.39999997615814,
+    "panZoomChannelErrors": 0
+  }
+]

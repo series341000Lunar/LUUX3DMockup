@@ -1,0 +1,182 @@
+{
+  "mode": "offline",
+  "suite": "all",
+  "errors": [],
+  "outside": [],
+  "checks": [
+    "home no 3D downloads or scene requests",
+    "photo choices, drag/zoom controls, transforms, two local files",
+    "six photos, per-board RGB, daytime bus and uninterrupted lower right night LEDs",
+    "transparent output and long-press preview",
+    "3D lazy load, media transfer, lights, layers, reflections, navigation"
+  ],
+  "homeMs": 1281,
+  "home": {
+    "width": 1500,
+    "height": 954,
+    "overhang": 0,
+    "clipped": [],
+    "area": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "legacyMs": 2221,
+  "layout": {
+    "width": 1500,
+    "height": 954,
+    "overhang": 0,
+    "clipped": [],
+    "area": {
+      "x": 58.5,
+      "y": 123.0625,
+      "width": 1035,
+      "height": 690,
+      "top": 123.0625,
+      "right": 1093.5,
+      "bottom": 813.0625,
+      "left": 58.5
+    }
+  },
+  "batch": [
+    {
+      "file": "LUUX_Front_3000x2000.png",
+      "A": [
+        244,
+        38,
+        87,
+        255
+      ],
+      "B": [
+        16,
+        205,
+        131,
+        255
+      ],
+      "solidPixels": [
+        325342,
+        14642
+      ]
+    },
+    {
+      "file": "LUUX_Sweet_Day_3000x2000.png",
+      "A": [
+        244,
+        38,
+        87,
+        255
+      ],
+      "B": [
+        16,
+        205,
+        131,
+        255
+      ],
+      "solidPixels": [
+        373439,
+        8882
+      ]
+    },
+    {
+      "file": "LUUX_Sweet_Dusk_3000x2000.png",
+      "A": [
+        244,
+        38,
+        87,
+        255
+      ],
+      "B": [
+        16,
+        205,
+        131,
+        255
+      ],
+      "solidPixels": [
+        585383,
+        25474
+      ]
+    },
+    {
+      "file": "LUUX_Sweet_Night_3000x2000.png",
+      "A": [
+        244,
+        38,
+        87,
+        255
+      ],
+      "B": [
+        16,
+        205,
+        131,
+        255
+      ],
+      "solidPixels": [
+        369457,
+        14866
+      ]
+    },
+    {
+      "file": "LUUX_Back_3000x2000.png",
+      "A": [
+        244,
+        38,
+        87,
+        255
+      ],
+      "B": [
+        16,
+        205,
+        131,
+        255
+      ],
+      "solidPixels": [
+        189319,
+        96908
+      ]
+    },
+    {
+      "file": "LUUX_Back_Night_3000x2000.png",
+      "A": [
+        244,
+        38,
+        87,
+        255
+      ],
+      "B": [
+        16,
+        205,
+        131,
+        255
+      ],
+      "solidPixels": [
+        174211,
+        89524
+      ]
+    }
+  ],
+  "city": {
+    "count": 15830641,
+    "layers": [
+      "Ilmin",
+      "Donga",
+      "Ground",
+      "Stream",
+      "Streets",
+      "City",
+      "Planting",
+      "Traffic",
+      "People"
+    ],
+    "views": 25,
+    "frame": "front"
+  },
+  "startCityMs": 11445,
+  "cityTestMs": 20419,
+  "success": true
+}

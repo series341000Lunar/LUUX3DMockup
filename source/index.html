@@ -1,155 +1,129 @@
 <!doctype html>
 <html lang="ko">
 <head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
- <meta name="theme-color" content="#e7eff7">
- <meta name="description" content="동아미디어센터와 일민미술관을 중심으로 청계천로 1 주변 반경 200m를 둘러보는 3D 도시 모형">
- <link rel="icon" href="./assets/mark.svg">
- <title>청계천로 1 · LUUX 시점과 서울의 하루</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101216">
+<meta name="description" content="청계천로 1 동아미디어센터와 일민미술관의 사이니지를 현장 사진 또는 3D 모델에서 확인하고 저장합니다.">
+<title>LUUX · Signage Studio</title>
+<link rel="icon" href="./art/icon.svg">
+<link rel="stylesheet" href="./studio.css">
 </head>
-<body>
- <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
- <div id="film" hidden><div id="frameInfo"></div></div>
- <div id="load" role="status" aria-live="polite">
-  <div class="loading-copy">
-   <div class="kicker">SEOUL &nbsp; / &nbsp; JONGNO-GU</div>
-   <h1>청계천로 1</h1>
-   <p>동아미디어센터와 일민미술관</p>
-   <div class="rail"><b id="meter"></b></div>
-   <div class="meters"><span id="activity">3D 도시 모형을 준비하고 있습니다</span><span id="percent">0%</span></div>
+<body data-page="home">
+<header class="mast">
+ <button id="homeLink" class="wordmark" aria-label="메인 메뉴로 돌아가기">
+  <svg viewBox="0 0 134 31" class="logo" aria-label="LUUX"><path fill="currentColor" d="M1 1H9.3V23.6H28V30H1ZM30 1H38.1V17.2C38.1 26.3 53.3 26.3 53.3 17.2V1H61.4V17.4C61.4 35.4 30 35.4 30 17.4ZM66 1H74.1V17.2C74.1 26.3 89.3 26.3 89.3 17.2V1H97.4V17.4C97.4 35.4 66 35.4 66 17.4ZM99.2 1H109.4L115.9 10L122.8 1H133.1L121.3 15L133.5 30H123.1L115.5 20.3L108.2 30H98L110.3 15Z"/></svg>
+  <span>Signage Studio</span>
+ </button>
+ <nav id="modes" class="modes" aria-label="작업 모드" hidden>
+  <button data-go="legacy"><i data-i="picture"></i>레거시</button><button data-go="city"><i data-i="cube"></i>3D</button>
+ </nav>
+ <div class="utility">
+  <button id="goHome" class="iconlabel" aria-label="메인 메뉴" title="메인 메뉴" hidden><i data-i="home"></i><span>메인 메뉴</span></button>
+  <button id="help" class="iconlabel" aria-label="사용 방법" title="사용 방법"><i data-i="help"></i><span>사용 방법</span></button>
+  <button id="full" aria-label="전체 화면" title="전체 화면 (F)" hidden><i data-i="full"></i></button>
+ </div>
+</header>
+<main id="home">
+ <div class="intro">
+  <div class="eyebrow"><span></span> CHEONGGYECHEON-RO 1</div>
+  <h1>사이니지 미리보기</h1>
+  <p>현장 사진에 이미지를 합성하거나, 3D에서 다양한 시점과 조명을 확인하세요.</p>
+ </div>
+ <section class="choices" aria-label="모드 선택">
+  <button class="choice" data-go="legacy" aria-label="레거시 열기">
+   <img alt="" data-src="art/photo.webp" fetchpriority="high">
+   <span class="tag"><i data-i="picture"></i>현장 사진 6장</span>
+   <span class="bottom"><span><strong>레거시</strong><small>사진 합성 및 이미지 저장</small></span><i class="round" data-i="arrow"></i></span>
+  </button>
+  <button class="choice" data-go="city" aria-label="3D 열기">
+   <img alt="" data-src="art/city.webp" fetchpriority="high">
+   <span class="tag"><i data-i="cube"></i>카메라 25개</span>
+   <span class="bottom"><span><strong>3D</strong><small>자유 시점 및 시간대 시뮬레이션</small></span><i class="round" data-i="arrow"></i></span>
+  </button>
+ </section>
+ <footer class="place"><span><i data-i="pin"></i>서울 종로구 청계천로 1 <b>·</b> 동아미디어센터 <b>⁄</b> 일민미술관</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+</main>
+<main id="legacy" hidden>
+ <section class="workarea" aria-label="사진 합성 미리보기">
+  <div class="photobar">
+   <div class="photo-title"><strong id="photoLabel">Front</strong><span id="photoTime">낮</span></div>
+   <div class="zoom">
+    <button id="compare" title="원본 사진과 비교 (C)" aria-pressed="false"><i data-i="compare"></i><span>원본 비교</span></button><span class="sep"></span>
+    <button id="smaller" title="축소" aria-label="축소"><i data-i="minus"></i></button>
+    <button id="zoomText" title="확대 초기화" aria-label="확대 초기화">100%</button>
+    <button id="larger" title="확대" aria-label="확대"><i data-i="plus"></i></button>
+    <button id="fit" aria-label="화면 맞춤" title="화면 맞춤"><i data-i="fit"></i></button>
+    <button id="quickOutput" title="저장 설정으로 이동" aria-label="저장 설정으로 이동"><i data-i="download"></i></button>
+   </div>
   </div>
-  <p class="load-credit">© OpenStreetMap contributors</p>
+  <div id="stage">
+   <div id="viewport"><canvas id="proof" width="900" height="600" tabindex="0" aria-label="전광판 합성 사진"></canvas>
+    <span id="originalHint" hidden>원본 사진</span>
+    <div id="loading" class="loading"><span class="spinner"></span><span>사진 준비 중</span></div>
+   </div>
+  </div>
+  <nav id="shots" aria-label="현장 사진 6종"></nav>
+ </section>
+ <aside class="properties" aria-label="합성 설정">
+  <div class="inspector">
+   <div class="section-heading"><h2>전광판 이미지</h2><button id="resetAll" class="textButton" title="기본 이미지로 복원"><i data-i="reset"></i>초기화</button></div>
+   <section id="gradeControls" hidden aria-label="스윗스팟 밤 전용 보정">
+    <div class="gradeHead"><label for="nightGrade">하단 빛 번짐 보정</label><button id="gradeToggle" class="textButton" type="button" aria-pressed="false" title="합성 이미지를 유지하며 배경 보정만 비교합니다">보정 전</button></div>
+    <div class="gradeRange"><input id="nightGrade" type="range" min="0" max="150" step="5" value="100" aria-label="하단 빛 번짐 보정 강도"><output id="gradeValue" for="nightGrade">100%</output></div>
+   </section>
+   <div id="slots"></div>
+   <div class="backInput">
+    <div><h3>배경 사진</h3><span id="backgroundInfo">현재 시점 · 3:2</span></div>
+    <input type="file" id="plateFile" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+    <button class="outline" id="loadPlate">교체</button><button class="outline" id="restorePlate" hidden>복원</button>
+   </div>
+   <p class="privacy"><i data-i="lock"></i>선택한 파일은 이 기기에서만 처리됩니다.</p>
+  </div>
+  <div class="output" id="exportArea">
+   <div class="exportline"><label for="resolution">출력 크기</label>
+    <select id="format" aria-label="이미지 파일 형식"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+   </div>
+   <select id="resolution" aria-label="저장할 이미지 크기">
+    <option value="1500">1500 × 1000</option>
+    <option value="3000" selected>3000 × 2000</option>
+    <option value="6000">6000 × 4000</option>
+    <option value="original" id="native">사진 원본 크기</option>
+   </select>
+   <label class="check" for="transparent"><input type="checkbox" id="transparent">전광판만 저장 <span>투명 PNG</span></label>
+   <div class="saveRow"><button id="save" class="primary"><i data-i="download"></i><span id="saveLabel">합성 이미지 저장</span></button><button class="outline saveMobile" id="photoPopup" title="이미지 열기 / 모바일 저장" aria-label="이미지 열기 또는 길게 눌러 저장"><i data-i="mobile"></i></button></div>
+   <button class="batch" id="batch"><i data-i="stack"></i>사진 6장 일괄 저장 <span>ZIP</span></button>
+  </div>
+ </aside>
+</main>
+<main id="city" hidden>
+ <div class="loading" id="cityLoading"><span class="spinner"></span><span id="cityProgress">3D 준비 중</span></div>
+ <div id="cityFrame"></div>
+</main>
+<dialog id="manual">
+ <div class="dialogtop"><h2>사용 방법</h2><button data-close aria-label="닫기"><i data-i="x"></i></button></div>
+ <div class="manual-body">
+  <h3>레거시 <span>현장 사진 합성</span></h3>
+  <ol><li>하단 썸네일에서 촬영 위치와 시간대를 고릅니다.</li>
+  <li>동아미디어센터와 일민미술관의 파일을 선택하거나 각 칸에 놓습니다. 영상은 음소거되며 현재 프레임을 이미지로 저장합니다.</li>
+  <li>원본 비교로 교체 전 사진을 확인합니다. 휠이나 두 손가락으로 확대하고 드래그로 구도를 조정할 수 있습니다.</li>
+  <li>저장하면 조정한 구도가 적용됩니다. 일괄 저장은 여섯 사진의 전체 구도를 각각 내보냅니다. 투명 PNG는 배경을 제외합니다.</li></ol>
+  <h3>스윗스팟 밤 <span>하단 빛 번짐 보정</span></h3>
+  <p>밤 사진의 전광판 아래와 옆에 번진 빛을 0~150% 범위에서 줄입니다. 보정 전 버튼을 누르면 합성 이미지는 그대로 두고 원래 밝기와 비교할 수 있습니다. 우측 하단 도로 전광판과 겹치는 부분도 LUUX 화면이 이어집니다. 직접 교체한 배경과 전광판을 끈 상태에는 적용하지 않습니다.</p>
+  <h3>입력 형식</h3>
+  <p>LUUX 전개도는 4728 × 5760, 일민미술관은 3720 × 1152입니다. 16:9와 Front 75F, Back 아나몰픽은 비율로 인식합니다. 세부 조정에서 직접 선택할 수도 있습니다.</p>
+  <p>배경 교체는 현재 사진과 같은 구도의 3:2 이미지를 기준으로 합니다. 다른 비율은 가운데를 기준으로 맞춥니다.</p>
+  <h3>3D <span>청계천로 1 · 반경 200 m</span></h3>
+  <p>도시를 드래그해 회전하고 전광판의 시점, 일조 시간, 주변 모형과 반사를 조정합니다. 처음 열 때 3D 모델을 불러옵니다.</p>
+  <p id="syncNote">레거시에서 선택한 파일은 3D에도 전달됩니다. 시점과 밝기, 화면 맞춤 설정은 모드별로 관리됩니다.</p>
+  <p class="fineprint">합성 확인용입니다. 스윗스팟 초저녁·밤과 정면의 일민 화면은 각 사진에 맞춘 추가 보정입니다. 사진과 모델의 권리는 각 권리자에게 있습니다.</p><a id="credits" class="credit-link" href="./credits.txt" target="_blank" rel="noopener">출처와 라이선스 ↗</a>
  </div>
- <div id="interface" hidden>
-  <header class="hud" id="hud">
-   <div class="site panel">
-    <img class="site-mark" src="./assets/mark.svg" alt="">
-    <div>
-     <div class="name">청계천로 1</div>
-     <div class="where">서울 종로구 <span class="bullet"></span> 반경 200 m</div>
-    </div>
-   </div>
-   <div class="actionbar">
-    <div class="panel toolbar">
-     <button class="tool" aria-controls="rigs" data-tab="rigs" aria-expanded="false" aria-label="LUUX 시점" title="LUUX 시점 (V)"><i data-icon="rig"></i><span>LUUX 시점</span></button>
-     <button class="tool" aria-controls="layers" data-tab="layers" aria-expanded="false" aria-label="레이어" title="레이어 (L)"><i data-icon="layers"></i><span>레이어</span></button>
-     <button class="tool" aria-controls="media" data-tab="media" aria-expanded="false" aria-label="전광판" title="전광판 (M)"><i data-icon="media"></i><span>전광판</span></button>
-     <div class="divider"></div>
-     <button id="save" title="현재 화면 PNG 저장 (P)" aria-label="현재 화면 저장"><i data-icon="camera"></i></button>
-     <button id="fullscreen" title="전체 화면 (F)" aria-label="전체 화면"><i data-icon="expand"></i></button>
-     <button aria-controls="about" data-tab="about" aria-expanded="false" aria-label="모델 정보 및 사용법" title="정보 및 사용법 (I)"><i data-icon="info"></i></button>
-    </div>
-   </div>
-  </header>
-  <section id="timeline" class="panel" aria-label="서울 일조 시간">
-    <div class="timehead">
-     <div><b id="localTime">14:30</b><span class="zone">KST</span></div>
-     <span class="calendar">서울 · 2026. 7. 15.</span>
-     <button id="minimize" title="시간 조절창 접기" aria-label="시간 조절창 접기" aria-expanded="true"><i data-icon="minus"></i></button>
-    </div>
-    <div class="sunmeta"><span id="phase">낮</span><span id="solarPosition"></span></div>
-    <div class="timebody">
-     <div class="daytime" role="group" aria-label="조명">
-      <button class="day" data-day="day" aria-pressed="true" title="낮 14:30" aria-label="낮"><i data-icon="sun"></i><span>낮</span></button>
-      <button class="day" data-day="dusk" aria-pressed="false" title="저녁 19:40" aria-label="저녁"><i data-icon="sunset"></i><span>저녁</span></button>
-      <button class="day" data-day="night" aria-pressed="false" title="밤 21:30" aria-label="밤"><i data-icon="moon"></i><span>밤</span></button>
-     </div>
-     <div class="slider"><input type="range" min="300" max="1380" value="870" step="1" id="hour" aria-label="서울 시각" aria-valuetext="14시 30분"></div>
-     <div class="anchors"><button id="sunrise" title="일출 05:22">05:22</button><button id="noon" title="남중 12:38">12:38</button><button id="sunset" title="일몰 19:53">19:53</button><button id="endDay" title="23:00">23:00</button></div>
-     <div class="transport">
-      <button id="playSun" title="낮부터 밤까지 재생" aria-label="낮부터 밤까지 재생"><i data-icon="play"></i><span>재생</span></button>
-      <select id="duration" aria-label="낮부터 밤까지 재생 시간" title="낮부터 밤까지 재생 시간">
-       <option value="3">3초</option><option value="5">5초</option><option value="10">10초</option><option value="15">15초</option><option value="20">20초</option><option selected value="30">30초</option><option value="45">45초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option><option value="180">180초</option><option value="300">300초</option>
-      </select>
-      <button id="sunRepeat" aria-pressed="false" title="왕복 반복" aria-label="왕복 반복"><i data-icon="repeat"></i></button>
-      <button id="restart" title="낮부터 다시 재생" aria-label="낮부터 다시 재생"><i data-icon="reset"></i></button>
-     </div>
-    </div>
-  </section>
-  <aside id="rigs" class="panel pop" hidden aria-label="LUUX 시점">
-   <div class="panelhead"><h2>LUUX 시점</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <h3>아나몰픽 보정 카메라</h3>
-   <div class="riglist" id="rigPrimary"></div>
-   <p class="note">중앙 프레임에 원래 구도가 표시됩니다. 카메라를 움직이면 자유 시점으로 전환됩니다.</p>
-   <div class="rule"></div><h3>사진 매칭</h3><div class="riglist" id="rigPhoto"></div>
-   <label class="row"><span>사진 시점 보도 높이 보정</span><input type="checkbox" id="eyeLevel" class="switch" checked></label>
-   <p class="note">낮은 사진 시점만 눈높이에 맞춥니다. 끄면 원본 카메라 좌표로 돌아갑니다.</p>
-   <div class="rule"></div><h3>보도와 지지 구조</h3><div class="riglist" id="rigDetail"></div>
-  </aside>
-  <aside id="layers" class="panel pop" hidden aria-label="레이어">
-   <div class="panelhead"><h2>레이어</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <div class="split-actions"><button id="isolate">두 건물만 보기</button><button id="showall">전체 표시</button></div>
-   <label class="row"><span><i data-icon="layers"></i>주변 단색 모형</span><input type="checkbox" id="simple" class="switch"></label>
-   <label class="row"><span><i data-icon="trees"></i>로우폴리 수목</span><input type="checkbox" id="lowTrees" class="switch"></label>
-   <label class="row"><span><i data-icon="sky"></i>하늘·도시 반사</span><input type="checkbox" id="reflections" class="switch" checked></label>
-   <div class="rule"></div>
-   <div id="checks"></div>
-   <div class="rule"></div>
-   <label class="row"><span><i data-icon="media"></i>전광판과 지지 구조</span><input type="checkbox" id="boards" class="switch" checked></label>
-   <label class="row"><span><i data-icon="rig"></i>LUUX 화면과 캐비닛</span><input type="checkbox" id="face" class="switch" checked></label>
-   <label class="row"><span><i data-icon="tower"></i>두 건물 백색 모형</span><input type="checkbox" id="white" class="switch"></label>
-   <label class="row"><span><i data-icon="ring"></i>반경 200 m 표시</span><input type="checkbox" id="ring" class="switch"></label>
-   <label class="row"><span><i data-icon="wave"></i>물결 움직임</span><input type="checkbox" id="water" class="switch" checked></label>
-  </aside>
-  <aside id="media" class="panel pop" hidden aria-label="전광판 미리보기">
-   <div class="panelhead"><h2>전광판 미리보기</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <p class="small">이미지와 영상은 이 브라우저에서만 사용됩니다. LUUX 입력 방식은 파일을 선택한 뒤에도 바꿀 수 있습니다.</p>
-   <label class="formatLabel" for="mapping">LUUX 입력 형식</label>
-   <select id="mapping" aria-label="LUUX 입력 형식"></select>
-   <p id="formatHint" class="note"></p>
-   <div class="split-actions rigActions"><button id="goRig">해당 시점 보기</button><button id="guide" aria-pressed="false">테스트 패턴</button></div>
-   <button id="unfold" title="조명과 배경을 제외한 현재 LUUX 프레임 저장">LUUX 전개도 저장 · PNG</button>
-   <p class="note">4728 × 5760 px · 영상은 현재 프레임을 저장합니다.</p>
-   <div class="mattes"><span>입력용 가이드 PNG</span><div id="matteLinks"></div></div>
-   <div id="inputs"></div>
-   <p class="note">JPG · PNG · WebP · MP4 · WebM<br>음소거 반복 재생 · 새로 고치면 기본 화면 복원</p>
-  </aside>
-  <aside id="about" class="panel pop" hidden aria-label="모델 정보와 조작법">
-   <div class="panelhead"><h2>모델 정보</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <p class="small">서울특별시 종로구 청계천로 1을 중심으로 반경 200 m 안에 걸친 건물을 포함합니다. 경계 쪽 건물은 잘리지 않도록 전체를 남겼습니다.</p>
-   <dl class="details"><div><dt>기준 좌표</dt><dd>37.569478° N · 126.977796° E</dd></div><div><dt>건물</dt><dd>핵심 2동 · 주변 62동</dd></div><div><dt>가로수 및 조경수</dt><dd>340그루</dd></div><div><dt>보행자와 차량</dt><dd>288명 · 258대</dd></div><div><dt>모델 단위</dt><dd>1 단위 = 1 m</dd></div></dl>
-   <p class="small">7월 15일 한국 표준시 기준입니다. 재생은 14시 30분부터 21시 30분까지이며 일몰 무렵 천천히 진행됩니다. 슬라이더를 조작하면 재생이 멈춥니다.</p>
-   <p class="small">사진과 공개 도면을 바탕으로 재구성한 시각화 모형입니다. 일부 건물 높이와 비가시 면, 조경, 시설물, 노면 표시는 추정했으며 전광판은 예시 콘텐츠입니다.</p>
-   <div class="rule"></div>
-   <h3>둘러보기</h3>
-   <dl class="details">
-    <div><dt>회전</dt><dd>왼쪽 드래그 · 손가락 하나</dd></div>
-    <div><dt>이동</dt><dd>오른쪽 드래그 · 두 손가락</dd></div>
-    <div><dt>확대 / 축소</dt><dd>휠 · 두 손가락 벌리기</dd></div>
-    <div><dt>중심 변경</dt><dd>대상을 더블클릭</dd></div>
-    <div><dt>메뉴 숨기기 / 표시</dt><dd>H</dd></div>
-   </dl>
-   <div class="rule"></div>
-   <p class="note">지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a><br><a id="dataLink" href="./district.json" download="district.json">가공 지도 데이터 받기</a> · <a id="creditsLink" href="./credits.txt" target="_blank">참고 자료와 라이선스</a></p>
-  </aside>
-  <nav class="orbit-tools" aria-label="시점 조작">
-   <button id="north" class="compass panel" title="북쪽 정렬" aria-label="북쪽 정렬">
-    <svg viewBox="0 0 44 44"><text x="22" y="9" font-weight="760" font-size="9" text-anchor="middle" fill="currentColor">N</text><path d="M22 11 28.3 25.3 22 23 15.7 25.3Z" fill="#eb4f42"/><path d="M22 39 15.7 25.3 22 27.6 28.3 25.3Z" fill="#385069"/></svg>
-   </button>
-   <div class="column panel">
-    <button id="home" title="현재 시점 초기화 (R)" aria-label="현재 시점 초기화"><i data-icon="reset"></i></button>
-    <div class="line"></div>
-    <button id="zoomin" title="확대 (+)" aria-label="확대"><i data-icon="plus"></i></button>
-    <button id="zoomout" title="축소 (-)" aria-label="축소"><i data-icon="minus"></i></button>
-   </div>
-  </nav>
-  <div id="tips" class="tips"><i data-icon="drag"></i>드래그로 회전<span></span>휠로 확대<span></span>우클릭으로 이동</div>
-  <nav class="cameras" aria-label="카메라 위치">
-   <div id="views" class="viewstrip"></div>
-   <button id="moreViews" class="more" data-tab="extra" aria-controls="extra" aria-label="상세 시점" title="상세 시점" aria-expanded="false"><i data-icon="grid"></i><span>상세 시점</span></button>
-  </nav>
-  <aside id="extra" class="panel pop" hidden aria-label="상세 시점">
-   <div class="panelhead"><h2>상세 시점</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <div id="detailViews"></div>
-  </aside>
-  <button id="hideUI" class="panel hide-ui" aria-label="메뉴 숨기기" title="메뉴 숨기기 (H)"><i data-icon="eyeoff"></i></button>
- </div>
- <button id="showUI" class="panel hide-ui" aria-label="메뉴 표시" title="메뉴 표시 (H)" hidden><i data-icon="eye"></i></button>
- <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
- <div role="status" aria-live="polite" id="toast" hidden></div>
- <div role="alert" id="error" class="panel" hidden><h2>장면을 열 수 없습니다</h2><p id="error-message"></p><button id="reload">다시 불러오기</button></div>
- <noscript>이 3D 모형을 보려면 자바스크립트와 WebGL 2를 지원하는 브라우저가 필요합니다.</noscript>
- <script type="module" src="/src/main.js"></script>
+</dialog>
+<dialog id="mobilePreview"><div class="dialogtop"><h2>이미지 미리보기</h2><button data-close aria-label="닫기"><i data-i="x"></i></button></div><img alt="출력 이미지" id="outputPreview"><p>이미지를 길게 눌러 사진 앱에 저장하세요.</p><a id="saveFromPreview" class="primary" download>파일로 저장</a></dialog>
+<div id="busy" hidden role="status"><span class="spinner"></span><span id="busyLabel"></span><button id="stopBatch" hidden>중단</button></div>
+<div id="toast" role="status" hidden></div>
+<noscript>JavaScript가 켜진 브라우저로 열어 주세요.</noscript>
+<script src="./app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,32 @@
+{
+  "front": {
+    "width": 8256,
+    "height": 5504,
+    "source": "8b871c641e2b838c55e5413b827dbd68b270ca89"
+  },
+  "sweet": {
+    "width": 8256,
+    "height": 5504,
+    "source": "fe1dc3158886f20a3476d12cd8e99b8e10971894"
+  },
+  "sweetDusk": {
+    "width": 8256,
+    "height": 5504,
+    "source": "892081c7b8c09b7b618c176c01c30a0cc3cc564c"
+  },
+  "sweetNight": {
+    "width": 6000,
+    "height": 4000,
+    "source": "758d84864675f7cc2fe818ffc517d1cbc1553df5"
+  },
+  "back": {
+    "width": 8256,
+    "height": 5504,
+    "source": "9af19e608c276d793e9dc8344f0ccfddc086ac62"
+  },
+  "backNight": {
+    "width": 8256,
+    "height": 5504,
+    "source": "a8ecc9a22036ee1d1e6a719336b8518dc1d09de7"
+  }
+}

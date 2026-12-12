@@ -1,28 +1,19 @@
 {
-  "name": "cheonggye-200",
+  "name": "luux-studio",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "version": "2.0.0",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build && node tools/pack.mjs && node tools/module.mjs",
-    "models": "node tools/rebuild.mjs",
-    "assemble": "node tools/assemble.mjs",
-    "offline": "node tools/offline.mjs",
-    "preview": "vite preview --host 127.0.0.1",
-    "test": "node tools/check.mjs"
-  },
-  "dependencies": {
-    "three": "0.187.0"
+    "build": "node tools/build.mjs",
+    "prepareData": "python tools/geometry.py && python tools/font.py && node tools/images.mjs",
+    "test": "node tools/test.mjs web",
+    "offline": "node tools/test.mjs offline",
+    "preview": "vite preview --host 127.0.0.1"
   },
   "devDependencies": {
-    "@gltf-transform/core": "^4.5.1",
-    "@gltf-transform/extensions": "^4.5.1",
-    "@gltf-transform/functions": "^4.5.1",
-    "gltf-validator": "^2.0.0-dev.3.10",
-    "meshoptimizer": "^1.3.0",
-    "playwright-core": "^1.57.0",
-    "sharp": "^0.35.6",
-    "vite": "^8.0.0"
+    "three": "0.187.0",
+    "vite": "8.4.2",
+    "sharp": "0.35.6",
+    "playwright-core": "1.66.0"
   }
 }

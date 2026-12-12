@@ -1,363 +1,435 @@
-import './style.css';
-import {mount,VIEWS,SCREENS,LAYERS,TIME,FORMATS,rigs} from './seoul.js';
-import {hhmm,EVENTS} from './solar.js';
-import {inferMapping} from './signage.js';
-const byId=id=>document.getElementById(id);
-const list=s=>Array.from(document.querySelectorAll(s));
-const icons={
- rig:'<path d="M2 9V4h5m10 0h5v5m0 6v5h-5M7 20H2v-5"/><circle cx="12" cy="12" r="4"/>',
- sunset:'<path d="M2 17h20M5 21h14M7 17a5 5 0 0 1 10 0M12 2v7m-3-3 3 3 3-3m-12 4 2 2m16-2-2 2"/>',
- play:'<path d="m6 4 13 8-13 8Z" fill="currentColor" />',
- pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
- repeat:'<path d="m16 3 4 4-4 4M4 12V9a2 2 0 0 1 2-2h14M8 21l-4-4 4-4m12-1v3a2 2 0 0 1-2 2H4"/>',
- sky:'<path d="M2 17a4 4 0 0 1 4-4 6 6 0 0 1 12 .5 3.3 3.3 0 0 1 .7 6.5H6a4 4 0 0 1-4-3ZM4 9a3.5 3.5 0 0 1 6-4M2 3l1 1m4-3v1"/>',
- people:'<circle cx="10" cy="7" r="3.6"/><path d="M3 21v-1a7 7 0 0 1 14 0v1m-.5-17a3.5 3.5 0 0 1 0 6.5m2 3.3q4 1.7 3 7"/>',
- sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
- moon:'<path d="M19.7 14.4a8.2 8.2 0 0 1-10.1-10A8.64 8.64 0 1 0 19.7 14.4Z"/><path d="M16 2.7v5.4M13.3 5.4h5.4m1 2.9v2.9m-1.4-1.4h2.8"/>',
- layers:'<path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/>',
- media:'<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 20h8m-4-3v3M10.2 8l4.5 2.5-4.5 2.6z"/>',
- camera:'<path d="M5 7h2.4l1.5-2.6h6.2L16.6 7H19a2.5 2.5 0 0 1 2.5 2.5v7.8a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5V9.5A2.5 2.5 0 0 1 5 7Z"/><circle cx="12" cy="13" r="3.8"/>',
- expand:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>',
- shrink:'<path d="M9 4v5H4m16 0h-5V4M9 20v-5H4m11 5v-5h5"/>',
- info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3" stroke-width="2.15"/>',
- plus:'<path d="M4 12h16M12 4v16"/>',minus:'<path d="M4 12h16"/>',close:'<path d="m5.5 5.5 13 13m0-13-13 13"/>',
- reset:'<path d="M3.4 11V5m0 6h6M4 10a8.1 8.1 0 1 1 .9 6.2"/>',
- grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
- tower:'<path d="M5 21V5l10-3v19m0-12 5 2v10M3 21h19M9 8h2m-2 4h2m-2 4h2"/>',
- museum:'<path d="m2 8 10-5 10 5H2Zm3 3v6m4.5-6v6m5-6v6m4.5-6v6M3 20h18"/>',
- city:'<path d="M3 21V10h6m6-5H9v16m6 0V3M5 14h1m-1 3h1m6-8v1m0 4v1m3-7h6v13M2 21h20"/>',
- trees:'<path d="M12 21v-6m0-12c-3 0-5 2-5 5a5 5 0 1 0 5 8 5 5 0 1 0 5-8c0-3-2-5-5-5ZM8 21h8"/>',
- traffic:'<path d="M4 10 6 5h12l2 5m-16 0-1 2v6h18v-6l-1-2H4Zm2 8v2m12-2v2M6.5 14H8m8 0h1.5"/>',
- street:'<path d="M7 21V4h10m-5.5 1L10 10h9l-1.6-5M4 21h6m4.5-8v2m4.5-2 2 2"/>',
- ring:'<circle cx="12" cy="12" r="8.4" stroke-dasharray="3 3"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="1"/>',
- wave:'<path d="M2 8q2 3 5 0t5 0 5 0 5 0M2 13q2 3 5 0t5 0 5 0 5 0M2 18q2 3 5 0t5 0 5 0 5 0"/>',
- drag:'<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/>',
- eye:'<path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/>',
- eyeoff:'<path d="M3 3 21 21M2 12q2-4 5-5m4-2q6-1 11 7l-3 4m-3 2q-8 4-14-6m7-3a4 4 0 0 0 6 6"/>',
- chevron:'<path d="m9 5 7 7-7 7"/>',file:'<path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>'
-};
-function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>'}
-const params=new URLSearchParams(location.search),embed=params.get('embed')==='1';
-document.body.classList.toggle('embedded',embed);
-const offline=!!byId('geo-Donga');
-const asset=path=>globalThis.__LOCAL_FILES__?.[path]||'./'+path;
-let api=null,tab=null,timer=0,tipsTimer=0;
-function toast(text){
- byId('toast').hidden=false;byId('toast').textContent=text;
- clearTimeout(timer);timer=setTimeout(()=>byId('toast').hidden=true,3000)
+import {Zip,ZipPassThrough} from 'three/addons/libs/fflate.module.js'
+import {applyIcons,icon} from './icons.js'
+import {asset,embedded,source,geometry,fullPhoto,dropFull,fromFile,free} from './assets.js'
+import {compose,newCache,release,defaultView} from './projection.js'
+import sizes from './dimensions.json'
+import {setupSlots} from './slots.js'
+import {cityViewer} from './city.js'
+const $=id=>document.getElementById(id)
+const all=sel=>Array.from(document.querySelectorAll(sel))
+const frame=$('viewport'),canvas=$('proof')
+const params=new URLSearchParams(location.search)
+const shots={
+ front:['Front','낮','정면','Front'],
+ sweet:['Sweet Spot','낮','스윗스팟 낮','Sweet_Day'],
+ sweetDusk:['Sweet Spot','초저녁','스윗스팟 초저녁','Sweet_Dusk'],
+ sweetNight:['Sweet Spot','밤','스윗스팟 밤','Sweet_Night'],
+ back:['Back','낮','후면','Back'],
+ backNight:['Back','밤','후면 밤','Back_Night']
 }
-function problem(message){
- byId('error').hidden=false;
- byId('error-message').textContent=message;
- byId('load').hidden=true;
+const ids=Object.keys(shots)
+const next=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const custom=new Map(),caches=newCache()
+let toastId=0
+function toast(message){
+ clearTimeout(toastId)
+ $('toast').textContent=message;$('toast').hidden=false
+ toastId=setTimeout(()=>$('toast').hidden=true,3300)
 }
-function toggle(next){
- if(tab)byId(tab).hidden=true;
- tab=next===tab?null:next;
- if(tab)byId(tab).hidden=false;
- for(const b of list('[data-tab]'))b.setAttribute('aria-expanded',String(b.dataset.tab===tab));
- byId('tips').classList.add('done')
+const city=cityViewer(toast)
+let route='',initialized=null,scene=null,serial=0,anim=0,view=defaultView()
+let selected=Object.hasOwn(shots,params.get('view'))?params.get('view'):'front'
+let original=false,saving=false,stop=false,lastURL=null,drag=null
+let grade=1,priorGrade=1
+const gradeFor=key=>key==='sweetNight'&&!custom.has(key)&&slots[0].media&&slots[0].settings.enabled?grade:0
+function gradeControls(){
+ $('gradeControls').hidden=selected!=='sweetNight'||custom.has(selected)||$('transparent').checked||!slots[0].media||!slots[0].settings.enabled
+ $('nightGrade').value=Math.round(grade*100)
+ $('gradeValue').textContent=Math.round(grade*100)+'%'
+ $('gradeToggle').textContent=grade>0?'보정 전':'보정 켜기'
+ $('gradeToggle').setAttribute('aria-pressed',String(grade===0))
+ $('nightGrade').setAttribute('aria-valuetext',Math.round(grade*100)+'퍼센트')
 }
-function setMenu(show){
- if(embed)return;
- toggle(null);byId('interface').hidden=!show;byId('showUI').hidden=show;api?.requestDraw()
+const slots=setupSlots($('slots'),draw,toast,city.update)
+function showDetails(){
+ gradeControls()
+ const adjusted=custom.get(selected)
+ const {width,height}=sizeOf(selected)
+ $('photoLabel').textContent=shots[selected][0]
+ $('photoTime').textContent=shots[selected][1]
+ $('backgroundInfo').textContent=adjusted?.name||width+' × '+height+' · 3:2'
+ $('backgroundInfo').title=adjusted?.name||''
+ $('restorePlate').hidden=!adjusted
+ $('native').textContent='사진 원본 · '+width+' × '+height
+ const shot=Array.from($('shots').children)
+ for(const el of shot)el.setAttribute('aria-current',String(el.dataset.shot===selected))
+ const current=shot.find(el=>el.dataset.shot===selected),host=$('shots')
+ if(current&&host.scrollWidth>host.clientWidth)host.scrollTo({left:current.offsetLeft-host.offsetLeft+(current.offsetWidth-host.clientWidth)/2,behavior:'smooth'})
 }
-const layerDefs=[
- ['Donga','동아미디어센터','tower'],['Ilmin','일민미술관','museum'],['City','주변 건물','city'],
- ['Streets','거리 시설물','street'],['Planting','나무와 관목','trees'],['Traffic','차량','traffic'],
- ['Stream','청계천과 스프링','wave'],['Ground','도로와 지형','layers'],['People','보행자','people']
-];
-const major=['front','tower','museum','plaza','creek','bridge','city'];
-const detailed=['detail','gallery','roof','north','map'];
-const layerNames=Object.fromEntries(layerDefs.map(([id,ko])=>[id,ko]));
-Object.assign(layerNames,{Ground:'도로와 지형',Stream:'청계천과 모전교',Reflection:'도시 반사',Light:'조명',Ready:'장면'});
-function buttons(){
- const rigBtn=(key,meta)=>'<button data-view="'+key+'"><span>'+VIEWS[key].label+'</span><small>'+meta+'</small><i data-icon="chevron"></i></button>';
- byId('rigPrimary').innerHTML=['front75f','back75f'].map(k=>rigBtn(k,rigs[k].gate.join(' × '))).join('');
- byId('rigPhoto').innerHTML=['mockFront','mockSweet','mockBack','mockNight'].map(k=>rigBtn(k,rigs[k].fov.toFixed(1)+'°')).join('');
- byId('rigDetail').innerHTML=['square','backWalk','squarePlan','hotel','forecourt','hotelPlan','supports'].map(k=>rigBtn(k,'')).join('');
- byId('mapping').innerHTML='<option value="auto">파일 비율로 자동 인식</option>'+Object.entries(FORMATS).map(([id,f])=>'<option value="'+id+'">'+f.name+' · '+f.size.join(' × ')+'</option>').join('');
- for(const [keys,id]of [[major,'views'],[detailed,'detailViews']]){
-  byId(id).innerHTML=keys.map(k=>'<button data-view="'+k+'" class="'+(id==='views'?'thumb':'detail')+'" title="'+VIEWS[k].label+'"><img alt="" src="'+asset('assets/views/'+k+'.webp')+'"><span>'+VIEWS[k].label+'</span>'+(id==='views'?'':'<i data-icon="chevron"></i>')+'</button>').join('');
- }
- byId('checks').innerHTML=layerDefs.map(([id,ko,svg])=>'<label class="row"><span><i data-icon="'+svg+'"></i>'+ko+'</span><input type="checkbox" class="switch" checked data-layer="'+id+'"></label>').join('');
- for(const [base,box,name]of [['Front75F','3000x3840','Front 75F'],['Back','2100x3840','Back']]){
-  const row=document.createElement('div'),label=document.createElement('b');label.textContent=name;row.appendChild(label);
-  for(const [tag,text]of [['overlay','투명 가이드'],['visible','흑백 마스크']]){
-   const file=base+'_'+box+'_'+tag+'.png',a=document.createElement('a');
-   a.download=file;a.href=asset('assets/guides/'+file);a.textContent=text+' ↓';a.title=name+' · '+box+' · '+text;
-   a.setAttribute('aria-label',name+' '+text+' 받기');row.appendChild(a)
+function sizeOf(key){
+ const p=custom.get(key)
+ if(!p)return sizes[key]
+ const unit=Math.max(1,Math.floor(Math.min(p.width/3,p.height/2)))
+ return {width:unit*3,height:unit*2}
+}
+function getView(){
+ const hash=location.hash.slice(1).toLowerCase()
+ if(hash==='home')return 'home'
+ const key=hash||params.get('mode')
+ return key==='legacy'?'legacy':key==='3d'||key==='city'?'city':'home'
+}
+function navigate(key){
+ if(saving)return
+ const hash=key==='city'?'3d':key
+ if(location.hash==='#'+hash)return display()
+ location.hash=hash
+}
+async function display(){
+ const page=getView()
+ if(saving){return}
+ const was=route
+ route=page;document.body.dataset.page=page
+ for(const key of ['home','legacy','city'])$(key).hidden=key!==page
+ $('modes').hidden=$('goHome').hidden=page==='home'
+ $('full').hidden=page==='home'||!document.fullscreenEnabled
+ for(const el of all('#modes [data-go]'))el.setAttribute('aria-pressed',String(el.dataset.go===page))
+ document.title=page==='home'?'LUUX · Signage Studio':page==='legacy'?'LUUX · 레거시':'LUUX · 3D'
+ if(page!=='legacy'&&was==='legacy'){
+  for(const s of slots){
+   const v=s.media?.video
+   s.resume=!!v&&!v.paused
+   if(s.resume)v.pause()
   }
-  byId('matteLinks').appendChild(row)
+  cancelAnimationFrame(anim);anim=0
  }
- byId('inputs').innerHTML=Object.keys(SCREENS).map(id=>{
-  const name=id==='Donga'?'동아미디어센터 · LUUX':'일민미술관 옥상';
-  const size=SCREENS[id].size.map(x=>x.toLocaleString('ko-KR')).join(' × ');
-  return '<section class="clip" id="clip-'+id+'"><h3>'+name+'</h3><span class="small">'+size+' px</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.avif,.mov,.m4v" aria-label="'+name+' 파일"><div class="media-row"><button class="fileAction"><i data-icon="file"></i>파일 선택</button><button class="play" hidden>일시정지</button><button class="restore">초기화</button></div><div class="file-id"></div></section>';
- }).join('');
- for(const node of list('i[data-icon]'))node.innerHTML=icon(node.dataset.icon);
- if(offline){
-  for(const [link,name]of [['dataLink','district.json'],['creditsLink','credits.txt']])byId(link).href=asset(name);
-  byId('creditsLink').download='credits.txt'
+ if(page!=='home')window.scrollTo(0,0)
+ city.show(page==='city')
+ if(page!=='legacy')return
+ if(!embedded&&location.protocol==='file:'){
+  $('loading').textContent='오프라인용 LUUX_Studio.html을 열어 주세요.';return
+ }
+ if(!initialized){
+  initialized=Promise.all(slots.map(s=>s.replace(null,'sample',false)))
+  await initialized
+ }
+ if(!scene||scene.id!==selected)await select(selected)
+ else{
+  for(const s of slots)if(s.resume&&s.media?.video)s.media.video.play().catch(()=>{})
+  fitCanvas();draw()
  }
 }
-buttons();
-byId('reload').onclick=()=>location.reload();
-
-function chooseView(key){
- toggle(null);
- if(['hotel','square','backWalk','forecourt','squarePlan','hotelPlan'].includes(key)){
-  api.show(['Ground','Streets','City','People'],true)
+async function select(id,keep=false){
+ if(!Object.hasOwn(shots,id))return
+ const token=++serial
+ const previous=scene?.id||'front'
+ selected=id
+ $('loading').hidden=false
+ if(!keep){view=defaultView();compare(false)}
+ showDetails();setEnabled(false)
+ try{
+  const [photo,map]=await Promise.all([source('photos/'+id+'.webp'),geometry(id)])
+  if(token!==serial)return
+  scene={id,photo,map}
+  release(caches)
+  fitCanvas()
+  paint()
+  $('loading').hidden=true
+  $('legacy').dataset.ready=id
+ }catch(e){
+  if(token!==serial)return
+  toast(e.message)
+  if(scene){selected=previous;showDetails();$('loading').hidden=true}
+  else $('loading').textContent=e.message
+ }finally{if(token===serial)setEnabled(!!scene)}
+}
+function setEnabled(enabled){
+ for(const id of ['save','batch','photoPopup'])$(id).disabled=!enabled
+}
+function fitCanvas(){
+ const stage=$('stage'),r=stage.getBoundingClientRect()
+ if(!r.width||!r.height)return
+ const size=Math.max(1,Math.floor(Math.min(r.width/3,r.height/2)))
+ frame.style.width=size*3+'px';frame.style.height=size*2+'px'
+ const real=Math.min(Math.max(1,Math.round(size*Math.max(1.3,devicePixelRatio))),1024)
+ if(canvas.width!==real*3||canvas.height!==real*2){
+  canvas.width=real*3;canvas.height=real*2;draw()
  }
- if((rigs[key]||key==='supports')&&!api.groups.Donga.visible)api.show('Donga',true);
- if(rigs[key]&&!api.settings.boards)api.boards(true);
- if(rigs[key]?.mode&&api.settings.guide&&byId('mapping').value==='auto')api.format(rigs[key].mode);
- if(['creek','bridge','plaza','map','city'].includes(key)){
-  if(!api.groups.Ground.visible)api.show('Ground',true);
-  if(!api.groups.Stream.visible)api.show('Stream',true);
+}
+function plate(key,fallback){return custom.get(key)?.img||fallback}
+function paint(){
+ if(route!=='legacy'||!scene||!canvas.width)return
+ if(selected==='sweetNight')gradeControls()
+ const pic=plate(scene.id,scene.photo)
+ compose(canvas,pic,scene.map,slots,view,{cache:caches,original,transparent:!original&&$('transparent').checked,grade:gradeFor(scene.id)})
+ frame.classList.toggle('alpha',!original&&$('transparent').checked)
+ canvas.classList.toggle('canpan',view.zoom>1.0001)
+ $('zoomText').textContent=Math.round(100*view.zoom)+'%'
+ $('smaller').disabled=view.zoom<=1.0001;$('larger').disabled=view.zoom>=9.999
+ for(const s of slots)s.transport()
+}
+function draw(){
+ if(anim||saving||route!=='legacy')return
+ anim=requestAnimationFrame(()=>{
+  anim=0
+  try{paint()}catch(e){console.error(e);toast(e.message);return}
+  if(!original&&slots.some(s=>s.settings.enabled&&s.media?.video&&!s.media.video.paused)&&!document.hidden)draw()
+ })
+}
+function compare(on){
+ original=!!on
+ $('compare').setAttribute('aria-pressed',String(on));$('originalHint').hidden=!on;draw()
+}
+function captureView(z,x=.5,y=.5){
+ const nextZoom=clamp(z,1,10),scale=nextZoom/view.zoom
+ const limit=(nextZoom-1)*.5
+ const changed=(a,b)=>clamp((a-.5)*(1-scale)+b*scale,-limit,limit)
+ view={zoom:nextZoom,panX:changed(x,view.panX),panY:changed(y,view.panY)}
+ draw()
+}
+function motion(){
+ const pointers=new Map()
+ const point=e=>{
+  const r=canvas.getBoundingClientRect()
+  return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}
  }
- if(['front','tower','detail','roof','north'].includes(key)&&!api.groups.Donga.visible)api.show('Donga',true);
- if(['front','museum','gallery','north'].includes(key)&&!api.groups.Ilmin.visible)api.show('Ilmin',true);
- if(!['city','map'].includes(key)&&api.settings.outline)api.radius(false);
- api.view(key)
+ canvas.onwheel=e=>{
+  e.preventDefault();if(saving)return
+  const p=point(e)
+  captureView(view.zoom*Math.exp(-e.deltaY*.0016),p.x,p.y)
+ }
+ const baseline=()=>{
+  const [a,b]=[...pointers.values()]
+  drag=a&&b?{dist:Math.hypot(a.x-b.x,(a.y-b.y)*2/3),x:(a.x+b.x)/2,y:(a.y+b.y)/2,view:{...view}}:a?{...a,view:{...view}}:null
+ }
+ canvas.onpointerdown=e=>{
+  if(e.button!==0||saving)return
+  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,point(e));baseline()
+ }
+ canvas.onpointermove=e=>{
+  if(!drag||!pointers.has(e.pointerId)||saving)return
+  pointers.set(e.pointerId,point(e))
+  const [a,b]=[...pointers.values()]
+  const x=b?(a.x+b.x)/2:a.x,y=b?(a.y+b.y)/2:a.y
+  view={...drag.view}
+  if(b)captureView(drag.view.zoom*Math.hypot(a.x-b.x,(a.y-b.y)*2/3)/Math.max(.0001,drag.dist),drag.x,drag.y)
+  const limit=(view.zoom-1)/2
+  view.panX=clamp(view.panX+x-drag.x,-limit,limit)
+  view.panY=clamp(view.panY+y-drag.y,-limit,limit)
+  draw()
+ }
+ canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{pointers.delete(e.pointerId);baseline()}
+ canvas.ondblclick=()=>captureView(view.zoom>1?1:2)
+ $('larger').onclick=()=>captureView(view.zoom*1.3)
+ $('smaller').onclick=()=>captureView(view.zoom/1.3)
+ $('zoomText').onclick=$('fit').onclick=()=>captureView(1)
+ $('compare').onclick=()=>compare(!original)
+ new ResizeObserver(fitCanvas).observe($('stage'))
 }
-function mediaEvents(key){
- const area=byId('clip-'+key);
- const q=s=>area.querySelector(s),input=q('input'),play=q('.play'),fileButton=q('.fileAction'),label=q('.file-id'),reset=q('.restore');
- fileButton.onclick=()=>input.click();
- input.onchange=async()=>{
-  const file=input.files[0];if(!file)return;
-  fileButton.disabled=reset.disabled=play.disabled=true;
-  try{
-   const mode=key==='Donga'?byId('mapping').value:'auto';
-   const {width,height,isMovie,format}=await api.setScreen(key,file,mode);
-   label.textContent=file.name+' · '+width+' × '+height;
-   label.title=label.textContent;
-   play.hidden=!isMovie;play.textContent='일시정지';
-   input.value='';
-   if(!api.groups[key].visible)api.show(key,true);
-   if(key==='Donga')byId('mapping').value=mode;
-   api.view(key==='Donga'?FORMATS[format].camera:'museum');
-   toast('전광판에 적용했습니다.');
-  }catch(e){input.value='';toast(e.message||'파일을 열 수 없습니다.')}
-  finally{fileButton.disabled=reset.disabled=play.disabled=false}
- };
- play.onclick=async()=>{play.textContent=await api.toggleMovie(key)?'일시정지':'재생'};
- reset.onclick=()=>{api.clearScreen(key);if(key==='Donga')byId('mapping').value='auto';label.textContent='';input.value='';play.hidden=true;toast('기본 화면으로 복원했습니다.')}
+function target(key,scale){
+ const width=scale==='original'?sizeOf(key).width:+scale
+ return {w:width,h:Math.round(width*2/3)}
 }
-function clockUpdate(s,settings){
- byId('localTime').textContent=hhmm(s.time);
- byId('solarPosition').textContent='방위 '+s.azimuth.toFixed(1)+'° · 고도 '+s.altitude.toFixed(1)+'°';
- byId('phase').textContent=s.stage;
- const slider=byId('hour');
- slider.value=Math.round(s.time*60);
- slider.setAttribute('aria-valuetext',hhmm(s.time)+' KST');
- const stage=s.altitude>12?'day':s.altitude> -6?'dusk':'night';
- for(const el of list('[data-day]'))el.setAttribute('aria-pressed',String(el.dataset.day===stage));
+async function renderImage(key,{scale='3000',format='png',transparent=false,framing=defaultView(),raw=false}={}){
+ if(transparent)format='png'
+ const {w,h}=target(key,scale)
+ if(!Object.hasOwn(shots,key)||!(w>0&&h>0)||w*h>73500000)throw Error('출력 크기를 확인해 주세요.')
+ const out=document.createElement('canvas')
+ out.width=w;out.height=h
+ const override=custom.get(key)
+ const high=!override&&!transparent&&w*framing.zoom>2376
+ let photo
+ try{
+  const [bg,map]=await Promise.all([
+   transparent?null:override?.img||(high?fullPhoto(key):source('photos/'+key+'.webp')),
+   geometry(key)
+  ])
+  photo=bg
+  compose(out,photo,map,slots,framing,{transparent,original:raw,output:true,grade:gradeFor(key)})
+  const mime=format==='jpg'?'image/jpeg':'image/png'
+  const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(Error('이미지 저장에 실패했습니다. 출력 크기를 줄여 주세요.')),mime,.97))
+  const name='LUUX_'+shots[key][3]+(transparent?'_LED':'')+'_'+w+'x'+h+'.'+format
+  return {blob,name,w,h}
+ }finally{
+  out.width=out.height=1
+  if(high){if(photo)photo.removeAttribute('src');dropFull(key)}
+ }
 }
-function framing(){
- if(embed||byId('interface').hidden&&api||params.get('ui')==='0'&&!api)return 0;
- if(innerWidth<651&&innerHeight>innerWidth)return byId('timeline').classList.contains('mini')?264:Math.min(404,innerHeight*.5);
- return innerHeight<570?145:244;
+function saveFile(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a')
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
-function frameGate(dimensions,rig){
- const marker=byId('film');
- if(!dimensions){marker.hidden=true;return}
- marker.hidden=false;
- marker.style.width=dimensions.width+'px';marker.style.height=dimensions.height+'px';
- byId('frameInfo').textContent=rig.label+'    /    '+(rig.gate[0]>100?rig.gate.join(' × '):'3 : 2')+'    /    '+rig.fov+'°';
- byId('frameInfo').hidden=embed||byId('interface').hidden
+function see(blob,name){
+ if(lastURL)URL.revokeObjectURL(lastURL)
+ lastURL=URL.createObjectURL(blob)
+ $('outputPreview').src=lastURL;$('saveFromPreview').href=lastURL;$('saveFromPreview').download=name
+ $('mobilePreview').showModal()
 }
-function changed({visible,night,outline,current,water,white,boards,moved,clock,running,seconds,repeat,format,guide,panel,contextWhite,lowTrees,reflections,eyeLevel}){
- document.body.classList.toggle('night',night);
- clockUpdate(clock);
- byId('simple').checked=contextWhite;byId('lowTrees').checked=lowTrees;
- byId('reflections').checked=reflections;
- byId('eyeLevel').checked=eyeLevel;
- byId('face').checked=panel&&boards;
- byId('playSun').innerHTML=icon(running?'pause':'play')+'<span>'+(running?'일시 정지':'재생')+'</span>';
- byId('playSun').setAttribute('aria-label',running?'일시 정지':'낮부터 밤까지 재생');
- byId('playSun').title=byId('playSun').getAttribute('aria-label');
- if(![...byId('duration').options].some(o=>+o.value===seconds))byId('duration').add(new Option(seconds+'초',seconds));
- byId('duration').value=seconds;
- byId('sunRepeat').setAttribute('aria-pressed',String(repeat));
- byId('guide').setAttribute('aria-pressed',String(guide));
- byId('guide').textContent=guide?'패턴 끄기':'테스트 패턴';
- byId('formatHint').textContent='적용 중 · '+FORMATS[format].name+' · '+FORMATS[format].size.join(' × ');
- for(const el of list('[data-layer]'))el.checked=visible[el.dataset.layer];
- for(const el of list('[data-view]'))el.setAttribute('aria-current',String(current===el.dataset.view&&!moved));
- byId('moreViews').classList.toggle('selected',detailed.includes(current)&&!moved);
- byId('water').checked=water;byId('ring').checked=outline;
- byId('white').checked=white;byId('boards').checked=boards;
- if(moved)byId('tips').classList.add('done')
-}
-function connect(){
- const btn=id=>byId(id);
- for(const b of list('[data-view]'))b.onclick=()=>{
-  chooseView(b.dataset.view);
-  if(b.classList.contains('thumb'))b.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'})
- };
- for(const b of list('[data-day]'))b.onclick=()=>api.setTime(TIME[b.dataset.day]);
- btn('hour').oninput=e=>api.setTime(+e.target.value/60);
- btn('hour').onpointerdown=()=>api.pause();
- btn('duration').onchange=e=>api.duration(+e.target.value);
- btn('playSun').onclick=()=>api.settings.running?api.pause():api.play();
- btn('restart').onclick=()=>api.play(api.settings.seconds,true);
- btn('sunRepeat').onclick=()=>api.repeat(!api.settings.repeat);
- for(const [id,h]of [['sunrise',EVENTS.rise],['noon',EVENTS.noon],['sunset',EVENTS.set],['endDay',23]])btn(id).onclick=()=>api.setTime(h);
- btn('minimize').onclick=()=>{
-  const closed=btn('timeline').classList.toggle('mini');
-  btn('minimize').setAttribute('aria-expanded',String(!closed));
-  btn('minimize').innerHTML=icon(closed?'plus':'minus');
-  btn('minimize').title=closed?'시간 조절창 펼치기':'시간 조절창 접기';
-  btn('minimize').setAttribute('aria-label',btn('minimize').title);
-  api.requestDraw()
- };
- btn('simple').onchange=e=>api.monochrome(e.target.checked);
- btn('lowTrees').onchange=e=>api.lowTrees(e.target.checked);
- btn('reflections').onchange=e=>api.reflections(e.target.checked);
- btn('eyeLevel').onchange=e=>api.eyeLevel(e.target.checked);
- btn('face').onchange=e=>api.face(e.target.checked);
- btn('mapping').onchange=e=>{
-  if(e.target.value==='auto'){
-   const map=api.mapping.source?.image;
-   api.format(inferMapping(map?.videoWidth||map?.width,map?.videoHeight||map?.height));
-  }else api.format(e.target.value);
-  if(api.settings.guide)api.view(FORMATS[api.settings.format].camera,false);
- };
- let beforeGuide=null;
- btn('guide').onclick=()=>{
-  if(!api.settings.guide){
-   beforeGuide=api.settings.format;
-   if(btn('mapping').value==='auto'&&api.activeRig?.mode)api.format(api.activeRig.mode);
-   api.guide(true);api.view(FORMATS[api.settings.format].camera,false);
+async function exportFile(kind){
+ if(saving||!scene||selected!==scene.id)return
+ const many=kind==='batch',transparent=$('transparent').checked
+ const format=transparent?'png':$('format').value,scale=$('resolution').value
+ const ready=slots.some(s=>s.settings.enabled&&s.media)
+ if(transparent&&!ready){toast('표시할 전광판을 하나 이상 켜 주세요.');return}
+ const active=slots.map(s=>s.media?.video).filter(v=>v&&!v.paused)
+ for(const v of active)v.pause()
+ stop=false;saving=true;document.body.classList.add('saving')
+ $('busy').hidden=false;$('stopBatch').hidden=!many
+ $('busyLabel').textContent=many?'사진 6장 준비 중':'이미지 만드는 중'
+ $('legacy').inert=true;$('homeLink').disabled=true
+ cancelAnimationFrame(anim);anim=0
+ await next()
+ const chunks=[]
+ let zipError=null
+ const archive=many?new Zip((err,data)=>{if(err)zipError=err;else chunks.push(new Blob([data]))}):null
+ try{
+  if(many){
+   for(const [i,key]of ids.entries()){
+    if(stop)break
+    $('busyLabel').textContent=(i+1)+' / 6 · '+shots[key][2]+' 저장 중'
+    await next()
+    const res=await renderImage(key,{scale,format,transparent})
+    if(stop)break
+    const part=new ZipPassThrough(res.name)
+    archive.add(part)
+    const source=res.blob.stream().getReader()
+    for(;;){
+     const {done,value}=await source.read()
+     if(done)break
+     if(stop){await source.cancel();break}
+     part.push(value,false)
+    }
+    part.push(new Uint8Array(0),true)
+    if(zipError)throw zipError
+    await delay(12)
+   }
+   if(stop){archive.terminate();toast('일괄 저장을 중단했습니다.');return}
+   $('busyLabel').textContent='ZIP 파일 만드는 중';await next()
+   archive.end()
+   if(zipError)throw zipError
+   saveFile(new Blob(chunks,{type:'application/zip'}),'LUUX_'+(transparent?'LED':'Photos')+'_6_'+scale+'.zip')
+   toast('사진 6장을 ZIP 파일로 저장했습니다.')
   }else{
-   api.guide(false);
-   if(beforeGuide&&btn('mapping').value==='auto')api.format(beforeGuide);
-   beforeGuide=null
+   const res=await renderImage(selected,{scale,format,transparent,framing:{...view}})
+   if(kind==='preview')see(res.blob,res.name)
+   else{saveFile(res.blob,res.name);toast(res.w+' × '+res.h+' '+format.toUpperCase()+' 저장을 시작했습니다.')}
   }
- };
- btn('goRig').onclick=()=>chooseView(FORMATS[api.settings.format].camera);
- btn('unfold').onclick=async()=>{
-  const b=btn('unfold'),label=b.textContent,mode=api.settings.format;
-  b.disabled=true;b.textContent='전개도 만드는 중…';
-  try{
-   await new Promise(r=>setTimeout(r,32));
-   const link=document.createElement('a');
-   link.href=URL.createObjectURL(await api.masterPNG());
-   link.download='LUUX_'+mode+'_4728x5760.png';
-   document.body.appendChild(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(link.href),20000);
-   toast('LUUX 전개도를 저장했습니다.')
-  }catch(e){toast(e.message)}
-  finally{b.disabled=false;b.textContent=label}
- };
- for(const b of list('[data-tab]'))b.onclick=()=>toggle(b.dataset.tab);
- for(const b of list('[data-dismiss]'))b.onclick=()=>toggle(null);
- for(const input of list('[data-layer]'))input.onchange=()=>api.show(input.dataset.layer,input.checked);
- btn('scene').addEventListener('pointerdown',()=>{if(tab)toggle(null);btn('tips').classList.add('done')});
- const optional=layerDefs.slice(2).map(d=>d[0]);
- btn('isolate').onclick=()=>{
-  api.show(['Donga','Ilmin'],true);api.show(optional,false);api.radius(false);api.view('front')
- };
- btn('showall').onclick=()=>{api.show(LAYERS,true);api.boards(true);api.face(true);api.white(false);api.monochrome(false);api.reflections(true)};
- btn('white').onchange=e=>api.white(e.target.checked);
- btn('boards').onchange=e=>api.boards(e.target.checked);
- btn('water').onchange=e=>api.water(e.target.checked);
- btn('ring').onchange=e=>api.radius(e.target.checked);
- btn('home').onclick=()=>api.view(api.current);
- btn('north').onclick=()=>api.north();
- btn('zoomin').onclick=()=>api.zoom(.74);
- btn('zoomout').onclick=()=>api.zoom(1.36);
- btn('hideUI').onclick=()=>setMenu(false);btn('showUI').onclick=()=>setMenu(true);
- btn('fullscreen').hidden=!document.fullscreenEnabled;
- btn('fullscreen').onclick=async()=>{
+ }catch(e){toast(e.message||'내보내기에 실패했습니다.')}
+ finally{
+  saving=false;document.body.classList.remove('saving');$('legacy').inert=false;$('homeLink').disabled=false
+  $('busy').hidden=true;$('stopBatch').hidden=true
+  for(const v of active)if(route==='legacy')v.play().catch(()=>{})
+  if(getView()!==route)display()
+  draw()
+ }
+}
+async function changePlate(file){
+ const id=selected
+ try{
+  const item=file?await fromFile(file,false):null
+  free(custom.get(id))
+  if(item)custom.set(id,item);else custom.delete(id)
+  if(id===selected){showDetails();release(caches);draw()}
+  if(item&&Math.abs(item.width/item.height-1.5)>.005)toast('배경 사진을 3:2 가운데 구도로 맞췄습니다.')
+  else toast(item?'배경 사진을 교체했습니다.':'현장 사진으로 복원했습니다.')
+ }catch(e){toast(e.message)}
+}
+function bind(){
+ if(embedded){
+  $('credits').href=asset('licenses');$('credits').download='LUUX_credits.txt'
+ }
+ for(const el of all('[data-src]'))el.src=asset(el.dataset.src)
+ for(const [id,[title,when,short]]of Object.entries(shots)){
+  const b=document.createElement('button')
+  b.className='shot';b.dataset.shot=id;b.title=title+' · '+when
+  b.setAttribute('aria-label',title+' · '+when)
+  b.innerHTML='<span class="pic"><img alt=""></span><small>'+short+'</small>'
+  b.querySelector('img').src=asset('thumb/'+id+'.webp')
+  b.onclick=()=>select(id)
+  $('shots').appendChild(b)
+ }
+ applyIcons(document)
+ for(const b of all('[data-go]'))b.onclick=()=>navigate(b.dataset.go)
+ $('goHome').onclick=$('homeLink').onclick=()=>navigate('home')
+ $('help').onclick=()=>$('manual').showModal()
+ for(const b of all('[data-close]'))b.onclick=()=>b.closest('dialog').close()
+ for(const d of all('dialog'))d.addEventListener('click',e=>{
+  const r=d.getBoundingClientRect()
+  if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
+ })
+ $('mobilePreview').onclose=()=>{
+  $('outputPreview').removeAttribute('src')
+  $('saveFromPreview').removeAttribute('href')
+  if(lastURL)URL.revokeObjectURL(lastURL);lastURL=null
+ }
+ $('resetAll').onclick=async()=>{
+  await Promise.all(slots.map(s=>s.replace(null,'sample')))
+  grade=priorGrade=1;compare(false);captureView(1);setAlpha(false)
+  toast('전광판 두 개를 기본 이미지로 복원했습니다.')
+ }
+ $('loadPlate').onclick=()=>$('plateFile').click()
+ $('nightGrade').oninput=e=>{
+  grade=Number(e.target.value)/100
+  if(grade>0)priorGrade=grade
+  gradeControls();compare(false)
+ }
+ $('gradeToggle').onclick=()=>{
+  grade=grade>0?0:priorGrade||1
+  gradeControls();compare(false)
+ }
+ $('quickOutput').onclick=()=>$('exportArea').scrollIntoView({behavior:'smooth',block:'end'})
+ $('plateFile').onchange=e=>{const f=e.target.files?.[0];if(f)changePlate(f);e.target.value=''}
+ $('restorePlate').onclick=()=>changePlate(null)
+ $('transparent').onchange=e=>setAlpha(e.target.checked)
+ $('save').onclick=()=>exportFile('save')
+ $('batch').onclick=()=>exportFile('batch')
+ $('stopBatch').onclick=()=>{stop=true;$('busyLabel').textContent='중단 중'}
+ $('photoPopup').onclick=()=>exportFile('preview')
+ $('full').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
-  catch{toast('이 환경에서는 전체 화면을 사용할 수 없습니다.')}
- };
+  catch{toast('현재 환경에서는 전체 화면을 사용할 수 없습니다.')}
+ }
  document.addEventListener('fullscreenchange',()=>{
-  const name=document.fullscreenElement?'전체 화면 종료':'전체 화면';
-  btn('fullscreen').querySelector('i').innerHTML=icon(document.fullscreenElement?'shrink':'expand');
-  btn('fullscreen').setAttribute('aria-label',name);btn('fullscreen').title=name+' (F)'
- });
- btn('save').onclick=async()=>{
-  btn('save').disabled=true;
-  try{
-   const data=await api.png();
-   const url=URL.createObjectURL(data),a=document.createElement('a');
-   a.href=url;a.download='Cheonggye_'+api.current+'_'+hhmm(api.settings.time).replace(':','')+'KST.png';
-   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
-   toast('PNG를 저장했습니다.')
-  }catch(e){toast(e.message)}
-  finally{btn('save').disabled=false}
- };
- for(const id of Object.keys(SCREENS))mediaEvents(id);
+  $('full').innerHTML=icon(document.fullscreenElement?'exit':'full')
+  $('full').setAttribute('aria-label',document.fullscreenElement?'전체 화면 종료':'전체 화면')
+ })
+ for(const event of ['dragover','drop'])window.addEventListener(event,e=>{
+  if(!e.dataTransfer.types.includes('Files'))return
+  e.preventDefault()
+  if(route==='legacy'&&event==='drop'&&!e.target.closest('.panel')&&!saving){
+   const f=e.dataTransfer.files[0];if(f)slots[0].replace(f)
+  }
+ })
+ document.addEventListener('paste',e=>{
+  if(route!=='legacy'||saving||document.querySelector('dialog[open]'))return
+  const f=e.clipboardData?.files?.[0]
+  if(f)slots[e.target.closest?.('#slot-ILMIN')?1:0].replace(f)
+ })
  document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('textarea,select,input[type=range],[contenteditable=true]'))return;
-  const k=e.key.toLowerCase();
-  if(k==='escape'){
-   if(tab)toggle(null);else if(btn('interface').hidden)setMenu(true);
-   return
+  if(document.querySelector('dialog[open]')||e.target.matches('select,input,textarea')||e.altKey||e.ctrlKey||e.metaKey||saving)return
+  const key=e.key.toLowerCase()
+  if(key==='f'&&route!=='home')$('full').click()
+  if(route!=='legacy')return
+  if(key==='c')compare(!original)
+  if(key==='0')captureView(1)
+  if(key==='+'||key==='=')$('larger').click()
+  if(key==='-')$('smaller').click()
+  if(key==='s')exportFile('save')
+  if(/^[1-6]$/.test(key))select(ids[+key-1])
+  if(key==='arrowleft'||key==='arrowright'){
+   e.preventDefault();select(ids[(ids.indexOf(selected)+(key==='arrowleft'?5:1))%6])
   }
-  if(embed)return;
-  if(k==='h'){setMenu(btn('interface').hidden);return}
-  if(k==='r'){api.view(api.current);return}
-  if(k==='+'||k==='=')return api.zoom(.78);
-  if(k==='-')return api.zoom(1.24);
-  if(k==='d')return api.setNight(!api.settings.night);
-  if(k==='p')return btn('save').click();
-  if(k==='f')return btn('fullscreen').click();
-  if(/^[1-7]$/.test(k))return chooseView(major[+k-1]);
-  if(btn('interface').hidden)return;
-  if(k==='l')toggle('layers');
-  if(k==='i')toggle('about');
-  if(k==='m')toggle('media');
-  if(k==='v')toggle('rigs');
- });
+ })
+ window.addEventListener('hashchange',display)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()})
+ motion()
 }
-async function init(){
- if(location.protocol==='file:'&&!offline)throw Error('배포용 폴더는 웹 서버에서 열거나 동봉된 오프라인 HTML을 사용해 주세요.');
- const compass=byId('north').querySelector('svg');
- api=await mount(byId('scene'),{
-  view:params.get('view'),night:params.get('night')==='1',
-  time:params.has('time')?(params.get('time').includes(':')?params.get('time').split(':').reduce((h,m)=>Number(h)+Number(m)/60):+params.get('time')):undefined,
-  simple:params.get('simple')==='1',lowTrees:params.has('trees')?params.get('trees')==='low':undefined,reflections:params.get('reflect')!=='0',eyeLevel:params.get('eye')!=='raw',
-  seconds:Number(params.get('seconds'))||30,autoplay:params.get('play')==='1',repeat:params.get('repeat')==='1',
-  sun:clockUpdate,framing,gate:frameGate,format:params.get('format'),guide:params.get('guide')==='1',
-  error:problem,
-  change:changed,
-  progress:(f,name)=>{
-   byId('meter').style.transform='scaleX('+f+')';
-   byId('activity').textContent=f===1?'준비 완료':(layerNames[name]||name)+' 불러오는 중';
-   byId('percent').textContent=Math.round(f*100)+'%';
-  },
-  camera:(cam,aim)=>{
-   const angle=Math.atan2(cam.position.x-aim.x,cam.position.z-aim.z);
-   compass.style.transform='rotate('+angle+'rad)';
-  }
- });
- connect();
- if(params.has('format'))byId('mapping').value=api.settings.format;
- if(params.get('face')==='0'||api.current==='supports')api.face(false);
- if(params.get('radius')==='1')api.radius(true);
- if(params.get('white')==='1')api.white(true);
- if(params.get('boards')==='0')api.boards(false);
- if(params.get('water')==='0'||matchMedia('(prefers-reduced-motion: reduce)').matches)api.water(false);
- if(params.get('hide'))api.show(params.get('hide').split(',').filter(t=>LAYERS.includes(t)),false);
- window.seoul200=api;
- document.documentElement.dataset.ready='true';
- byId('load').classList.add('done');setTimeout(()=>byId('load').hidden=true,560);
- if(!embed)setMenuInitial(params.get('ui')!=='0');
- api.requestDraw()
+function setAlpha(on){
+ $('transparent').checked=on
+ gradeControls()
+ $('format').disabled=on
+ if(on)$('format').value='png'
+ $('saveLabel').textContent=on?'전광판 PNG 저장':'합성 이미지 저장'
+ compare(false)
 }
-function setMenuInitial(on){
- byId('interface').hidden=!on;byId('showUI').hidden=on;
- const b=document.querySelector('[data-view][aria-current=true]');
- if(b?.classList.contains('thumb'))b.scrollIntoView({block:'nearest',inline:'center'});
- tipsTimer=setTimeout(()=>byId('tips').classList.add('done'),5200)
+bind()
+window.luuxStudio={
+ open:navigate,select,renderImage,slots,shots,
+ get scene(){return scene?.id},get mode(){return route},get view(){return {...view}},
+ get nightGrade(){return grade},get cityReady(){return city.ready},get saving(){return saving},get offline(){return embedded}
 }
-init().catch(e=>{
- console.error(e);
- problem(/WebGL|context/i.test(e.message)?'WebGL 2와 하드웨어 가속을 지원하는 브라우저에서 열어 주세요.':e.message||'모델 파일을 불러올 수 없습니다.');
-});
+display().catch(e=>{console.error(e);toast(e.message)})
+
 

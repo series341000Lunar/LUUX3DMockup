@@ -1,0 +1,32 @@
+{
+  "native": [
+    {
+      "id": "sweetDusk",
+      "w": 8256,
+      "h": 5504,
+      "file": "LUUX_Sweet_Dusk_8256x5504.png",
+      "ms": 3191,
+      "backgroundMax": 0
+    },
+    {
+      "id": "sweetNight",
+      "w": 6000,
+      "h": 4000,
+      "file": "LUUX_Sweet_Night_6000x4000.png",
+      "ms": 1977,
+      "backgroundMax": 0
+    }
+  ],
+  "errors": [],
+  "outside": [],
+  "jpg": "6000 x 4000",
+  "formats": [
+    "front75f",
+    "back75f",
+    "wide"
+  ],
+  "replacedBackground": true,
+  "camera": true,
+  "video": true,
+  "success": true
+}

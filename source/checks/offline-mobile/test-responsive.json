@@ -1,0 +1,144 @@
+{
+  "mode": "offline-mobile",
+  "suite": "responsive",
+  "errors": [],
+  "outside": [],
+  "checks": [
+    "home no 3D downloads or scene requests",
+    "photo choices, drag/zoom controls, transforms, two local files",
+    "responsive sizes"
+  ],
+  "homeMs": 1270,
+  "home": {
+    "width": 390,
+    "height": 844,
+    "overhang": 0,
+    "clipped": [],
+    "area": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "legacyMs": 2239,
+  "layout": {
+    "width": 390,
+    "height": 844,
+    "overhang": 0,
+    "clipped": [],
+    "area": {
+      "x": 18,
+      "y": 98.9375,
+      "width": 354,
+      "height": 236,
+      "top": 98.9375,
+      "right": 372,
+      "bottom": 334.9375,
+      "left": 18
+    }
+  },
+  "otherLayouts": [
+    {
+      "width": 360,
+      "height": 740,
+      "overhang": 0,
+      "clipped": [],
+      "area": {
+        "x": 16.5,
+        "y": -325.203125,
+        "width": 327,
+        "height": 218,
+        "top": -325.203125,
+        "right": 343.5,
+        "bottom": -107.203125,
+        "left": 16.5
+      }
+    },
+    {
+      "width": 320,
+      "height": 690,
+      "overhang": 0,
+      "clipped": [],
+      "area": {
+        "x": 14.5,
+        "y": -350.40625,
+        "width": 291,
+        "height": 194,
+        "top": -350.40625,
+        "right": 305.5,
+        "bottom": -156.40625,
+        "left": 14.5
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overhang": 0,
+      "clipped": [],
+      "area": {
+        "x": 12.5,
+        "y": 359.96875,
+        "width": 447,
+        "height": 298,
+        "top": 359.96875,
+        "right": 459.5,
+        "bottom": 657.96875,
+        "left": 12.5
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "overhang": 0,
+      "clipped": [],
+      "area": {
+        "x": 117,
+        "y": 83.25,
+        "width": 357,
+        "height": 238,
+        "top": 83.25,
+        "right": 474,
+        "bottom": 321.25,
+        "left": 117
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "overhang": 0,
+      "clipped": [],
+      "area": {
+        "x": 15,
+        "y": 153.796875,
+        "width": 681,
+        "height": 454,
+        "top": 153.796875,
+        "right": 696,
+        "bottom": 607.796875,
+        "left": 15
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overhang": 0,
+      "clipped": [],
+      "area": {
+        "x": 95,
+        "y": 103.625,
+        "width": 828,
+        "height": 552,
+        "top": 103.625,
+        "right": 923,
+        "bottom": 655.625,
+        "left": 95
+      }
+    }
+  ],
+  "success": true
+}

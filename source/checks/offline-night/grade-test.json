@@ -1,0 +1,32 @@
+{
+  "errors": [],
+  "outside": [],
+  "before": {
+    "trim": 171.58,
+    "facade": 141.44,
+    "side": 233.34,
+    "roadDisplay": 227.51
+  },
+  "after": {
+    "trim": 63.25,
+    "facade": 79.91,
+    "side": 167.61,
+    "roadDisplay": 160.23
+  },
+  "max": {
+    "trim": 43.4,
+    "facade": 63.14,
+    "side": 144.2,
+    "roadDisplay": 137.8
+  },
+  "changed": 233602,
+  "opaque": 384323,
+  "inside": 0,
+  "outsideROI": 0,
+  "overlap": 6344,
+  "holes": 0,
+  "otherOverlapHoles": 0,
+  "customUnchanged": true,
+  "onlySweetNight": true,
+  "success": true
+}
