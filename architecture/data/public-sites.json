@@ -1,0 +1,56 @@
+{
+  "origin": [
+    37.569477583193,
+    126.97779641524
+  ],
+  "axes": "X east, Y up, -Z north, metres",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright",
+  "Lumi": {
+    "osm": 551917142,
+    "url": "https://www.openstreetmap.org/way/551917142",
+    "h": 38.0,
+    "outline": [
+      [
+        -139.865,
+        -127.262
+      ],
+      [
+        -125.076,
+        -115.73
+      ],
+      [
+        -123.707,
+        -116.385
+      ],
+      [
+        -124.219,
+        -135.331
+      ]
+    ],
+    "storeys": 12
+  },
+  "Koreana": {
+    "osm": 377289798,
+    "url": "https://www.openstreetmap.org/way/377289798",
+    "h": 84.0,
+    "outline": [
+      [
+        -110.671,
+        168.822
+      ],
+      [
+        -90.838,
+        168.644
+      ],
+      [
+        -91.403,
+        107.978
+      ],
+      [
+        -111.218,
+        108.156
+      ]
+    ],
+    "storeys": 24
+  }
+}

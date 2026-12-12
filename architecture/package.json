@@ -1,0 +1,24 @@
+{
+  "name": "cheonggye-200",
+  "private": true,
+  "type": "module",
+  "version": "4.0.0",
+  "scripts": {
+    "build": "node tools/public-kit.mjs",
+    "test": "node tools/validate-avenue.mjs",
+    "viewer": "node tools/publish-3d-source.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.57.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.0.0"
+  }
+}

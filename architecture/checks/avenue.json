@@ -1,0 +1,79 @@
+{
+  "Lumi_LED": {
+    "bytes": 35700260,
+    "faces": 572516,
+    "cameras": 7,
+    "parts": [
+      "L50_LED",
+      "L51_Tiles",
+      "L52_Casing",
+      "L53_CornerTrim",
+      "L54_PanelRails"
+    ],
+    "screens": [
+      "LUMI_LED"
+    ]
+  },
+  "KVision_LED": {
+    "bytes": 33409556,
+    "faces": 499984,
+    "cameras": 9,
+    "parts": [
+      "K50_LED",
+      "K51_Tiles",
+      "K52_Casing",
+      "KS50_LED",
+      "KS51_Tiles",
+      "KS52_Casing",
+      "K53_EndTrims",
+      "K54_MediaFrame",
+      "K55_Soffit"
+    ],
+    "screens": [
+      "K_VISION",
+      "K_VISION_SIDE"
+    ]
+  },
+  "Sejong_159_135": {
+    "bytes": 117749720,
+    "faces": 1891220,
+    "cameras": 16,
+    "parts": [
+      "L01_MassAndFloors",
+      "L02_PanelledReturn",
+      "L03_WineCladding",
+      "L04_ShowroomGlazing",
+      "L05_BrassLetters",
+      "L06_TriangularRoof",
+      "L50_LED",
+      "L51_Tiles",
+      "L52_Casing",
+      "L53_CornerTrim",
+      "L54_PanelRails",
+      "K01_BaseAndSlabs",
+      "K02_EastCurtain",
+      "K06_LobbyCurtain",
+      "K07_PorteCochere",
+      "K10_LoungeDetails",
+      "K03_WestCurtain",
+      "K08_WestLobby",
+      "K04_SouthPanels",
+      "K05_NorthGable",
+      "K09_ParapetAndPlant",
+      "K50_LED",
+      "K51_Tiles",
+      "K52_Casing",
+      "KS50_LED",
+      "KS51_Tiles",
+      "KS52_Casing",
+      "K53_EndTrims",
+      "K54_MediaFrame",
+      "K55_Soffit"
+    ],
+    "screens": [
+      "LUMI_LED",
+      "K_VISION",
+      "K_VISION_SIDE"
+    ]
+  }
+}

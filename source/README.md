@@ -1,13 +1,20 @@
-# LUUX Signage Studio 3.0
+# LUUX Signage Studio 4.0
 
 ## 시작하기
 
 **LUUX_Studio.html**을 Chrome 또는 Edge에서 열면 메인 메뉴가 나타납니다. 로컬 파일 한 개로 두 모드가 동작합니다. 모드 이름을 눌러 작업 중에 전환하거나 왼쪽 위 LUUX 로고를 눌러 메인 메뉴로 돌아갈 수 있습니다.
 
 - **레거시**에서 현장 사진과 두 전광판을 합성합니다. 3D 도시를 로드하지 않으며 Canvas 2D로 곡면 좌표를 계산합니다.
-- **3D**에서 기존 청계천로 1 V2를 엽니다. 25개 시점, 7월 15일의 일조와 시간 재생, 환경 재질·반사 제어, LUUX 전개도와 입력 가이드를 유지했습니다. WebGL 2와 하드웨어 가속이 필요합니다.
+- **3D**에서 청계천로 1 V4를 엽니다. 41개 시점, 7월 15일의 일조와 시간 재생, 환경 재질·반사 제어, LUUX 전개도와 입력 가이드를 유지했습니다. WebGL 2와 하드웨어 가속이 필요합니다.
 
 로컬에서 선택한 파일은 외부로 전송하지 않습니다. 세션을 새로 열거나 새로고침하면 기본 예시로 돌아갑니다.
+
+## 세광빌딩 및 코리아나호텔
+
+- **3D → 루미미디어** 또는 **3D → 코리아나호텔**에서 새 건물로 이동합니다. 3D의 숫자 키 8과 9도 동작합니다.
+- **전광판 시점**의 LUMI와 K-VISION에서 전광판 정면, 측면, 입구, 조감 시점을 선택할 수 있습니다.
+- **전광판** 메뉴에서 세광빌딩은 한 장의 2192 × 2976 이미지, 코리아나호텔은 정면 2304 × 6784 및 측면 160 × 6784 이미지를 따로 넣을 수 있습니다. 호텔은 상단 530 px를 제외한 미디어존 영상도 지원합니다.
+- 이번에 추가한 16개 시점은 공개 자료 기반의 3D 시각화입니다. [새 모델 규격과 근사 범위](../architecture/README.md)를 확인하세요. 레거시는 기존 사진 6장을 유지합니다.
 
 ## 사진 합성
 
@@ -69,7 +76,7 @@ HTML, CSS, JS, WebP, WOFF2, JPEG를 일반 정적 파일로 서비스하고 *.gz
 
 ## 소스와 검증
 
-`LUUX_Source.zip`에는 편집용 앱 소스, 전광판과 UV 입력, 사진 원본 해상도의 배포용 복사본, 보정 좌표, 기존 V2의 3D 배포본, 검증 도구가 포함됩니다. 3D 도시 생성 소스는 V2의 `Seoul200_Source.zip`에 별도로 있습니다.
+`LUUX_Source.zip`에는 편집용 앱 소스, 전광판과 UV 입력, 사진 원본 해상도의 배포용 복사본, 보정 좌표, V4의 3D 배포본, 검증 도구가 포함됩니다. 3D 생성 코드는 저장소의 architecture 폴더에 포함했습니다.
 
 ```powershell
 npm.cmd ci
@@ -87,7 +94,7 @@ node tools/prints.mjs
 npm.cmd run build
 ```
 
-`tools/stations.py`는 3000 × 2000 기준의 추가 경계, `tools/geometry.py`는 투영 좌표와 원근 UV 가공, `src/projection.js`는 사진 합성, `src/night-grade.js`는 스윗스팟 밤의 배경 보정입니다. `public/3d`는 V2 배포본입니다. 빌드 때 상위 메뉴와 파일 전달을 담당하는 코드만 연결합니다.
+`tools/stations.py`는 3000 × 2000 기준의 추가 경계, `tools/geometry.py`는 투영 좌표와 원근 UV 가공, `src/projection.js`는 사진 합성, `src/night-grade.js`는 스윗스팟 밤의 배경 보정입니다. `public/3d`는 V4 배포본입니다. 빌드 때 상위 메뉴와 파일 전달을 담당하는 코드만 연결합니다.
 
 Chrome 검사에는 `node tools/test.mjs web all`, `node tools/test.mjs offline all`, `node tools/test.mjs offline-mobile responsive`, `node tools/test-grade.mjs night`, `node tools/outputs.mjs production`을 사용합니다. 모바일 검사는 데스크톱 Chrome의 터치 에뮬레이션입니다. `checks` 폴더에 검사 결과를 넣었습니다.
 

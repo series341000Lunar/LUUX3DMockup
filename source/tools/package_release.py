@@ -46,7 +46,7 @@ def check():
    assert base64.b64decode(data)==file.read_bytes(),id
  at=doc.index(b'>',doc.index(b'id="bundle-city"'))+1
  city=gzip.decompress(base64.b64decode(doc[at:doc.index(b'</script>',at)]))
- assert len(listing(web/'3d/models'))==9
+ assert len(listing(web/'3d/models'))==11
  for model in listing(web/'3d/models'):
   m=model.name.split('.')[0]
   mark=('id="geo-'+m+'">').encode()
@@ -78,4 +78,4 @@ src=archive('LUUX_Source.zip',{'LUUX_Studio/'+p.as_posix():p for p in allowed})
 deliver=[path(p)for p in ['LUUX_Studio.html','LUUX_Source.zip','LUUX_Web.zip','LUUX_Previews.zip','README.md',
  'previews/compare_night.jpg','previews/original/sweetNight.png','previews/original/sweetDusk.png']]
 path('SHA256SUMS.txt').write_text(''.join(sha(p)+'  '+p.as_posix()+'\n'for p in deliver),'ascii')
-print('Verified web and standalone, all nine 3D layers, 6 photographs, masks, checksums and archives.')
+print('Verified web and standalone, all eleven 3D layers, 6 photographs, masks, checksums and archives.')

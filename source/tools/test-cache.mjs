@@ -63,7 +63,7 @@ async function city(){
  if(await p.evaluate(()=>luuxStudio.mode!=='city'))await p.click('button[data-go=city]:visible')
  await p.waitForFunction(()=>luuxStudio.cityReady,null,{timeout:120000})
  const f=p.frames()[1]
- assert.equal(await f.evaluate(()=>seoul200.count),15830641)
+ assert.equal(await f.evaluate(()=>seoul200.count),17659169)
  await credit(f)
  await f.locator('[data-day=night]').click()
  assert.ok(await f.evaluate(()=>seoul200.settings.night))
@@ -78,7 +78,7 @@ try{
  await p.waitForFunction(()=>luuxStudio.scene==='front')
  await credit(p)
  await city()
- assert.equal((await report()).models,9)
+ assert.equal((await report()).models,11)
  await p.close()
  const hits=workerLog.length
  await open('#3d')
@@ -132,7 +132,7 @@ try{
   await new Promise(r=>setTimeout(r,600))
   await open()
   assert.equal(await p.evaluate(async()=>(await (await fetch('./credits.txt')).text()).endsWith(' v2')),true)
-  assert.equal((await report()).models,9)
+  assert.equal((await report()).models,11)
  }
  console.log('PASS',base)
 } catch(e){

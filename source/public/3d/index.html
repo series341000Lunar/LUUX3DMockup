@@ -4,25 +4,12 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#e7eff7">
- <meta name="description" content="동아미디어센터와 일민미술관을 중심으로 청계천로 1 주변 반경 200m를 둘러보는 3D 도시 모형">
+ <meta name="description" content="동아미디어센터, 일민미술관, 세광빌딩과 코리아나호텔을 중심으로 청계천로 1 주변 반경 200m를 둘러보는 3D 도시 모형">
  <link rel="icon" href="./assets/mark.svg">
- <title>청계천로 1 · LUUX 시점과 서울의 하루</title>
-  <script type="module" crossorigin src="./assets/index-C6puEX54.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CQpumaIp.css">
- <style>
-  .map-credits{position:fixed;display:flex;align-items:center;gap:8px;left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none}
-  .map-credits .attribution{position:static;pointer-events:auto}
-  .luux-credit{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;background:#101622ee;color:#e0e7f4;border:1px solid #97acc84d;font:600 10px/1.1 Arial,sans-serif;letter-spacing:.085em;word-spacing:1px;white-space:nowrap}
-  .luux-credit:before{content:"";width:10px;height:10px;border-radius:50%;background:#9fbaff;mask:radial-gradient(circle at 73% 31%,transparent 43%,#000 47%)}
-  body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}
-  @media(max-width:760px){
-   .luux-credit{font-size:9px;letter-spacing:.04em;padding:5px 8px;gap:5px}
-   .map-credits{gap:5px;right:5px;left:max(6px,env(safe-area-inset-left))}
-   .map-credits .attribution{font-size:9px;text-align:center;line-height:1.1;white-space:normal}
-   body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}
-  }
-  @media(max-width:365px){.luux-credit{font-size:8px;letter-spacing:0;word-spacing:0;padding:5px}}
- </style>
+ <title>청계천로 1 · 전광판 시점과 서울의 하루</title>
+ <style>.map-credits{left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;align-items:center;gap:8px;display:flex;position:fixed}.map-credits .attribution{pointer-events:auto;position:static}.luux-credit{color:#e0e7f4;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;background:#101622ee;border:1px solid #97acc84d;border-radius:7px;align-items:center;gap:8px;padding:6px 10px;font:600 10px/1.1 Arial,sans-serif;display:inline-flex}.luux-credit:before{content:"";background:#9fbaff;border-radius:50%;width:10px;height:10px;-webkit-mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%);mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%)}body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}@media (width<=760px){.luux-credit{letter-spacing:.04em;gap:5px;padding:5px 8px;font-size:9px}.map-credits{right:5px;left:max(6px,env(safe-area-inset-left));gap:5px}.map-credits .attribution{text-align:center;white-space:normal;font-size:9px;line-height:1.1}body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}}@media (width<=365px){.luux-credit{letter-spacing:0;word-spacing:0;padding:5px;font-size:8px}}</style>
+  <script type="module" crossorigin src="./assets/index-2Xjb2uFB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-QTgw2fZ9.css">
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -31,7 +18,7 @@
   <div class="loading-copy">
    <div class="kicker">SEOUL &nbsp; / &nbsp; JONGNO-GU</div>
    <h1>청계천로 1</h1>
-   <p>동아미디어센터와 일민미술관</p>
+   <p>세광빌딩 · 코리아나호텔 · 동아미디어센터 · 일민미술관</p>
    <div class="rail"><b id="meter"></b></div>
    <div class="meters"><span id="activity">3D 도시 모형을 준비하고 있습니다</span><span id="percent">0%</span></div>
   </div>
@@ -48,7 +35,7 @@
    </div>
    <div class="actionbar">
     <div class="panel toolbar">
-     <button class="tool" aria-controls="rigs" data-tab="rigs" aria-expanded="false" aria-label="LUUX 시점" title="LUUX 시점 (V)"><i data-icon="rig"></i><span>LUUX 시점</span></button>
+     <button class="tool" aria-controls="rigs" data-tab="rigs" aria-expanded="false" aria-label="전광판 시점" title="전광판 시점 (V)"><i data-icon="rig"></i><span>전광판 시점</span></button>
      <button class="tool" aria-controls="layers" data-tab="layers" aria-expanded="false" aria-label="레이어" title="레이어 (L)"><i data-icon="layers"></i><span>레이어</span></button>
      <button class="tool" aria-controls="media" data-tab="media" aria-expanded="false" aria-label="전광판" title="전광판 (M)"><i data-icon="media"></i><span>전광판</span></button>
      <div class="divider"></div>
@@ -83,19 +70,21 @@
      </div>
     </div>
   </section>
-  <aside id="rigs" class="panel pop" hidden aria-label="LUUX 시점">
-   <div class="panelhead"><h2>LUUX 시점</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <h3>아나몰픽 보정 카메라</h3>
+  <aside id="rigs" class="panel pop" hidden aria-label="전광판 시점">
+   <div class="panelhead"><h2>전광판 시점</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="venue-tabs" id="siteTabs"><button data-site="Lumi">LUMI</button><button data-site="Koreana">K-VISION</button><button data-site="old">LUUX · 거리</button></div>
+   <div id="siteShots"></div>
+   <div id="oldShots"><h3>LUUX · 아나몰픽 보정 카메라</h3>
    <div class="riglist" id="rigPrimary"></div>
    <p class="note">중앙 프레임에 원래 구도가 표시됩니다. 카메라를 움직이면 자유 시점으로 전환됩니다.</p>
    <div class="rule"></div><h3>사진 매칭</h3><div class="riglist" id="rigPhoto"></div>
    <label class="row"><span>사진 시점 보도 높이 보정</span><input type="checkbox" id="eyeLevel" class="switch" checked></label>
    <p class="note">낮은 사진 시점만 눈높이에 맞춥니다. 끄면 원본 카메라 좌표로 돌아갑니다.</p>
-   <div class="rule"></div><h3>보도와 지지 구조</h3><div class="riglist" id="rigDetail"></div>
+   <div class="rule"></div><h3>보도와 지지 구조</h3><div class="riglist" id="rigDetail"></div></div>
   </aside>
   <aside id="layers" class="panel pop" hidden aria-label="레이어">
    <div class="panelhead"><h2>레이어</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <div class="split-actions"><button id="isolate">두 건물만 보기</button><button id="showall">전체 표시</button></div>
+   <div class="split-actions"><button id="isolate">동아 · 일민</button><button id="isolateNew">세광 · 코리아나</button><button id="isolateFour">네 건물만</button><button id="showall">전체 표시</button></div>
    <label class="row"><span><i data-icon="layers"></i>주변 단색 모형</span><input type="checkbox" id="simple" class="switch"></label>
    <label class="row"><span><i data-icon="trees"></i>로우폴리 수목</span><input type="checkbox" id="lowTrees" class="switch"></label>
    <label class="row"><span><i data-icon="sky"></i>하늘·도시 반사</span><input type="checkbox" id="reflections" class="switch" checked></label>
@@ -104,13 +93,19 @@
    <div class="rule"></div>
    <label class="row"><span><i data-icon="media"></i>전광판과 지지 구조</span><input type="checkbox" id="boards" class="switch" checked></label>
    <label class="row"><span><i data-icon="rig"></i>LUUX 화면과 캐비닛</span><input type="checkbox" id="face" class="switch" checked></label>
-   <label class="row"><span><i data-icon="tower"></i>두 건물 백색 모형</span><input type="checkbox" id="white" class="switch"></label>
+   <label class="row"><span><i data-icon="rig"></i>두 신규 전광판 외함만</span><input type="checkbox" id="housing" class="switch"></label>
+   <label class="row"><span><i data-icon="tower"></i>네 건물 백색 모형</span><input type="checkbox" id="white" class="switch"></label>
    <label class="row"><span><i data-icon="ring"></i>반경 200 m 표시</span><input type="checkbox" id="ring" class="switch"></label>
    <label class="row"><span><i data-icon="wave"></i>물결 움직임</span><input type="checkbox" id="water" class="switch" checked></label>
   </aside>
   <aside id="media" class="panel pop" hidden aria-label="전광판 미리보기">
    <div class="panelhead"><h2>전광판 미리보기</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
-   <p class="small">이미지와 영상은 이 브라우저에서만 사용됩니다. LUUX 입력 방식은 파일을 선택한 뒤에도 바꿀 수 있습니다.</p>
+   <div class="venue-tabs" id="screenTabs"><button data-board="Lumi">LUMI</button><button data-board="Koreana">K-VISION</button><button data-board="old">LUUX · 일민</button></div>
+   <p id="lumiInfo" class="small" hidden>배면 192 · 곡면 272 · 정면 1728 px 순서로 이어지는 전개도 한 장을 넣으세요.</p>
+   <div id="kInfo" hidden><p class="small">정면과 청계천 쪽 측면을 따로 교체할 수 있습니다.</p><label for="zone" class="formatLabel">정면 입력 영역</label>
+    <select id="zone"><option value="auto">파일 비율로 자동 인식</option><option value="flat">전체 · 2304 × 6784</option><option value="media">미디어존 · 2304 × 6254</option></select>
+    <p class="note">미디어존은 상단 530 px에 예시 시계를 표시합니다.</p></div>
+   <div id="originalTools"><p class="small">LUUX 입력 형식은 파일을 선택한 뒤에도 바꿀 수 있습니다.</p>
    <label class="formatLabel" for="mapping">LUUX 입력 형식</label>
    <select id="mapping" aria-label="LUUX 입력 형식"></select>
    <p id="formatHint" class="note"></p>
@@ -118,14 +113,15 @@
    <button id="unfold" title="조명과 배경을 제외한 현재 LUUX 프레임 저장">LUUX 전개도 저장 · PNG</button>
    <p class="note">4728 × 5760 px · 영상은 현재 프레임을 저장합니다.</p>
    <div class="mattes"><span>입력용 가이드 PNG</span><div id="matteLinks"></div></div>
-   <div id="inputs"></div>
+   </div><div id="inputs"></div><p class="note">선택한 파일은 이 브라우저에서만 사용됩니다.</p>
    <p class="note">JPG · PNG · WebP · MP4 · WebM<br>음소거 반복 재생 · 새로 고치면 기본 화면 복원</p>
   </aside>
   <aside id="about" class="panel pop" hidden aria-label="모델 정보와 조작법">
    <div class="panelhead"><h2>모델 정보</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
    <p class="small">서울특별시 종로구 청계천로 1을 중심으로 반경 200 m 안에 걸친 건물을 포함합니다. 경계 쪽 건물은 잘리지 않도록 전체를 남겼습니다.</p>
-   <dl class="details"><div><dt>기준 좌표</dt><dd>37.569478° N · 126.977796° E</dd></div><div><dt>건물</dt><dd>핵심 2동 · 주변 62동</dd></div><div><dt>가로수 및 조경수</dt><dd>340그루</dd></div><div><dt>보행자와 차량</dt><dd>288명 · 258대</dd></div><div><dt>모델 단위</dt><dd>1 단위 = 1 m</dd></div></dl>
+   <dl class="details"><div><dt>기준 좌표</dt><dd>37.569478° N · 126.977796° E</dd></div><div><dt>건물</dt><dd>상세 4동 · 주변 60동</dd></div><div><dt>가로수 및 조경수</dt><dd>340그루</dd></div><div><dt>보행자와 차량</dt><dd>288명 · 258대</dd></div><div><dt>모델 단위</dt><dd>1 단위 = 1 m</dd></div></dl>
    <p class="small">7월 15일 한국 표준시 기준입니다. 재생은 14시 30분부터 21시 30분까지이며 일몰 무렵 천천히 진행됩니다. 슬라이더를 조작하면 재생이 멈춥니다.</p>
+   <p class="small">세광빌딩과 코리아나호텔은 공개 지도와 시공 사례, 매체 안내를 바탕으로 제작했습니다. 곡률, 외함, 배면과 옥상 디테일은 외관을 위한 추정치입니다.</p>
    <p class="small">사진과 공개 도면을 바탕으로 재구성한 시각화 모형입니다. 일부 건물 높이와 비가시 면, 조경, 시설물, 노면 표시는 추정했으며 전광판은 예시 콘텐츠입니다.</p>
    <div class="rule"></div>
    <h3>둘러보기</h3>

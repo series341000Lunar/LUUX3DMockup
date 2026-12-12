@@ -1,0 +1,31 @@
+세종대로 신규 모델 · 공개 자료와 근사 치수
+
+V4의 신규 건물 · 세광빌딩(종로구 세종대로 159) 및 코리아나호텔(중구 세종대로 135)
+두 건물은 공개 지도, 건물 정보, 전광판 제작 사양, 공개 시공 및 거리 사진에 맞춰 새로 만든 시각화 모형입니다. 외부 사진의 화소와 기존 광고를 복사하지 않았습니다. 새 LED의 기본 화면은 이 프로젝트에서 절차적으로 그린 예시입니다. 기존의 동아미디어센터와 일민미술관, 레거시 배경 및 인물 자료는 신규 두 건물의 모델링 근거로 사용하지 않았습니다.
+
+지도와 배치
+© OpenStreetMap contributors · https://www.openstreetmap.org/copyright
+세광빌딩 · https://www.openstreetmap.org/way/551917142
+호텔코리아나 · https://www.openstreetmap.org/way/377289798
+건축물 정보 · https://heyzip.kr/building/1111011900102020001
+건축물 정보 · https://heyzip.kr/building/1114010300100610001
+
+루미미디어
+시공사 공개 사례 · https://www.szlpdisplay.com/case-studies/segwang-building.html
+형상과 외관 · https://www.planmedia.co.kr/Lumi
+출력 사양 · https://earlandcompanymedia.com/media/gwanghwamun-lumi-led/
+면별 사양 · https://www.stardolad.com/our-mediasangsejepum/gwanghwamun-lumi-media
+공개 규격은 22.2 × 30.5 m이며, 모델의 발광면은 P10과 2192 × 2976 px에서 환산한 21.92 × 29.76 m입니다. 배면 192, 곡면 272, 정면 1728 px를 한 장에 배치했습니다. 전개 순서와 코너의 회전각·반경은 사진을 근거로 정한 추정치입니다.
+
+K-VISION
+정면과 측면 제작 사양 · https://www.stardolad.com/our-mediasangsejepum/gwanghwamun-koreana-hotel-k-vision
+설치 크기 대조 · https://archive.chosun.com/sabo/sabo_ReadBody_s.jsp?D=05&ID=202504050101&M=04&Y=2025
+현장 사진 · https://ooh-wa.com/media/ooh-0032
+호텔의 공개 소개 · https://koreanahotel.com/kr/overview/info.htm
+호텔 외관 · https://mediahub.seoul.go.kr/archives/2013504
+저층부 · https://www.hotelscombined.com.au/Hotel/Koreana_Hotel.htm
+광화문광장에서 본 배치 · https://mediahub.seoul.go.kr/archives/2019284
+기사와 의회 자료의 외벽 규격(22 × 60 m)과 매체 제작 규격에 차이가 있습니다. 화면은 정면 20 × 60 m, 측면 1.5 × 60 m의 광고 안내를 기준으로 하며 각 입력은 2304 × 6784 px와 160 × 6784 px입니다. 상단 530 px 시계는 미디어존 이미지를 위한 연출입니다.
+
+참고용 시각화입니다. 외피, 창틀, 입구와 옥상의 세부 형상, 장착 높이, 외함 및 프레임은 사진과 공개 치수에 따른 추정입니다. 실제 설비의 결합 방식이나 비공개 구조를 나타내지 않습니다. 시공 및 실제 송출에는 운영사 규격과 현장 검토가 필요합니다.
+

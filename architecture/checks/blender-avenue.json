@@ -1,0 +1,141 @@
+{
+  "Lumi": {
+    "meshCount": 11,
+    "cameraNames": [],
+    "triangles": 675390,
+    "screens": {
+      "L50_LED": 1
+    },
+    "textures": [
+      [
+        "art/lumi",
+        2192,
+        2976
+      ]
+    ],
+    "pass": true
+  },
+  "Koreana": {
+    "meshCount": 19,
+    "cameraNames": [],
+    "triangles": 1215830,
+    "screens": {
+      "K50_LED": 1,
+      "KS50_LED": 1
+    },
+    "textures": [
+      [
+        "art/k-front",
+        2304,
+        6784
+      ],
+      [
+        "art/k-side",
+        160,
+        6784
+      ]
+    ],
+    "pass": true
+  },
+  "Lumi_LED": {
+    "meshCount": 5,
+    "cameraNames": [
+      "CAM_lumi",
+      "CAM_lumiFace",
+      "CAM_lumiSide",
+      "CAM_lumiPlaza",
+      "CAM_lumiEntry",
+      "CAM_lumiAir",
+      "CAM_lumiRoof"
+    ],
+    "triangles": 572516,
+    "screens": {
+      "L50_LED": 1
+    },
+    "textures": [
+      [
+        "art/lumi",
+        2192,
+        2976
+      ]
+    ],
+    "pass": true
+  },
+  "KVision_LED": {
+    "meshCount": 9,
+    "cameraNames": [
+      "CAM_koreana",
+      "CAM_kFront",
+      "CAM_kSide",
+      "CAM_kPlaza",
+      "CAM_kLobby",
+      "CAM_kCafe",
+      "CAM_kSouth",
+      "CAM_kAir",
+      "CAM_kElevation"
+    ],
+    "triangles": 499984,
+    "screens": {
+      "K50_LED": 1,
+      "KS50_LED": 1
+    },
+    "textures": [
+      [
+        "art/k-front",
+        2304,
+        6784
+      ],
+      [
+        "art/k-side",
+        160,
+        6784
+      ]
+    ],
+    "pass": true
+  },
+  "Sejong_159_135": {
+    "meshCount": 30,
+    "cameraNames": [
+      "CAM_lumi",
+      "CAM_lumiFace",
+      "CAM_lumiSide",
+      "CAM_lumiPlaza",
+      "CAM_lumiEntry",
+      "CAM_lumiAir",
+      "CAM_lumiRoof",
+      "CAM_koreana",
+      "CAM_kFront",
+      "CAM_kSide",
+      "CAM_kPlaza",
+      "CAM_kLobby",
+      "CAM_kCafe",
+      "CAM_kSouth",
+      "CAM_kAir",
+      "CAM_kElevation"
+    ],
+    "triangles": 1891220,
+    "screens": {
+      "L50_LED": 1,
+      "K50_LED": 1,
+      "KS50_LED": 1
+    },
+    "textures": [
+      [
+        "art/k-front",
+        2304,
+        6784
+      ],
+      [
+        "art/k-side",
+        160,
+        6784
+      ],
+      [
+        "art/lumi",
+        2192,
+        2976
+      ]
+    ],
+    "pass": true
+  }
+}

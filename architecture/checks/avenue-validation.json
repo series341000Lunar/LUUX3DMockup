@@ -1,0 +1,156 @@
+{
+  "Lumi": {
+    "file": "Lumi",
+    "errors": 0,
+    "warnings": 0,
+    "triangles": 675390,
+    "cameras": 0,
+    "screens": {
+      "LUMI_LED": {
+        "texture": [
+          2192,
+          2976
+        ],
+        "sha256": "5eabf8b99a8c189d29d8467d194acdd2937fdc1f82947ec15f6c8c2927c70730",
+        "width": 21.919964323823105,
+        "height": 29.76,
+        "positionErrorY": 0.0000019884109505596825,
+        "vertices": 37125,
+        "triangles": 73408
+      }
+    }
+  },
+  "Koreana": {
+    "file": "Koreana",
+    "errors": 0,
+    "warnings": 0,
+    "triangles": 1215830,
+    "cameras": 0,
+    "screens": {
+      "K_VISION": {
+        "texture": [
+          2304,
+          6784
+        ],
+        "sha256": "3e1bac79e51dccad236bab2106629e25d9c707c70a61f74da9d7fd1b20e70f38",
+        "width": 19.999998223829405,
+        "height": 60,
+        "positionErrorY": 0.000004220008847255485,
+        "vertices": 30885,
+        "triangles": 61056
+      },
+      "K_VISION_SIDE": {
+        "texture": [
+          160,
+          6784
+        ],
+        "sha256": "8b703f6ba6814d45aaf94a2f42e31b456ca2ad80c8da934b8ae2f2c4ea937556",
+        "width": 1.499999478771458,
+        "height": 60,
+        "positionErrorY": 0.000004220008847255485,
+        "vertices": 3408,
+        "triangles": 6360
+      }
+    }
+  },
+  "Lumi_LED": {
+    "file": "Lumi_LED",
+    "errors": 0,
+    "warnings": 0,
+    "triangles": 572516,
+    "cameras": 7,
+    "screens": {
+      "LUMI_LED": {
+        "texture": [
+          2192,
+          2976
+        ],
+        "sha256": "5eabf8b99a8c189d29d8467d194acdd2937fdc1f82947ec15f6c8c2927c70730",
+        "width": 21.919964323823105,
+        "height": 29.76,
+        "positionErrorY": 0.0000019884109505596825,
+        "vertices": 37125,
+        "triangles": 73408
+      }
+    }
+  },
+  "KVision_LED": {
+    "file": "KVision_LED",
+    "errors": 0,
+    "warnings": 0,
+    "triangles": 499984,
+    "cameras": 9,
+    "screens": {
+      "K_VISION": {
+        "texture": [
+          2304,
+          6784
+        ],
+        "sha256": "3e1bac79e51dccad236bab2106629e25d9c707c70a61f74da9d7fd1b20e70f38",
+        "width": 19.999998223829405,
+        "height": 60,
+        "positionErrorY": 0.000004220008847255485,
+        "vertices": 30885,
+        "triangles": 61056
+      },
+      "K_VISION_SIDE": {
+        "texture": [
+          160,
+          6784
+        ],
+        "sha256": "8b703f6ba6814d45aaf94a2f42e31b456ca2ad80c8da934b8ae2f2c4ea937556",
+        "width": 1.499999478771458,
+        "height": 60,
+        "positionErrorY": 0.000004220008847255485,
+        "vertices": 3408,
+        "triangles": 6360
+      }
+    }
+  },
+  "Sejong_159_135": {
+    "file": "Sejong_159_135",
+    "errors": 0,
+    "warnings": 0,
+    "triangles": 1891220,
+    "cameras": 16,
+    "screens": {
+      "LUMI_LED": {
+        "texture": [
+          2192,
+          2976
+        ],
+        "sha256": "5eabf8b99a8c189d29d8467d194acdd2937fdc1f82947ec15f6c8c2927c70730",
+        "width": 21.919964323823105,
+        "height": 29.76,
+        "positionErrorY": 0.0000019884109505596825,
+        "vertices": 37125,
+        "triangles": 73408
+      },
+      "K_VISION": {
+        "texture": [
+          2304,
+          6784
+        ],
+        "sha256": "3e1bac79e51dccad236bab2106629e25d9c707c70a61f74da9d7fd1b20e70f38",
+        "width": 19.999998223829405,
+        "height": 60,
+        "positionErrorY": 0.000004220008847255485,
+        "vertices": 30885,
+        "triangles": 61056
+      },
+      "K_VISION_SIDE": {
+        "texture": [
+          160,
+          6784
+        ],
+        "sha256": "8b703f6ba6814d45aaf94a2f42e31b456ca2ad80c8da934b8ae2f2c4ea937556",
+        "width": 1.499999478771458,
+        "height": 60,
+        "positionErrorY": 0.000004220008847255485,
+        "vertices": 3408,
+        "triangles": 6360
+      }
+    }
+  },
+  "pass": true
+}

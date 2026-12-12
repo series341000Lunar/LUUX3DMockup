@@ -1,0 +1,94 @@
+{
+  "mode": "studio-web",
+  "errors": [],
+  "outside": [],
+  "files": {
+    "Lumi2976": {
+      "key": "Lumi",
+      "size": [
+        2192,
+        2976
+      ],
+      "layer": "Lumi",
+      "view": "lumiFace",
+      "zone": false,
+      "flipY": false
+    },
+    "Koreana6784": {
+      "key": "Koreana",
+      "size": [
+        2304,
+        6784
+      ],
+      "layer": "Koreana",
+      "view": "kFront",
+      "zone": false,
+      "flipY": false
+    },
+    "KoreanaSide6784": {
+      "key": "KoreanaSide",
+      "size": [
+        160,
+        6784
+      ],
+      "layer": "Koreana",
+      "view": "kSide",
+      "zone": false,
+      "flipY": false
+    },
+    "Koreana6254": {
+      "key": "Koreana",
+      "size": [
+        2304,
+        6254
+      ],
+      "layer": "Koreana",
+      "view": "kFront",
+      "zone": true,
+      "flipY": false
+    }
+  },
+  "start": {
+    "layers": [
+      "Ilmin",
+      "Donga",
+      "Lumi",
+      "Ground",
+      "Koreana",
+      "Stream",
+      "City",
+      "Streets",
+      "Traffic",
+      "Planting",
+      "People"
+    ],
+    "views": 41,
+    "slots": [
+      "Donga",
+      "Ilmin",
+      "Koreana",
+      "KoreanaSide",
+      "Lumi"
+    ],
+    "n": 17659169,
+    "marks": "2027 / LEE JUNGHO / LUNARGRAPHICS"
+  },
+  "samples": {
+    "red": [
+      242,
+      53,
+      71
+    ],
+    "front": [
+      25,
+      193,
+      139
+    ],
+    "side": [
+      237,
+      179,
+      36
+    ]
+  },
+  "success": true
+}

@@ -11,3 +11,7 @@ Thumbs.db
 /source/*.zip
 /source/Cheonggye_200m.html
 /source/LUUX_Studio.html
+/architecture/models/
+/architecture/public/models/
+/architecture/viewer-dist/
+/source/checks/pages/

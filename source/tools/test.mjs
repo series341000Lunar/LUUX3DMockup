@@ -77,8 +77,8 @@ async function runCity(){
  const vf=p.frames().find(f=>f!==p.mainFrame())
  assert.ok(vf)
  await vf.waitForFunction(()=>window.seoul200?.screens.Ilmin.material.map.image?.naturalWidth===1240&&window.seoul200?.screens.Donga.material.map.image?.naturalWidth===788,null,{timeout:45000})
- out.city=await vf.evaluate(()=>({count:seoul200.count,layers:Object.keys(seoul200.groups),views:document.querySelectorAll('[data-view]').length,frame:seoul200.current}))
- assert.equal(out.city.count,15830641);assert.equal(out.city.layers.length,9);assert.equal(out.city.views,25)
+ out.city=await vf.evaluate(()=>({count:seoul200.count,layers:Object.keys(seoul200.groups),views:new Set([...document.querySelectorAll('[data-view]')].map(b=>b.dataset.view)).size,frame:seoul200.current}))
+ assert.equal(out.city.count,17659169);assert.equal(out.city.layers.length,11);assert.equal(out.city.views,41)
  out.startCityMs=Date.now()-startCity
  await shot('city-transfer')
  await vf.locator('#clip-Donga .restore').evaluate(e=>e.click())
