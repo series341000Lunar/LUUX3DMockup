@@ -1,0 +1,95 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUUX V4 · 기능 타당성 감사</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#142234;font:15px/1.75 "Malgun Gothic",system-ui,sans-serif;letter-spacing:-.02em;word-break:keep-all}main{max-width:1050px;margin:auto;padding:34px 24px 66px}header,section{background:#fff;padding:26px 34px;border:1px solid #dce3ed;border-radius:16px;margin-bottom:16px}header{background:#102440;color:#fff;border:0;padding-block:36px}small{font:600 12px/1.6 Arial,sans-serif;letter-spacing:.14em;color:#99cee9}h1,h2,h3{line-height:1.42;margin:7px 0 12px;letter-spacing:-.047em}h1{font-size:32px}h2{font-size:22px}h3{font-size:17px;margin-top:21px}p{margin:8px 0}header p{color:#dbe7f4}a{color:#185bab;text-underline-offset:3px}td,th{padding:11px 12px;vertical-align:top;text-align:left;border-bottom:1px solid #e4ebf2}th{background:#edf3fa;color:#304862}table{width:100%;border-collapse:collapse;font-size:14px}.table{overflow:auto}table.matrix{min-width:698px}.matrix td:first-child{width:17%;font-weight:bold}.matrix td:nth-child(2){width:17%;color:#126e64;font-weight:bold}.matrix td:nth-child(3){width:26%}code{font:13px Consolas,monospace;background:#edf3f9;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}.note,footer{color:#50627b;font-size:13px}.mark{font-size:16px;padding:13px 17px;border-left:4px solid #18877f;background:#eff8f7;margin:15px 0}.mark b{color:#0c6159}li{margin:6px 0}ol,ul{padding-left:23px}label{display:flex;flex-direction:column;font-size:13px;gap:5px}input,select{font:inherit;border:1px solid #adbed1;padding:8px;border-radius:7px;width:100%;background:white;color:inherit}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}output{font-size:17px;font-weight:bold}button{border:1px solid #ccd6e3;background:white;color:#234671;padding:7px 14px;border-radius:10px;float:right;cursor:pointer}footer{padding:8px} @media(max-width:700px){main{padding:12px}header,section{padding:20px 15px}h1{font-size:24px}.choices{grid-template-columns:1fr}td,th{padding:8px}button{display:none}}@media print{body{background:white;font-size:10pt}main{padding:0}header,section{border:none;padding:8px;color:#102440;background:white}header p,small{color:#304862}h2,h3{break-after:avoid}tr,.mark,.choices{break-inside:avoid}button{display:none}.table{overflow:visible}table,table.matrix{min-width:0;font-size:9pt}td,th{padding:5px}}
+</style>
+<main><header><button onclick="window.print()">인쇄 / PDF</button><small>LUUX  ·  TECHNICAL REVIEW  /  2026.12.14</small>
+<h1>V4 기능 타당성 감사</h1>
+<p>웹에서 시점·날씨·보행을 조절하고, AE는 별도 NDI 설치 없이 프리뷰를 보냅니다. 납품용 영상은 프레임별 렌더와 검증을 거쳐 마지막에 인코딩하는 구성을 권장합니다.</p>
+<p>이 문서는 개발 전 검토 결과입니다. 운영 사이트와 AE 설치 상태를 변경하지 않았습니다.</p></header>
+<section><h2>01　기능별 판정</h2>
+<p>‘웹’은 현재 GitHub Pages의 정적 사이트에 브라우저 기능을 더하는 경우입니다. ‘Electron’은 같은 Three.js 뷰어에 로컬 파일 처리, 네이티브 디코더와 작업 관리를 추가하는 경우입니다. 여기서 베이크는 지정한 시점·시간·입력으로 각 프레임을 파일에 확정하는 작업입니다.</p>
+<div class="table"><table class="matrix"><thead><tr><th>요청</th><th>현재 웹 확장</th><th>Electron 역할</th><th>조건 및 제약</th></tr></thead><tbody>
+<tr><td>1인칭 보행</td><td>가능</td><td>필요 없음</td><td>보도 높이에 눈높이를 더하고 벽·난간·계단·청계천 높이를 판정합니다. 마우스와 WASD, 모바일은 터치 이동을 따로 설계합니다.</td></tr>
+<tr><td>오비트 중심</td><td>가능 · 실측</td><td>필요 없음</td><td>현재 위치와 방향을 유지한 채 중심만 옮깁니다. 거리와 회전 감도를 분리합니다.</td></tr>
+<tr><td>화각</td><td>가능 · 실측</td><td>필요 없음</td><td>세로 FOV를 조정합니다. 아나몰픽 보정 카메라의 원본 설정을 보호합니다.</td></tr>
+<tr><td>피사계심도</td><td>가능</td><td>고화질 다중 샘플 출력에 유용</td><td>깊이 버퍼 기반 보케는 투명 유리·가느다란 전선·나뭇잎 경계에서 번질 수 있습니다. 보정 검사 때는 끕니다.</td></tr>
+<tr><td>흐림·비·눈</td><td>가능</td><td>장시간 출력에 유용</td><td>하늘, 직사광과 그림자, 반사·젖음, 강수 입자를 한 묶음으로 제어합니다. 처마 아래 강수 차단과 적설은 별도입니다.</td></tr>
+<tr><td>차량·사람 타임랩스</td><td>가능 · 자산 보강</td><td>경로 선계산·반복 출력에 유용</td><td>차선 곡선, 신호 주기, 보행 경로, 걷기 클립과 발 접지가 필요합니다. 차량 조명과 노면 반사도 함께 움직여야 합니다.</td></tr>
+<tr><td>AE 즉시 연결</td><td>창 공유 가능<br>컴프 직접 전송은 플러그인 필요</td><td>전용 수신기·작업 관리 선택 가능</td><td>정적 웹과 Three.js만으로 AE 내부 컴포지션 버퍼를 임의로 읽을 수 없습니다. 자동 연동은 AE가 먼저 프레임을 제공해야 합니다.</td></tr>
+<tr><td>영상 입력과 저장</td><td>재생·프레임 출력 가능</td><td>장편·원본 크기·중단 복구에 권장</td><td>브라우저별 코덱 및 디렉터리 쓰기 권한 편차가 있습니다. 녹화 시작·종료 시각만으로 원본 전 프레임 보존을 보장할 수 없습니다.</td></tr>
+</tbody></table></div>
+<p class="note">레거시는 고정 사진에 합성하므로 실제 시차가 있는 보행과 자유 회전은 3D 모드에 적용합니다. 레거시의 줌·이동은 사진 크롭이고 실제 카메라 변경과 다릅니다.</p>
+</section>
+<section><h2>02　카메라와 장면</h2>
+<p>회전 중심까지의 거리, 수직 화각, 보케 초점면은 서로 다른 값입니다. 현재 대표 전경의 회전 반경은 148.06 m입니다. 같은 1° 회전에서 원호 이동량은 약 2.58 m입니다. 반경 8 m에서는 약 14 cm입니다.</p>
+<div class="table"><table><tr><th>시점</th><th>회전 반경</th><th>세로 화각</th><th>권장 처리</th></tr>
+<tr><td>대표 전경</td><td>148.06 m</td><td>56.5°</td><td>자유 시점 전환 시 8 m에서 시작</td></tr>
+<tr><td>루미 / 코리아나</td><td>59.12 / 91.20 m</td><td>45.9 / 61.7°</td><td>건물 중심 또는 짧은 반경을 선택</td></tr>
+<tr><td>호텔 광장 원경</td><td>217.30 m</td><td>24.445°</td><td>멀리 보기 프리셋 유지</td></tr>
+<tr><td>Front 75F / Back</td><td>185.12 / 187.29 m</td><td>19.778 / 18.374°</td><td>원본 투영 고정, 자유 탐색은 복제 카메라 사용</td></tr></table></div>
+<p>현재 보정 카메라에는 49 m 근거리 절단이 있고 잠금을 풀 때 카메라를 50.2 m 전진시킵니다. 첫 드래그에서 기존 반경 문제와 별도로 화면이 갑자기 바뀔 수 있습니다. 보정 뷰와 자유 뷰를 명시적으로 나누고 보행 시작점은 가까운 유효 보도로 옮기는 것이 안전합니다. <a href="https://github.com/series341000Lunar/LUUX3DMockup/blob/9acbd9927e600d02d322e541905ebe35a84f205e25dd79aef32f3ca259aac698/architecture/viewer/src/seoul.js#L375-L391">V4 잠금 해제 코드</a></p>
+<p>실제 V4를 임시 Chrome 탭에서 열어 대표 전경 반경을 8 m로 했을 때 눈 위치와 시선 방향 변화는 수치 오차 수준입니다. 같은 위치에서 수직 화각 42°도 확인했습니다. 범위 제안은 반경 2~250 m, 감도 0.25~1배, FOV 20~90°, 눈높이 1.65 m입니다. 건물 전체 조감은 기존 거리 유지가 적절합니다.</p>
+<p>장면은 1,765만여 개 삼각형입니다. 보행 충돌은 단순 지형·장애물 메시에서 처리하고, 더블클릭으로 고른 대상은 보케 초점에도 선택적으로 사용합니다. 현재 픽킹은 투명체를 건너뜁니다. 유리 건물과 LED는 초점용 대리면을 둘 수 있습니다.</p>
+<p>배포 GLB 분석에서 차량 258대, 사람 288명은 인스턴스이고 두 파일 모두 스킨과 애니메이션이 0개입니다. 차량은 인스턴스 행렬을 갱신합니다. 사람은 걷기 클립을 가진 모델 또는 미리 구운 정점 변형이 필요합니다. 현재 자동차의 조명 위치와 노면 빛은 초기 행렬에서 계산하므로 동기 갱신 대상입니다. <a href="https://github.com/series341000Lunar/LUUX3DMockup/blob/9acbd9927e600d02d322e541905ebe35a84f205e25dd79aef32f3ca259aac698/architecture/viewer/src/traffic-lights.js">차량 조명 코드</a></p>
+<p>태양의 서울 시각, 군중·차량의 이동 시각, 광고 재생 시각을 분리하세요. 예를 들어 30초 동안 일조 7시간이 지나도 광고는 30초, 차량은 2분만 진행시킬 수 있습니다. 이동은 고정 시드와 프레임 번호로 재구성하고, 신호·교차로 대기와 빗방울 위치도 역방향 스크럽에서 일치시킵니다. 기기 간 픽셀 단위 완전 동일성은 별도로 검증합니다.</p>
+<p class="note"><a href="https://threejs.org/docs/pages/PointerLockControls.html">1인칭</a> · <a href="https://threejs.org/docs/pages/OrbitControls.html">OrbitControls</a> · <a href="https://threejs.org/docs/pages/PerspectiveCamera.html">원근 카메라</a> · <a href="https://threejs.org/docs/pages/BokehPass.html">BokehPass</a> · <a href="https://threejs.org/docs/pages/AnimationMixer.html">애니메이션 시각</a> · <a href="https://threejs.org/docs/pages/Points.html">입자</a></p>
+</section>
+<section><h2>03　AE 연동과 팀원 설치 부담</h2>
+<div class="table"><table><tr><th>선택지</th><th>팀원 작업</th><th>적합성</th></tr>
+<tr><td>브라우저 화면 공유</td><td>연결할 때마다 AE 창 선택과 허용</td><td>설치 0개. 즉시 시연에 적합합니다. UI·오버레이·색관리·창 크기 영향이 있습니다.</td></tr>
+<tr><td>AE 플러그인 → 웹</td><td>송신 플러그인 복사, 최초 설정과 연결 허용</td><td>기본 추천. 같은 PC에서 합성 화면만 받습니다. 별도 NDI 설치가 필요 없는 구성이 가능합니다. 실제 개발 및 AE 버전별 시험이 필요합니다.</td></tr>
+<tr><td>AE 플러그인 → Electron</td><td>송신 플러그인과 포터블 앱 실행</td><td>로컬 수신과 장기 출력, 진단 기록을 통합하는 제작자용 옵션입니다.</td></tr></table></div>
+<p>AE에서 현재 미리보기 출력을 보내는 첫 후보는 <a href="https://ppro-plugins.docsforadobe.dev/transmitters/transmitters/">Mercury Transmit 송신 플러그인</a>입니다. 미리보기 환경설정에서 출력 장치를 선택하고 AE가 뒤에 있을 때 전송이 끊기는지도 검사합니다. <a href="https://helpx.adobe.com/after-effects/desktop/view-and-preview/preview-video-and-audio/video-preview-using-mercury-transmit.html">Adobe 설정</a></p>
+<p>컴포지션을 고정하거나 특정 시각의 정확한 한 장이 필요하면 <a href="https://ae-plugins.docsforadobe.dev/aegps/aegp-suites/">AEGP 렌더 API</a>를 검토합니다. AE 27.0 이상에는 <a href="https://developer.adobe.com/after-effects/uxp/after-effects-api/compitem">UXP saveFrameToPng</a>도 있습니다. PNG 스냅샷에는 유용하지만 실시간 연속 출력 성능은 별도입니다. 기존 로컬 LUUX UV Baker의 AE 내부 UV 변환과 라이브 송신은 역할이 다릅니다.</p>
+<p>권장 시험은 플러그인에서 1개 컴프의 긴 변 1280px 프리뷰를 초당 10~15장 목표로 만들고, 루프백 WebSocket으로 지정한 전광판에만 전송하는 방식입니다. 호스트 렌더 스레드에서 네트워크를 기다리지 않고 프리뷰에는 최신 프레임만 보관합니다. 4728×5760 RGBA 8비트 원본은 한 장 108.9 MB, 30fps라면 복사와 인코딩 전부터 약 3.27 GB/s입니다. 전체 해상도는 정지 프레임 또는 별도 렌더에 씁니다.</p>
+<p>수신 주소는 로컬 PC로 제한하고, 허용된 출처·일회용 페어링·크기 제한과 연결 종료를 구현합니다. GitHub Pages의 같은 계정 아래 다른 프로젝트도 출처를 공유할 수 있어 도메인 확인만으로 인증하지 않습니다. HTTPS 공개 사이트에서 로컬 소켓에 연결하면 브라우저가 허용을 요구할 수 있습니다. <a href="https://developer.chrome.com/release-notes/147">Chrome 로컬 네트워크 권한</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia">창 공유 권한</a></p>
+<p><a href="https://github.com/series341000Lunar/SignagePrevizMaster/blob/a4e8b4d8716dace073fefa8c29f0243eba1366fd/desktop-app/src/live-link-broker.cjs#L3-L10">SignagePrevizMaster의 로컬 브로커</a>는 Photoshop과 renderer 역할을 받습니다. 연결·재접속 및 오류 처리 구조는 재사용 가능하지만 AE 역할과 프리뷰 전송 규약이 추가로 필요합니다. <a href="https://github.com/series341000Lunar/luux-mockup/blob/3c2541d90930d1c0761d783a1767a3cdb0de1b0c/index.html#L1553-L1609">luux-mockup의 카메라 입력</a>은 운영체제가 노출한 장치를 읽습니다. 두 저장소에서 NDI 송신부터 수신까지의 과거 외부 설정은 확인하지 못했습니다.</p>
+</section>
+
+<section><h2>04　프레임 드롭 재현과 출력 설계</h2>
+<div class="mark"><b>파일 수만 검사하면 누락을 놓칩니다.</b> 합성 시험 영상 120장을 기존 방식으로 읽었을 때 고유 번호는 81개였습니다. 같은 입력에서 순차 디코딩은 120개 번호를 순서대로 반환했습니다.</div>
+<p>Chrome 158.0.8127.108, Windows, 로컬 테스트입니다. 320 × 180 H.264에 각 프레임 번호를 8개의 흑백 막대로 기록했습니다. 30fps 4초, 60fps 2초로 각각 120장입니다. 두 번의 화면 갱신을 기다리고 캔버스에서 번호를 읽었습니다. 원본 프로젝트나 과거 드롭 영상의 재현은 아닙니다.</p>
+<div class="table"><table><tr><th>추출 방식</th><th>30fps 번호 일치</th><th>60fps 번호 일치</th><th>해석</th></tr>
+<tr><td>기존 시각 탐색 재현</td><td>80 / 120</td><td>80 / 120</td><td>경계에서 이전 프레임 선택 가능. 두 실험의 고유 번호가 각각 81개</td></tr>
+<tr><td>프레임 중간 탐색</td><td>120 / 120</td><td>120 / 120</td><td>고정 프레임레이트의 단기 완화책. 가변 프레임레이트 보장 없음</td></tr>
+<tr><td>순차 디코딩 + 표시 시각 검증</td><td>120 / 120</td><td>120 / 120</td><td>FFmpeg로 패킷 경계를 확인하고 Chrome VideoDecoder로 디코딩. 프레임 번호와 표시 시각 모두 확인</td></tr></table></div>
+<p>요청 번호 0~11에 대해 60fps 기존 방식의 실제 순서는 <code>0 0 2 3 3 5 6 6 8 9 9 11</code>이었습니다. 잘못된 위치 40개와 누락 번호 39개는 서로 다른 지표입니다. 60fps의 마지막 프레임 시작은 1.98333초인데 기존 상한은 1.98초입니다. 30fps 마지막 프레임 시작은 상한보다 이르므로 끝값 제한만 바꿔서는 두 경우를 모두 해결하지 못합니다.</p>
+<ul>
+<li><a href="https://github.com/series341000Lunar/luux-mockup/blob/3c2541d90930d1c0761d783a1767a3cdb0de1b0c/index.html#L1932-L1961">탐색 완료 대기</a>는 예외나 800ms 초과 시에도 성공 경로와 같이 끝납니다. <a href="https://github.com/series341000Lunar/luux-mockup/blob/3c2541d90930d1c0761d783a1767a3cdb0de1b0c/index.html#L2077-L2091">모든 영상의 탐색</a>은 끝에서 20ms를 뺀 위치로 제한합니다. 시험은 해당 시간 계산을 재현했고 시간 초과를 강제로 일으키지 않았습니다.</li>
+<li><a href="https://github.com/series341000Lunar/luux-mockup/blob/3c2541d90930d1c0761d783a1767a3cdb0de1b0c/index.html#L2152-L2172">JPG 폴더 저장</a>은 프레임별 파일 쓰기를 재사용할 수 있습니다. <a href="https://github.com/series341000Lunar/luux-mockup/blob/3c2541d90930d1c0761d783a1767a3cdb0de1b0c/baker.html#L2140-L2168">Baker PNG ZIP</a>은 긴 출력에서 메모리 부담이 커집니다. <a href="https://github.com/series341000Lunar/luux-mockup/blob/3c2541d90930d1c0761d783a1767a3cdb0de1b0c/index.html#L2264-L2304">실시간 녹화</a>는 렌더가 늦어질 때 소스 시간과 저장 프레임이 달라질 수 있습니다.</li>
+<li>V4는 <a href="https://github.com/series341000Lunar/LUUX3DMockup/blob/9acbd9927e600d02d322e541905ebe35a84f205e25dd79aef32f3ca259aac698/architecture/viewer/src/seoul.js#L548-L606">VideoTexture 재생</a>과 <a href="https://github.com/series341000Lunar/LUUX3DMockup/blob/9acbd9927e600d02d322e541905ebe35a84f205e25dd79aef32f3ca259aac698/architecture/viewer/src/seoul.js#L623-L647">단일 PNG</a>가 있습니다. <a href="https://github.com/series341000Lunar/LUUX3DMockup/blob/9acbd9927e600d02d322e541905ebe35a84f205e25dd79aef32f3ca259aac698/source/src/main.js#L263-L306">레거시의 ZIP</a>은 여섯 구도입니다. 현재 3D 물결과 카메라 전환, 영상 재생은 시간 기준이 다르므로 프레임별 렌더의 공통 시계가 필요합니다.</li>
+</ul>
+<h3>권장 출력 경로</h3>
+<ol><li>프레임 번호, 시작·끝, 출력 fps의 분자·분모, 렌즈와 카메라 경로, 랜덤 시드, 영상별 시작 오프셋과 반복 규칙을 한 작업에 기록합니다.</li>
+<li>원본을 순차 디코딩합니다. 표시 시각(PTS)으로 각 입력의 적절한 장면을 선택합니다. 29.97과 59.94는 30000/1001과 60000/1001로 보존합니다. 소스와 출력 fps가 다를 때 의도된 중복과 누락을 구분합니다.</li>
+<li>모든 전광판과 장면을 같은 출력 시각에 놓습니다. 보케 등 후처리를 포함해 한 프레임을 렌더하고 파일 쓰기 완료를 확인한 뒤 다음으로 넘어갑니다. 인코더나 디스크가 느리면 대기합니다.</li>
+<li>납품용 PNG, 검토용 고품질 JPG로 폴더에 순차 저장합니다. 알파가 필요하면 PNG를 사용합니다. 실패 시 완료 기록과 손상 여부를 확인해 해당 번호부터 재개합니다.</li>
+<li>누락 번호, PTS, 해상도, 파일 디코딩, 소스 프레임 대응을 확인합니다. 정상적인 정지 장면은 해시가 같을 수 있으므로 동일 이미지라는 이유만으로 드롭을 판정하지 않습니다. 요청 시 검증 완료본을 H.264 MP4로 인코딩하고 오디오를 합칩니다.</li></ol>
+<p>웹에서는 <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Using_the_WebCodecs_API">WebCodecs</a>와 컨테이너 분리·결합 라이브러리, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker">사용자 지정 폴더</a>를 조합합니다. 지원 브라우저와 권한에 따라 달라집니다. Electron은 배포한 FFmpeg와 파일 I/O를 관리하고 Three.js 렌더러는 공유하는 구성이 좋습니다. AE 원본은 <a href="https://helpx.adobe.com/after-effects/desktop/render-and-export/automate-rendering/automated-rendering-network-rendering.html">Render Queue 또는 aerender</a> 시퀀스를 우선합니다.</p>
+</section>
+<section><h2>05　해상도와 소요량</h2>
+<p>이 PC의 Chrome에서 30fps·18Mbps 설정으로 <a href="https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder/isConfigSupported_static">VideoEncoder.isConfigSupported()</a>를 조회했습니다. H.264의 프로파일 및 레벨 조합에 대한 API 응답이며 실제 인코딩 성공이나 무누락을 뜻하지 않습니다.</p>
+<div class="table"><table><tr><th>출력 규격</th><th>요청 코덱</th><th>응답</th></tr>
+<tr><td>1920 × 1080</td><td>avc1.64002a</td><td>지원</td></tr><tr><td>3840 × 2160, 2192 × 2976</td><td>avc1.640034</td><td>지원</td></tr><tr><td>2304 × 6784, 4728 × 5760</td><td>avc1.64003e</td><td>미지원</td></tr></table></div>
+<h3>V4 도시 전경 PNG 비용 계산기</h3>
+<p>RTX 5080, 헤드리스 Chrome, 16대 9 대표 전경에서 조명 시각 변경 후 기존 PNG 함수만 3회씩 측정했습니다. 물결을 껐고 영상 입력은 없었습니다. 1080p는 70·61·51ms, UHD는 218·151·150ms였습니다. 긴 작업의 최소·최대 시간 보장값이 아닙니다.</p>
+<div class="choices"><label>도시 구도<select id="size"><option value="1">3840 × 2160</option><option value="0">1920 × 1080</option></select></label><label>초당 프레임<select id="fps"><option>30</option><option>60</option><option>24</option><option value="29.97002997">29.97</option></select></label><label>재생 길이(초)<input id="seconds" type="number" min="1" max="3600" value="20"></label></div>
+<div class="mark"><output id="result"></output></div>
+<p class="note">프레임 수는 올림, 시간과 용량은 구도별 표본 중앙값을 곱한 근사치입니다. 입력 디코딩, 디스크 쓰기, 추가 효과, 오디오와 최종 인코딩은 제외합니다. LED 전개도와 화면 전체의 도시 구도는 서로 다른 출력입니다.</p>
+<script>
+const el=x=>document.getElementById(x)
+function calc(){
+const k=Number(el('size').value),n=Math.ceil(Math.min(3600,Math.max(1,Number(el('seconds').value)))*Number(el('fps').value))
+el('result').textContent=n.toLocaleString('ko-KR')+'장 · PNG 생성 약 '+(n*[61,151][k]/1000).toFixed(1)+'초 · 약 '+(n*[3088432,9987930][k]/1e9).toFixed(2)+' GB'
+}
+document.addEventListener('input',calc);calc()
+</script>
+</section>
+<section><h2>06　검증 순서와 진행 기준</h2><ol>
+<li><b>웹 카메라부터.</b> 시점 전환 전후 눈 위치와 방향, 원본 75F·Back 복귀 시 기준점을 비교합니다. 1인칭은 계단·경사로·교량과 청계천 아래 산책로에서 관통·낙하 여부를 봅니다.</li>
+<li><b>프레임 출력과 AE 연동을 먼저 시제품으로 확인.</b> 팀원 PC에서 별도 NDI 설치 없이 플러그인 복사와 최초 권한 허용으로 연결되는지 검사합니다. 정지, 스크럽, 배경 전환, RAM 프리뷰, 재접속 및 색상을 검증합니다.</li>
+<li><b>출력 기준.</b> 30fps 20초는 600장, 60fps는 1200장입니다. 번호가 기록된 원본의 전 프레임 일치, 프레임 재개, 복수 전광판 동기, 마지막 장면을 확인합니다. 긴 GOP·B프레임·가변 fps·반복 구간·오디오까지 별도 시험합니다.</li>
+<li><b>환경 연출.</b> 시간 함수를 공통으로 만든 뒤 날씨, 보케, 교통과 보행 순으로 확장합니다. 같은 프레임을 연속 재생 및 임의 이동으로 비교합니다.</li></ol>
+<p>이번 감사에서 AE 플러그인의 실제 송수신, 다중 영상으로 장시간 4K 이상 납품, 카메라 이동 충돌이나 보케의 시각 품질은 시험하지 않았습니다. 이전 NDI 연동의 외부 구성 전체와 과거 드롭의 단일 원인도 확정할 수 없습니다.</p></section>
+<footer>2026.12.14 · Windows / Chrome · <a href="scene.json">장면 측정</a> · <a href="compare30.json">30fps 탐색</a> · <a href="compare60.json">60fps 탐색</a> · <a href="sequential30.json">30fps 순차 디코딩</a> · <a href="sequential.json">60fps 순차 디코딩</a></footer></main></html>

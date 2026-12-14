@@ -1,0 +1,308 @@
+{
+  "node": "v24.21.0",
+  "assets": {
+    "People": {
+      "animations": 0,
+      "skins": 0,
+      "meshes": 33,
+      "instanceGroups": 33,
+      "instances": 288
+    },
+    "Traffic": {
+      "animations": 0,
+      "skins": 0,
+      "meshes": 10,
+      "instanceGroups": 10,
+      "instances": 258
+    },
+    "Ground": {
+      "animations": 0,
+      "skins": 0,
+      "meshes": 12,
+      "instanceGroups": 0,
+      "instances": 0
+    },
+    "City": {
+      "animations": 0,
+      "skins": 0,
+      "meshes": 60,
+      "instanceGroups": 0,
+      "instances": 0
+    },
+    "Lumi": {
+      "animations": 0,
+      "skins": 0,
+      "meshes": 11,
+      "instanceGroups": 0,
+      "instances": 0
+    },
+    "Donga": {
+      "animations": 0,
+      "skins": 0,
+      "meshes": 17,
+      "instanceGroups": 0,
+      "instances": 0
+    }
+  },
+  "chrome": "158.0.8127.108",
+  "browser": {
+    "api": {
+      "VideoDecoder": true,
+      "VideoEncoder": true,
+      "VideoFrame": true,
+      "showDirectoryPicker": true,
+      "showSaveFilePicker": true,
+      "MediaRecorder": true,
+      "WebSocket": true,
+      "display": true
+    },
+    "test": {
+      "1920x1080": {
+        "codec": "avc1.64002a",
+        "supported": true
+      },
+      "3840x2160": {
+        "codec": "avc1.640034",
+        "supported": true
+      },
+      "2192x2976": {
+        "codec": "avc1.640034",
+        "supported": true
+      },
+      "2304x6784": {
+        "codec": "avc1.64003e",
+        "supported": false
+      },
+      "4728x5760": {
+        "codec": "avc1.64003e",
+        "supported": false
+      }
+    },
+    "duration": 4,
+    "out": {
+      "legacyClamp": {
+        "errors": [
+          {
+            "frame": 2,
+            "t": 0.06666666666666667,
+            "actual": 1
+          },
+          {
+            "frame": 5,
+            "t": 0.16666666666666666,
+            "actual": 4
+          },
+          {
+            "frame": 8,
+            "t": 0.26666666666666666,
+            "actual": 7
+          },
+          {
+            "frame": 11,
+            "t": 0.36666666666666664,
+            "actual": 10
+          },
+          {
+            "frame": 14,
+            "t": 0.4666666666666667,
+            "actual": 13
+          },
+          {
+            "frame": 17,
+            "t": 0.5666666666666667,
+            "actual": 16
+          },
+          {
+            "frame": 20,
+            "t": 0.6666666666666666,
+            "actual": 19
+          },
+          {
+            "frame": 23,
+            "t": 0.7666666666666667,
+            "actual": 22
+          },
+          {
+            "frame": 26,
+            "t": 0.8666666666666667,
+            "actual": 25
+          },
+          {
+            "frame": 29,
+            "t": 0.9666666666666667,
+            "actual": 28
+          },
+          {
+            "frame": 35,
+            "t": 1.1666666666666667,
+            "actual": 34
+          },
+          {
+            "frame": 38,
+            "t": 1.2666666666666666,
+            "actual": 37
+          },
+          {
+            "frame": 41,
+            "t": 1.3666666666666667,
+            "actual": 40
+          },
+          {
+            "frame": 44,
+            "t": 1.4666666666666666,
+            "actual": 43
+          },
+          {
+            "frame": 47,
+            "t": 1.5666666666666667,
+            "actual": 46
+          },
+          {
+            "frame": 50,
+            "t": 1.6666666666666667,
+            "actual": 49
+          },
+          {
+            "frame": 53,
+            "t": 1.7666666666666666,
+            "actual": 52
+          },
+          {
+            "frame": 56,
+            "t": 1.8666666666666667,
+            "actual": 55
+          },
+          {
+            "frame": 59,
+            "t": 1.9666666666666666,
+            "actual": 58
+          },
+          {
+            "frame": 61,
+            "t": 2.033333333333333,
+            "actual": 60
+          },
+          {
+            "frame": 62,
+            "t": 2.066666666666667,
+            "actual": 61
+          },
+          {
+            "frame": 65,
+            "t": 2.1666666666666665,
+            "actual": 64
+          },
+          {
+            "frame": 68,
+            "t": 2.2666666666666666,
+            "actual": 67
+          },
+          {
+            "frame": 71,
+            "t": 2.3666666666666667,
+            "actual": 70
+          },
+          {
+            "frame": 74,
+            "t": 2.466666666666667,
+            "actual": 73
+          },
+          {
+            "frame": 77,
+            "t": 2.566666666666667,
+            "actual": 76
+          },
+          {
+            "frame": 80,
+            "t": 2.6666666666666665,
+            "actual": 79
+          },
+          {
+            "frame": 83,
+            "t": 2.7666666666666666,
+            "actual": 82
+          },
+          {
+            "frame": 86,
+            "t": 2.8666666666666667,
+            "actual": 85
+          },
+          {
+            "frame": 89,
+            "t": 2.966666666666667,
+            "actual": 88
+          },
+          {
+            "frame": 92,
+            "t": 3.066666666666667,
+            "actual": 91
+          },
+          {
+            "frame": 95,
+            "t": 3.1666666666666665,
+            "actual": 94
+          },
+          {
+            "frame": 98,
+            "t": 3.2666666666666666,
+            "actual": 97
+          },
+          {
+            "frame": 101,
+            "t": 3.3666666666666667,
+            "actual": 100
+          },
+          {
+            "frame": 104,
+            "t": 3.466666666666667,
+            "actual": 103
+          },
+          {
+            "frame": 107,
+            "t": 3.566666666666667,
+            "actual": 106
+          },
+          {
+            "frame": 110,
+            "t": 3.6666666666666665,
+            "actual": 109
+          },
+          {
+            "frame": 113,
+            "t": 3.7666666666666666,
+            "actual": 112
+          },
+          {
+            "frame": 116,
+            "t": 3.8666666666666667,
+            "actual": 115
+          },
+          {
+            "frame": 119,
+            "t": 3.966666666666667,
+            "actual": 118
+          }
+        ],
+        "last": [
+          115,
+          115,
+          117,
+          118,
+          118
+        ],
+        "total": 120
+      },
+      "midpoint": {
+        "errors": [],
+        "last": [
+          115,
+          116,
+          117,
+          118,
+          119
+        ],
+        "total": 120
+      }
+    }
+  }
+}

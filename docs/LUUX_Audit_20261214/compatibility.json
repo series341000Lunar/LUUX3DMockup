@@ -1,0 +1,70 @@
+{
+  "uv": {
+    "Previz_3Dworld_Anamorphic_Baker_Front75F_v1": {
+      "channel": 1,
+      "count": 27020,
+      "maxDelta": 0,
+      "faces": 53130,
+      "onlyInOriginal": 53090,
+      "faceSetsEqual": false
+    },
+    "Previz_3Dworld_Anamorphic_Baker_Back_v1": {
+      "channel": 2,
+      "count": 27020,
+      "maxDelta": 0,
+      "faces": 53130,
+      "onlyInOriginal": 53090,
+      "faceSetsEqual": false
+    },
+    "Previz_3DWorld_Anamorphic_Front75F_v01": {
+      "channel": 3,
+      "count": 27020,
+      "maxDelta": 0,
+      "faces": 53130,
+      "onlyInOriginal": 0,
+      "faceSetsEqual": true
+    },
+    "Previz_3DWorld_Anamorphic_Back_v01": {
+      "channel": 4,
+      "count": 27020,
+      "maxDelta": 0,
+      "faces": 53130,
+      "onlyInOriginal": 0,
+      "faceSetsEqual": true
+    }
+  },
+  "projects": {
+    "ProjectsSave": {
+      "schema": 1,
+      "assets": 5,
+      "layers": 5,
+      "ok": true
+    },
+    "ProjecctSave_v2": {
+      "schema": 4,
+      "assets": 4,
+      "layers": 4,
+      "ok": true
+    },
+    "ProjecctSave_v3": {
+      "schema": 4,
+      "assets": 2,
+      "layers": 2,
+      "ok": true
+    }
+  },
+  "diagonals": {
+    "Previz_3Dworld_Anamorphic_Baker_Front75F_v1": {
+      "cells": 26565,
+      "median": 0.008786834494004466,
+      "p99": 0.12725170890699486,
+      "max": 1.6844151637529763
+    },
+    "Previz_3Dworld_Anamorphic_Baker_Back_v1": {
+      "cells": 26565,
+      "median": 0.00991212090438254,
+      "p99": 0.10876051011216492,
+      "max": 1.6373652757963255
+    }
+  }
+}
