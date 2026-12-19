@@ -6,6 +6,8 @@
 
 **커밋 전 검사**는 저장소 루트에서 `node tools/verify.mjs --full --staged`로 실행합니다. [설치, 검사 목록, 결과 보고서 및 검증 후 커밋](tools/README.md)
 
+실패한 검사는 `node tools/verify.mjs --failed`로 다시 실행합니다. 카메라 관련 검사는 `node tools/verify.mjs --integration camera`, 검증기 자체 시험은 `node tools/verify.mjs --self-test`로 실행합니다.
+
 [LUUX Signage Studio 열기](https://series341000lunar.github.io/LUUX3DMockup/) · [루미미디어 바로 보기](https://series341000lunar.github.io/LUUX3DMockup/?mode=3d&view=lumi) · [코리아나호텔 바로 보기](https://series341000lunar.github.io/LUUX3DMockup/?mode=3d&view=koreana)
 
 ## 세종대로 159 · 135

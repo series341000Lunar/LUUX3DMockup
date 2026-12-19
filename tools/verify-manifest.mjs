@@ -13,5 +13,12 @@ export const browserChecks = [
   ['cache', 'test-cache.mjs']
 ]
 export const preflight = ['code','assets','coordinates','rebuild','release']
+// Overlap is deliberate. Selection always follows browserChecks registration order.
+export const integrations = {
+  camera: ['camera-41','orbit','flight','anamorphic','mobile','offline-flight'],
+  legacy: ['legacy','night','offline'],
+  signage: ['legacy','night','led','anamorphic'],
+  delivery: ['mobile','offline','offline-flight','cache']
+}
 export const publishedDirs = ['3d','art','full','licenses','maps','photos','thumb']
 export const publishedFiles = ['index.html','app.js','studio.css','sw.js','credits.txt']

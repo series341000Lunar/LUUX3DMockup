@@ -6,9 +6,42 @@
 git lfs pull
 npm.cmd --prefix source ci
 node tools/verify.mjs --list
+node tools/verify.mjs --self-test
 node tools/verify.mjs --fast
 node tools/verify.mjs --full
 ```
+
+## 실패한 검사 다시 실행하기
+
+수정 후 `node tools/verify.mjs --failed`를 실행하면 가장 최근 일반 실행의 `summary.json`을 읽는다. 보고서 수정 시각을 기준으로 선택한다. 특정 실행을 다시 검사하려면 출력에 표시된 폴더 이름을 지정한다. 아래의 `run-ABC123`은 예시다.
+
+```powershell
+node tools/verify.mjs --failed
+node tools/verify.mjs --failed run-ABC123
+node tools/verify.mjs --failed .work/verify/run-ABC123/summary.json
+```
+
+- 공통 검사 6개는 항상 실행한다. 실패·중단·누락된 브라우저 검사와 미완료 또는 실패한 자체 시험만 추가한다. 예를 들어 `orbit`과 `flight`만 실패했으면 총 8개를 실행한다. 빌드가 실패해 시작하지 못한 검사도 원래 계획에 있으면 포함한다.
+- 각 항목은 현재 검사 목록에서 ID로 찾는다. 이전 보고서에 적힌 명령을 실행하지 않는다. 수정 후의 새 코드로 재검사하며 이전 보고서는 보존한다. 새 보고서의 `retryOf`와 `retryIds`를 보면 선택 근거를 알 수 있다.
+- 직전 결과가 성공이거나, 기록이 없거나, 실행 중이거나, 보고서가 손상된 경우 종료 코드 2로 중단한다. ID 중복과 미등록 ID도 거부한다. 이전 실행을 직접 지정하거나 전체 검사를 새로 실행한다.
+- 재검사 성공은 해당 범위에만 적용한다. 커밋 전에는 전체 검사를 다시 실행한다.
+
+## 관련 검사 묶음
+
+`node tools/verify.mjs --integration camera`처럼 그룹을 선택한다. 각 그룹은 아래의 브라우저 검사에 공통 검사 6개를 더한다.
+
+| 그룹 | 브라우저 검사 | 총 검사 수 |
+|---|---|---:|
+| `camera` | camera-41, orbit, flight, anamorphic, mobile, offline-flight | 12 |
+| `legacy` | legacy, night, offline | 9 |
+| `signage` | legacy, night, led, anamorphic | 10 |
+| `delivery` | mobile, offline, offline-flight, cache | 10 |
+
+[검사 목록](verify-manifest.mjs)에 새 브라우저 검사를 추가할 때 관련 그룹을 하나 이상 지정한다. 그룹 내 중복이나 등록되지 않은 ID가 있으면 실행 전에 알린다.
+
+## 검증기 자체 시험
+
+`node tools/verify.mjs --self-test`는 임시 폴더에 검증기를 복사하고 모의 검사로 성공·실패·중단 상황을 재현한다. CLI 옵션 충돌, 그룹 선택, 재검사 계획, 누락된 결과와 잘못된 보고서 처리를 확인한다. 단독 자체 시험은 일반 실행 이력을 바꾸지 않으므로 바로 이어서 `--failed`를 사용할 수 있다. 브라우저 동작은 실제 통합 검사 및 전체 검사에서 확인한다.
 
 ## 변경을 커밋할 때
 
@@ -25,7 +58,7 @@ node tools/verify.mjs --commit "카메라 이동 수정"
 | 명령 또는 검사 이름 | 확인하는 내용 |
 |---|---|
 | `--fast` | JS 구문, Python 구문, JSON, 의존성 버전, HTML ID, 모델·이미지·지도·폰트, 사진 투영, 격리 재빌드와 배포본 대조, 검사 시작·종료 시 파일 일치 |
-| `--full` 또는 인수 생략 | 빠른 검사와 아래 모든 Chrome 검사를 실행 |
+| `--full` 또는 인수 생략 | 공통 6개, 자체 시험 1개, Chrome 검사 11개를 합쳐 총 18개 실행 |
 | `--only flight` | 빠른 검사와 지정한 Chrome 검사 한 가지. 다른 이름은 `--list`로 확인 |
 | legacy, night | 사진 6장, 일괄 저장, 야간 밝기 보정, 우측 하단 가림, 투명 PNG, 레거시와 3D 간 미디어 전달 |
 | camera-41, orbit, flight | 카메라 41개와 V4 기준값 대조, 보정 복귀, 오빗·화각·감도, 더블클릭, 시선 방향 W/S, 수평 A/D, 수직 Q/E, 가속과 키 해제 |

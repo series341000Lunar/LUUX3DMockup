@@ -4,44 +4,39 @@ import {appendFileSync,copyFileSync,existsSync,mkdirSync,mkdtempSync,rmSync,writ
 import {basename,dirname,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
-import {preflight,browserChecks} from './verify-manifest.mjs'
+import {selectRun,describe} from './verify-plan.mjs'
 import {inventory,checkCode,checkViewer,checkRelease,paths} from './verify-release.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
 const flags=process.argv.slice(2)
-const ids=browserChecks.map(([name])=>name)
-const usage='node tools/verify.mjs [--full | --fast | --only <suite>] [--staged] [--list]'
-if(flags.includes('--list')){
-  console.log(usage+'\nFast: '+preflight.join(', ')+'\nFull adds: '+ids.join(', '));process.exit(0)
-}
-const committing=flags[0]==='--commit'
-if(committing&&(flags.length!==2||!flags[1].trim())){
-  console.error('node tools/verify.mjs --commit "message"');process.exit(2)
-}
-const staged=committing||flags.includes('--staged')
-const args=committing?['--full']:flags.filter(v=>v!=='--staged')
-const mode=args[0]||'--full'
-if(!(['--fast','--full'].includes(mode)&&args.length<=1 || mode==='--only'&&args.length===2&&ids.includes(args[1]))){
-  console.error(usage);process.exit(2)
-}
-const suites=browserChecks.filter(([name])=>mode==='--full'||mode==='--only'&&args[1]===name)
-const plan=[...preflight,...suites.map(([name])=>name),'unchanged']
-assert.equal(new Set(plan).size,plan.length,'Duplicate verification ID')
-const start=Date.now()
 const dir=resolve('.work/verify')
+let selection
+try{selection=selectRun(flags,dir)}
+catch(err){console.error(err.message);process.exit(2)}
+const {mode,staged,committing,plan,suites,target,retryOf,retryIds}=selection
+if(mode==='--list'){console.log(describe());process.exit(0)}
+if(mode==='--self-test'){
+  const test=spawnSync(process.execPath,['tools/verify-self-test.mjs'],{stdio:'inherit',windowsHide:true,timeout:300000})
+  if(test.error)console.error(test.error.message)
+  process.exit(test.status??2)
+}
+const start=Date.now()
 mkdirSync(dir,{recursive:true})
 const reportDir=mkdtempSync(join(dir,'run-'))
-const summary={mode,staged,node:process.version,started:new Date().toISOString(),plan,checks:[],status:'RUNNING'}
+const summary={mode,staged,target,retryOf,retryIds,pid:process.pid,node:process.version,
+  started:new Date().toISOString(),plan,checks:[],status:'RUNNING'}
 const journal=(event,id)=>appendFileSync(join(reportDir,'progress.jsonl'),JSON.stringify({at:new Date().toISOString(),event,id})+'\n')
 const record=()=>writeFileSync(join(reportDir,'summary.json'),JSON.stringify(summary,null,2)+'\n')
 function check(id,fn){
+  assert.equal(id,plan[summary.checks.length],'Unexpected check ID or order')
   const t=Date.now()
   const row={id,status:'RUNNING'}
   summary.checks.push(row);journal('start',id);record()
   console.log('['+summary.checks.length+'/'+plan.length+'] '+id)
   try{
     row.details=fn()
+    assert(typeof row.details?.then!=='function','Checks must finish synchronously')
     row.status='PASS'
   }catch(err){
     row.status='FAIL';row.reason=err.message
@@ -80,8 +75,10 @@ function verify(){
   if(!check('code',()=>{
     initial=inventory(staged)
     summary.fingerprint=initial.fingerprint;summary.tree=initial.tree
-    return {...checkCode(initial.files),files:initial.files.length}
+    summary.fileCount=initial.files.length
+    return checkCode(initial.files)
   }))return
+  if(plan.includes('self-test'))check('self-test',()=>run('self-test',root,'tools/verify-self-test.mjs'))
   check('assets',()=>run('assets',root,'tools/verify-assets.mjs'))
   prepare(initial.files)
   check('coordinates',()=>run('coordinates',src,'tools/verify-coordinates.mjs'))
@@ -104,6 +101,8 @@ function verify(){
   })
 }
 console.log('LUUX verification · '+reportDir)
+if(retryOf)console.log('Retry '+retryOf+' · '+retryIds.join(', '))
+if(target)console.log(mode+' '+target+' · '+suites.map(([id])=>id).join(', '))
 try{
   verify()
   const checks=join(src,'checks')
