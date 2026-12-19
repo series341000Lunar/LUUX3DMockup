@@ -105,7 +105,7 @@ export async function movie({w,h,seconds,seq,fps,format,loop},inputs,paint,root,
     const t=loop?time-Math.floor(time/src.duration+1e-9)*src.duration:Math.min(time,src.duration)
     images.push([src.id,await src.at(Math.max(0,t))])
    }
-   await paint(canvas,images)
+   await paint(canvas,images,time)
    signal.throwIfAborted()
    if(avc)await encoder.add(time,d/n)
    else{

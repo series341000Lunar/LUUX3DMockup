@@ -107,7 +107,8 @@ export function cityViewer(message){
      payload=await new Response(parts).blob()
     }else payload=gunzipSync(encoded)
     objectURL=URL.createObjectURL(new Blob([payload],{type:'text/html;charset=utf-8'}))
-    frame.src=objectURL
+    const query=new URLSearchParams(location.search)
+    frame.src=objectURL+(query.get('mode')==='3d'?'#'+query.toString():'')
    }else{
     const url=new URL('./3d/index.html',location.href)
     const query=new URLSearchParams(location.search)

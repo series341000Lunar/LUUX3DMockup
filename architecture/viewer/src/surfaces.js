@@ -1,3 +1,4 @@
+import {atriumOptic,studioLight,plazaBounce} from './studio-light.js';
 import * as THREE from 'three';
 import {streetLighting} from './illumination.js';
 import {headlights} from './traffic-lights.js';
@@ -6,6 +7,7 @@ import {headlights} from './traffic-lights.js';
 const util=`
  varying vec3 geoPosition;
  uniform float late;
+ uniform float exhibitOn;
  uniform float clockSec;
  uniform samplerCube districtProbe;
  uniform samplerCube eveningProbe;
@@ -201,7 +203,7 @@ export function finish(renderer,lighting){
  const street=streetLighting();
  const time={value:0},active={value:1};
  const neutral=new THREE.CubeTexture();
- const uniforms={late:lighting.night,clockSec:time,districtProbe:{value:lighting.env},eveningProbe:{value:lighting.probes[1]},nightProbe:{value:lighting.probes[2]},sunsetMix:lighting.evening,streetOn:lighting.lamps,solarVector:lighting.sunDir,probeStrength:active,streetLux:{value:street.texture},hasLamps:{value:1}};
+ const uniforms={exhibitOn:{value:1},late:lighting.night,clockSec:time,districtProbe:{value:lighting.env},eveningProbe:{value:lighting.probes[1]},nightProbe:{value:lighting.probes[2]},sunsetMix:lighting.evening,streetOn:lighting.lamps,solarVector:lighting.sunDir,probeStrength:active,streetLux:{value:street.texture},hasLamps:{value:1}};
  let detailed=true,contextWhite=false;
  let cars=null;
  uniforms.hasVehicles={value:0};
@@ -212,6 +214,7 @@ export function finish(renderer,lighting){
   scene.add(cars.lights);update(lighting.clock)
  }
  function traffic(on){uniforms.hasVehicles.value=Number(on);update(lighting.clock)}
+ function moveLights(){if(cars?.lights.visible)cars.move()}
  const seen=new Set(),emitting=[],media=[];
  const maxAniso=Math.min(renderer.capabilities.getMaxAnisotropy(),12);
  function apply(root){
@@ -234,7 +237,17 @@ export function finish(renderer,lighting){
    if(root.name==='Ground'&&['trafficWhite','trafficYellow','trafficBlue','trafficPink','bicycle','plaza'].includes(m.name)){
     m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2;
    }
-   if(s.glass){
+   if(m.name==='studioOptic'||m.name==='canopyOptic'||m.name==='returnOptic'){
+    patch(m,'atriumOptic',atriumOptic,uniforms)
+   }else if(/^floral|^trellisWhite|^trellisWire/.test(m.name)){
+    patch(m,'flowerFinish',`
+     vec3 fn=normalize((vec4(normal,0.)*viewMatrix).xyz);
+     float lift=max(0.,dot(fn,normalize(vec3(-.35,.45,.80))));
+     outgoingLight+=diffuseColor.rgb*(.091+.14*lift+streetOn*(.34+.49*lift)*vec3(1.,.86,.72));
+    `,uniforms)
+   }else if(/^smile|^impact|^broadcast_|^set[A-Z]|^camera[A-Z]|^opalCI/.test(m.name)){
+    patch(m,'district_'+m.name,studioLight(m.name),uniforms)
+   }else if(s.glass){
     m.envMapIntensity=.93;
     if(['Kentry','shopGlass','sShop'].includes(m.name)&&['Koreana','Lumi'].includes(root.name))
      patch(m,'hospitalityGlass','#define VEHICLE_GLASS 1\n'+glass+lobby,uniforms)
@@ -251,24 +264,29 @@ export function finish(renderer,lighting){
    }else if(root.name==='Ilmin'){
     patch(m,'gallery',museum,uniforms);
    }else if(root.name==='Donga'){
-    patch(m,'sills',tower,uniforms);
+    patch(m,'sills',tower+plazaBounce,uniforms);
    }else if(root.name==='Koreana'||root.name==='Lumi'){
     patch(m,'avenueMaterial',hospitality,uniforms)
    }else if(root.name==='Stream'){
     patch(m,'banks',riverWall,uniforms);
    }else if(['pavement','pitch','plaza','concrete','granite','roof','grass','granitePaver','slatePaver','basaltPaver','tactile','bicycle','trafficWhite','trafficYellow','trafficBlue','trafficPink'].includes(m.name)){
-    patch(m,'paving',exterior+groundLight,uniforms);
+    patch(m,'paving',exterior+groundLight+plazaBounce,uniforms);
    }
   });
  }
  function update(clock){
   const s=typeof clock==='object'?clock:lighting.clock;
   street.power.value=s.lamps;
-  if(cars){cars.power.value=s.lamps;cars.lights.visible=s.lamps>.001&&!!uniforms.hasVehicles.value&&!contextWhite}
+  if(cars){
+   const was=cars.lights.visible&&cars.power.value>.001
+   cars.power.value=s.lamps;cars.lights.visible=s.lamps>.001&&!!uniforms.hasVehicles.value&&!contextWhite
+   if(!was)moveLights()
+  }
   street.lights.visible=s.lamps>.001&&uniforms.hasLamps.value>0&&!contextWhite;
   for(const [m,base]of emitting)m.emissiveIntensity=base*(1+s.lamps*(m.name==='letter'?5.2:4.22));
   for(const m of media)m.color.setScalar(1+.147*s.lamps);
  }
+ function exhibit(on){uniforms.exhibitOn.value=Number(on)}
  function capture(world=true){
   // Never sample a render target while drawing to it.
   const samplers=[uniforms.districtProbe,uniforms.eveningProbe,uniforms.nightProbe];
@@ -281,5 +299,5 @@ export function finish(renderer,lighting){
  function lamps(on){uniforms.hasLamps.value=Number(on);update(lighting.clock)}
  function reflections(on){detailed=!!on;active.value=Number(detailed);lighting.reflections(on)}
  function neutralize(on){contextWhite=!!on;update(lighting.clock)}
- return {apply,update,time,capture,lamps,neutralize,reflections,lights:street.lights,vehicleLights,traffic,dispose(){neutral.dispose();street.dispose();cars?.dispose();seen.clear()}};
+ return {apply,update,time,capture,exhibit,lamps,neutralize,reflections,lights:street.lights,vehicleLights,traffic,moveLights,signals:street.syncSignals,dispose(){neutral.dispose();street.dispose();cars?.dispose();seen.clear()}};
 }

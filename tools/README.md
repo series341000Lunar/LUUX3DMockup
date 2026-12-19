@@ -44,6 +44,7 @@ node tools/verify.mjs --failed .work/verify/run-ABC123/summary.json
 
 | 그룹 | 브라우저 검사 | 총 검사 수 |
 |---|---|---:|
+| `studio` | open-studio, walk, led, video | 10 |
 | `camera` | camera-41, orbit, flight, walk, anamorphic, mobile, offline-flight | 13 |
 | `legacy` | legacy, night, offline | 9 |
 | `signage` | legacy, night, led, anamorphic | 10 |
@@ -71,8 +72,9 @@ node tools/verify.mjs --commit "카메라 이동 수정"
 | 명령 또는 검사 이름 | 확인하는 내용 |
 |---|---|
 | `--fast` | JS 구문, Python 구문, JSON, 의존성 버전, HTML ID, 모델·이미지·지도·폰트, 사진 투영, 격리 재빌드와 배포본 대조, 검사 시작·종료 시 파일 일치 |
-| `--full` 또는 인수 생략 | 공통 6개, 자체 시험 1개, Chrome 검사 13개를 합쳐 총 20개 실행 |
+| `--full` 또는 인수 생략 | 공통 6개, 자체 시험 1개, Chrome 검사 14개를 합쳐 총 21개 실행 |
 | `--only flight` | 빠른 검사와 지정한 Chrome 검사 한 가지. 다른 이름은 `--list`로 확인 |
+| open-studio | 주야간 장면 자산, 앵커 1명과 관객 8명의 관절, 4가지 전화기, 근접 보행, 웹·오프라인의 동일 시각 픽셀 재현과 MP4 프레임 시각 |
 | legacy, night | 사진 6장, 일괄 저장, 야간 밝기 보정, 우측 하단 가림, 투명 PNG, 레거시와 3D 간 미디어 전달 |
 | camera-41, orbit, flight | 카메라 41개와 V4 기준값 대조, 보정 복귀, 오빗·화각·감도, 더블클릭, 시선 방향 W/S, 수평 A/D, 수직 Q/E, 가속과 키 해제 |
 | walk | 웹과 단일 HTML에서 보행 시작 위치, 이동·충돌, 터치, 원본 시점 복귀, 영상 출력 중 위치 고정 |

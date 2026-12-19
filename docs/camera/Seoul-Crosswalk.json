@@ -1,0 +1,20 @@
+{
+ "version": 1, "fps": 30, "trafficEnabled": true,
+ "traffic": [
+  {"frame":0,"speed":16}, {"frame":120,"speed":4},
+  {"frame":165,"speed":1}, {"frame":315,"speed":8}
+ ],
+ "sunEnabled":true, "sun":[{"frame":0,"hour":16.5}],
+ "takes":[
+  {"mode":"fly","name":"광화문 사거리 · 차량 통행","frames":109,"targeted":true,"keys":[
+   {"frame":0,"eye":[-60,95,-54],"lookAt":[-57,0,-81],"fov":51},
+   {"frame":108,"eye":[-58,59,-42],"lookAt":[-57,0,-76],"fov":56}]},
+  {"mode":"fly","name":"보행 신호 전환","frames":56,"targeted":true,"keys":[
+   {"frame":0,"eye":[-44.3,3.4,-47],"lookAt":[-44.3,4.2,-57],"fov":42}]},
+  {"mode":"fly","name":"횡단보도 · 1배속","frames":150,"targeted":true,"keys":[
+   {"frame":0,"eye":[-52,1.42,-56],"lookAt":[-52,1,-64],"fov":38,"ease":"linear"},
+   {"frame":149,"eye":[-58,1.42,-56],"lookAt":[-58,1,-64],"fov":38}]},
+  {"mode":"fly","name":"반대편 인도 도착","frames":75,"targeted":true,"keys":[
+   {"frame":0,"eye":[-56,34,-57],"lookAt":[-56,0,-64],"fov":41}]}
+ ]
+}

@@ -6,8 +6,10 @@
  const get=id=>document.getElementById(id)
  function activate(next){
   if(!viewer||active===next)return
-  active=next
+  active=next;viewer.onAir.setActive(next)
+  viewer.traffic?.visible(next)
   if(!next){
+   viewer.director?.pause()
    viewer.stopMoving();viewer.walking(false)
    const s=viewer.settings
    run=s.running;water=s.water

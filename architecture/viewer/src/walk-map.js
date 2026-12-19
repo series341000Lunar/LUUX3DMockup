@@ -54,6 +54,10 @@ export function buildWalkMap(groups){
   const dx=b[0]-a[0],dz=b[1]-a[1]
   insert([a,b],'walls',[...a,dx,dz,dx*dx+dz*dz||1],.35)
  }
+ const exhibit=groups.Donga?.getObjectByName('D24_Smile')
+ const people=groups.Donga?.getObjectByName('D26_OnAir')
+ const stations=people?.children.filter(o=>o.userData.onAir?.role==='visitor')||[]
+ const sc=Math.cos(.0875),ss=Math.sin(.0875)
  const donga=[[0,7.22],[24,7.83],[47.75,7.22],[47.75,-3.69],[43.22,-3.69],[43.22,-9.65],[36,-11.02],[0,-7.18],[-5,-5],[-6.7,0],[-5,5]]
   .map(([x,z])=>[-7.19+x*Math.cos(.0875)-z*Math.sin(.0875),-5.62+x*Math.sin(.0875)+z*Math.cos(.0875)])
  for(const poly of [...footprints,donga,[[-26.87,-58.79],[-8.49,-58.79],[-8.49,-15.5],[-13,-15.5],[-26.87,-21.35]]]){
@@ -64,7 +68,8 @@ export function buildWalkMap(groups){
   const root=groups[id]
   root?.updateMatrixWorld(true)
   root?.traverse(o=>{
-   if(!o.isMesh)return
+   if(!o.isMesh||o.isSkinnedMesh||o.name.startsWith('Studio_'))return
+   if(id==='Donga'&&/^D2[458]_/.test(o.parent.name))return
    const floor=id==='Ground'&&/^G0[1239]_/.test(o.parent.name===id?o.name:o.parent.name)
    const g=o.geometry,p=g.attributes.position,idx=g.index
    const m=o.matrixWorld.elements
@@ -94,6 +99,13 @@ export function buildWalkMap(groups){
  }
  function sample(x,z,last=0){
   if(x*x+z*z>199.55**2||(x+1.91)**2+(z-29.02)**2<4.2**2)return null
+  const lx=(x+7.19)*sc+(z+5.62)*ss,lz=(z+5.62)*sc-(x+7.19)*ss
+  if(people?.visible&&groups.Donga.visible&&stations.some(o=>(x-o.position.x)**2+(z-o.position.z)**2<.414**2))return null
+  if(groups.Donga?.visible){
+   const ax=lx-.30,az=lz-7.995
+   if(Math.abs(ax*.997263+az*.073932)<1.989&&Math.abs(az*.997263-ax*.073932)<.892)return null
+  }
+  if(exhibit?.visible&&groups.Donga.visible&&(lx+8.76)**2+(lz+5.87)**2<2.91**2)return null
   const stream=channel((x-66.68)*c+(z-34.52)*s,(z-34.52)*c-(x-66.68)*s,last)
   if(stream===null||stream<0&&stream!==-.095)return stream
   const bucket=cells.get(key(cell(x),cell(z)))
@@ -107,6 +119,10 @@ export function buildWalkMap(groups){
   for(const [a,b,r,t,j,k,h,du,dv] of bucket.floors){
    const u=(x-a)*r+(z-b)*t,v=(x-a)*j+(z-b)*k
    if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)y=Math.max(y??-1,h+du*u+dv*v)
+  }
+  if(y!==null&&groups.Donga){
+   if(lx< -6.88&&lx> -9.82&&Math.abs(lz)<2.94)y=Math.max(y,.393+(lx+6.88)*.077)
+   if(lx<=0&&lx*lx+lz*lz<8.58**2)y=Math.max(y,.248)
   }
   return y
  }

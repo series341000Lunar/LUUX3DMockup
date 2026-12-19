@@ -55,7 +55,7 @@ export function daylight(time){
  return {...sun,day,evening,blue,night,lamps,direct,stage};
 }
 // Lengthen the period around sunset while preserving the physical solar direction.
-const curve=[[0,TIME.day],[.16,16.6],[.32,18.26],[.48,19.25],[.61,19.86],[.726,20.24],[.845,20.66],[1,TIME.night]];
+const curve=[[0,TIME.min],[.32,TIME.day],[.416,16.6],[.512,18.26],[.608,19.25],[.686,19.86],[.7556,20.24],[.827,20.66],[.92,TIME.night],[1,TIME.max]];
 export function clockAt(t){
  t=clamp(t,0,1);
  for(let i=1;i<curve.length;i++)if(t<=curve[i][0]){

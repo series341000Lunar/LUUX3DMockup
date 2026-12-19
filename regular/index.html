@@ -183,6 +183,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <dialog id="movie">
  <div class="dialogtop"><h2>영상 출력 · V6</h2><button id="filmClose">닫기</button></div>
  <fieldset>
+  <label id="filmTrackRow" hidden>카메라<select id="filmTrack"><option value="still">현재 고정 구도</option><option value="timeline">타임라인 전체</option></select></label>
   <label>저장 형식<select id="filmType"><option value="mp4">H.264 MP4 · 무음</option><option value="jpg">JPG 시퀀스</option><option value="png">PNG 시퀀스</option></select></label>
   <label>출력 크기<select id="filmSize"><option value="1920">FHD · 1920 × 1080</option><option value="2560">QHD · 2560 × 1440</option><option value="3840">UHD · 3840 × 2160</option><option value="0">사용자 지정</option></select></label>
   <label id="filmCustom" hidden>가로 × 세로<span><input id="filmW" type="number" value="1920" aria-label="가로"> × <input id="filmH" type="number" value="1080" aria-label="세로"></span></label>
@@ -217,6 +218,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   <p><strong>1인칭 보행</strong>을 누르면 프론트 스윗스팟 근처 가로등 옆 붉은 길에서 눈높이 1.65 m로 시작합니다. 위치 이동에서 모전교 위와 산책로 등을 선택하세요. WASD로 이동하고 Shift로 달립니다. 기본 속도는 4.8 m/s, 달리기는 9.6 m/s입니다. 드래그로 둘러봅니다. L로 마우스를 잠글 수 있으며 Esc로 잠금을 풀거나 보행을 종료합니다. 터치에서는 왼쪽 패드로 걷고 화면을 끌어 시선을 돌립니다. 보행 종료 시 처음 구도로 돌아갑니다.</p>
   <p><strong>자유 비행 · W / S</strong>로 카메라가 바라보는 방향을 따라 전진·후진합니다. 위를 보며 W를 누르면 올라가고, 아래를 보면 내려갑니다. <strong>A / D</strong>는 수평 좌우 이동, <strong>Q / E</strong>는 수직 하강·상승입니다. Shift를 함께 누르면 3배 빠르게 이동합니다. 야간 조명은 시간 패널의 밤 버튼으로 선택하세요.</p>
   <p>오른쪽 나침반 아래의 <strong>카메라 설정</strong>에서 회전 중심 거리, 회전 감도와 수직 화각을 조절합니다. 대상을 더블클릭하면 그 지점을 중심으로 회전합니다. 보정 시점에서 화각을 바꾸려면 자유 시점으로 전환하세요.</p>
+  <p><strong>연출 (T)</strong>에서 현재 비행 또는 보행 구도로 시작합니다. 시간 눈금을 클릭한 뒤 카메라를 움직이고 K로 키를 저장합니다. + 테이크는 다음 컷을 추가하고 동선 녹화는 직접 움직인 경로를 저장합니다. Space로 재생하고 영상 출력의 카메라 항목에서 타임라인 전체를 선택하세요. 작업은 JSON으로 저장해 다시 열 수 있습니다.</p>
+  <p><strong>경로 편집 (G)</strong>에서 구를 선택한 뒤 색상 축을 드래그하거나 XYZ를 입력합니다. 타깃 카메라는 주시점을 별도로 이동하거나 표면 지정으로 정할 수 있습니다. 아래 서울 시각 슬라이더를 움직이면 현재 프레임에 일조 키가 만들어집니다. 촬영 보기에서 원래 구도로 돌아갑니다.</p>
+  <p>연출창 오른쪽의 아래 화살표를 누르면 재생을 유지한 채 타임라인을 접습니다. 위 화살표로 다시 펼치고 X로 연출을 종료합니다.</p>
+  <p><strong>교통 배속</strong>은 서울 시각 아래에서 1·2·4·8·16배 중 선택합니다. 연출에서는 현재 프레임부터 다음 교통 키까지 적용됩니다. 차량과 같은 방향의 횡단보도에 보행 신호가 들어옵니다. 교통을 정지해도 일조는 계속 재생됩니다.</p>
   <p>하단에서 루미미디어 또는 코리아나호텔을 선택하세요. 전광판 메뉴의 LUMI와 K-VISION에서 이미지·영상 교체와 격자 확인이 가능합니다. 상세 시점은 전광판 시점 메뉴에서 선택합니다.</p>
   <p id="syncNote">레거시에서 선택한 파일은 3D에도 전달됩니다. 시점과 밝기, 화면 맞춤 설정은 모드별로 관리됩니다.</p>
   <p class="fineprint">합성 확인용입니다. 스윗스팟 초저녁·밤과 정면의 일민 화면은 각 사진에 맞춘 추가 보정입니다. 사진과 모델의 권리는 각 권리자에게 있습니다.</p><a id="credits" class="credit-link" href="./credits.txt" target="_blank" rel="noopener">출처와 라이선스 ↗</a>

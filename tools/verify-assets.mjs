@@ -345,8 +345,8 @@ async function main() {
   const people=json(join(dots,'stats.json'))
   const regularCount=drawn
   await model('People',people,join(dots,'People.glb.gz'))
-  assert.equal(regularCount,17659169)
-  assert.equal(regularCount-stats.People.drawnTriangles+people.drawnTriangles,18180193)
+  assert.equal(regularCount,17781979)
+  assert.equal(regularCount-stats.People.drawnTriangles+people.drawnTriangles,18303003)
   console.log('[assets] PASS regular and Dots crowd meshes')
   const dims=legacy()
   await visuals(dims)

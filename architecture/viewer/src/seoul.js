@@ -1,4 +1,9 @@
+import {studioResolve} from './studio-resolve.js';
+import {viewfinders} from './viewfinders.js';
+import {makeOnAir} from './on-air.js';
 import {buildWalkMap} from './walk-map.js';
+import {trafficSystem} from './traffic.js';
+import {makePedestrians} from './pedestrians.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -151,6 +156,7 @@ function freeTextures(layer){
  layer.traverse(o=>{
   if(o.geometry)geo.add(o.geometry);
   if(o.material)mat.add(o.material);
+  if(o.isSkinnedMesh)o.skeleton.dispose();
   if(o.isInstancedMesh)o.dispose()
  });
  for(const g of geo)g.dispose();
@@ -251,6 +257,10 @@ export async function mount(container,options={}){
    onLayer:layer=>{materials.apply(layer);scene.add(layer)},
    progress:(f,id)=>options.progress?.(f*.85,id)
  });
+ materials.exhibit(options.openStudio?.exhibit!==false);
+ const onAir=makeOnAir(groups.Donga,options.openStudio);
+ const previews=viewfinders(scene,groups.Donga,onAir,renderer);
+ const pedestrians=makePedestrians(groups.People)
  const context=contextStyle(scene,groups,materials);
  materials.vehicleLights(groups.Traffic,scene);
  const mapping=mediaMapping(screens.Donga);
@@ -267,7 +277,7 @@ export async function mount(container,options={}){
  const signs=[],facadeMaterials=new Map(),whites=new Map();
  for(const id of ['Donga','Ilmin','Lumi','Koreana'])groups[id]?.traverse(o=>{
   if(/^(D1[01]_LUUX|I1[01]_LED|(?:L|KS?)5\d_)/.test(o.name))signs.push(o);
-  if(!o.isMesh)return;
+  if(!o.isMesh||o.name.startsWith('Studio_'))return;
   facadeMaterials.set(o,o.material)
  });
  function refreshFacades(){
@@ -297,13 +307,14 @@ export async function mount(container,options={}){
   for(const fn of listeners)fn(status)
  }
  let frame=0,dirty=true,ended=false,playing=false,lastStill=0;
- let session=null,ratio=0;
- let timeline=null,pausedAt=0;
+ let session=null,ratio=0,tracked=null,director=null;
+ let timeline=null,pausedAt=0,selectedHour=settings.time;
  const requestDraw=()=>{
   dirty=true;
   if(!frame&&!ended)frame=requestAnimationFrame(draw);
  };
- function render(){
+ const traffic=trafficSystem(groups,materials,lighting,requestDraw,pedestrians)
+ function render(clean=false){
   // Move the near plane out for map-scale views. Standard Z preserves
   // multisampled edges on the tiled LED modules at street level.
   const r=activeRig(),frustum=r?gateProjection(r):null;
@@ -313,7 +324,7 @@ export async function mount(container,options={}){
   // as the eye moves away from the original station.
   const freeNear=Math.max(.091,Math.min(4.3,camera.position.y*.0078),
    clipOrigin?clipOrigin.near-camera.position.distanceTo(clipOrigin.eye)*(clipOrigin.rig?1:.0078):0);
-  const near=adjustEye?(current==='mockSweet'?10.66:11.85):r?r.near:freeNear;
+  const near=tracked?tracked.near:adjustEye?(current==='mockSweet'?10.66:11.85):r?r.near:freeNear;
   if(camera.near!==near||r){
    camera.near=near;
    if(r){
@@ -343,9 +354,15 @@ export async function mount(container,options={}){
    camera.up.set(0,1,0).projectOnPlane(right).normalize();
    clipOrigin={eye:camera.position.clone(),near,rig:true};
   }
+  if(tracked)projectShot(camera,tracked)
   guideFrame();if(!nativePrint)options.gate?.(frustum,r);
   lighting.height(camera.position.y);
+  previews.update(camera);
   renderer.render(scene,camera);
+  if(!clean&&!session&&director?.layoutActive()){
+   director.renderLayout(lighting.height,ratio)
+   lighting.height(camera.position.y)
+  }
   options.camera?.(camera,controls.target);
  }
  // Integrate at frame and key boundaries. Even a tap entirely between two
@@ -353,8 +370,55 @@ export async function mount(container,options={}){
  const held=new Set();
  let lastMove=0,startMove=0,fast=false;
  let terrain,foot=null,backup,drag=null,locked=false,stickX=0,stickY=0;
+ const getTerrain=()=>terrain??=buildWalkMap(groups)
+ function projectShot(c,pose){
+  c.fov=pose.fov;c.near=pose.near;c.updateProjectionMatrix()
+  c.projectionMatrix.elements[8]=pose.offset[0];c.projectionMatrix.elements[9]=pose.offset[1]
+  c.projectionMatrixInverse.copy(c.projectionMatrix).invert()
+ }
+ function releaseShot(){
+  if(!tracked)return
+  tracked=null;camera.updateProjectionMatrix()
+ }
+ const shotControl={
+  attach(d){director=d},getTerrain,
+  get busy(){return !!session},
+  read(){
+   if(session||motion)throw Error('시점 이동이나 영상 출력이 끝난 뒤 키를 추가하세요.')
+   if(activeRig())render()
+   return {eye:camera.position.toArray(),q:camera.quaternion.toArray(),fov:camera.fov,near:camera.near,
+    ...(foot?{height:camera.position.y-foot.h}:{}),
+    offset:camera.projectionMatrix.elements.slice(8,10)}
+  },
+  pose(p){
+   if(session)throw Error('영상 출력 중입니다.')
+   const on=p.mode==='walk'
+   if(!tracked){stopMoving();stopInertia()}
+   if(!!foot!==on)walking(on)
+   motion=null
+   const refresh=!moved
+   moved=true;tracked=p
+   camera.position.fromArray(p.eye);camera.quaternion.fromArray(p.q)
+   camera.up.set(0,1,0)
+   if(on){
+    if(!foot)throw Error('보행 시작점을 찾을 수 없습니다.')
+    Object.assign(foot,{x:p.eye[0],h:p.eye[1]-(p.height??1.65),z:p.eye[2]})
+   }
+   if(p.hour!=null){
+    if(timeline)pause()
+    pausedAt=0;selectedHour=p.hour
+    if(Math.abs(p.hour-settings.time)>1e-8)setHour(p.hour)
+   }
+   if(p.traffic)traffic.cue(p.traffic)
+   clipOrigin={eye:camera.position.clone(),near:p.near,rig:p.near>4.3}
+   projectShot(camera,p);retarget()
+   if(refresh)notify()
+   requestDraw()
+  }
+ }
  function walking(on){
   if(session||!!foot===on)return;
+  releaseShot()
   stopMoving();
   if(on){
    terrain??=buildWalkMap(groups);
@@ -384,7 +448,9 @@ export async function mount(container,options={}){
  }
  function walkTo(id){
   if(!foot||session)return;
+  releaseShot()
   const points={
+   studio:[-16.197547,.937934,-12.072,1.884,-2.605],
    plaza:[-24,26,-6,41,0],gallery:[-85,-51,-22,30,-44],
    lumi:[-80,-105,-124,20,-125],hotel:[-39,72,-98,40,110],
    bridge:[122,38,99,0,36],creek:[108,29.9,128,-1,31,-2],
@@ -418,6 +484,7 @@ export async function mount(container,options={}){
   const dx=locked?e.movementX:e.clientX-drag.x,dy=locked?e.movementY:e.clientY-drag.y;
   if(drag){drag.x=e.clientX;drag.y=e.clientY}
   const k=settings.rotationSpeed*(e.pointerType==='touch'?.005:.003);
+  releaseShot()
   camera.rotation.y-=dx*k;camera.rotation.x=clamp(camera.rotation.x-dy*k,-1.48,1.48);
   retarget();requestDraw()
  },{signal});
@@ -433,12 +500,14 @@ export async function mount(container,options={}){
   const right=Number(held.has('KeyD'))-Number(held.has('KeyA'))+stickX;
   const up=Number(held.has('KeyE'))-Number(held.has('KeyQ'));
   if(!dt||(!forward&&!right&&!up))return;
+  releaseShot()
   const dir=camera.getWorldDirection(V());
   if(foot){
    dir.y=0;dir.normalize();
    const delta=V(dir.x*forward-dir.z*right,0,dir.z*forward+dir.x*right).clampLength(0,1).multiplyScalar(dt*(fast?9.6:4.8));
+   const eyeHeight=camera.position.y-foot.h
    terrain.advance(foot,delta.x,delta.z);
-   camera.position.set(foot.x,foot.h+1.65,foot.z);retarget();dirty=true;return
+   camera.position.set(foot.x,foot.h+eyeHeight,foot.z);retarget();dirty=true;return
   }
   const lateral=V(-dir.z,0,dir.x);
   if(lateral.lengthSq()<1e-16)lateral.set(1,0,0);
@@ -453,6 +522,7 @@ export async function mount(container,options={}){
  function moveKey(event){
   const {code,type,target}=event;
   if(session)return false;
+  if(director?.layoutActive()&&/^Key[WASDQEL]$/.test(code))return false
   if(foot&&code==='Escape'&&type==='keydown'){walking(false);return true}
   if(foot&&(code==='KeyQ'||code==='KeyE'))return true;
   if(ended||!online||document.hidden||event.metaKey||event.altKey||event.ctrlKey||
@@ -475,6 +545,7 @@ export async function mount(container,options={}){
   }
   if(type!=='keydown'||event.defaultPrevented)return false;
   if(event.repeat||held.has(code))return held.has(code);
+  if(director?.info().playing)director.pause()
   if(!held.size){
    if(!foot){stopInertia();manual()}
    lastMove=startMove=now
@@ -486,12 +557,13 @@ export async function mount(container,options={}){
   frame=0;
   if(ended||document.hidden||session)return;
   if(timeline){
+   const {from,to}=timeline
    const dt=Math.max(0,now-timeline.start)/1000;
    let t=timeline.offset+dt/settings.seconds;
    if(settings.repeat){t%=2;timeline.phase=t;if(t>1)t=2-t}
    else if(t>=1){t=1;timeline=null;settings.running=false;pausedAt=0}
    else timeline.phase=t;
-   setHour(clockAt(t));dirty=true;
+   setHour(clockAt(from+(to-from)*t));dirty=true;
    if(!timeline)notify()
   }
   if(motion){
@@ -511,14 +583,19 @@ export async function mount(container,options={}){
    dirty=true
   }
   walk(performance.now());
-  const changed=foot||activeRig()?false:controls.update();
+  if(traffic.tick(now))dirty=true
+  if(traffic.live&&!frame)frame=requestAnimationFrame(draw)
+  options.traffic?.(traffic.state())
+  const changed=tracked||foot||activeRig()?false:controls.update();
   const streamVisible=settings.water&&settings.visible.Stream&&
     (current==='creek'||current==='bridge'||(camera.position.x>10&&camera.position.y<36&&Math.abs(camera.position.z-34)<54));
-  if(dirty||changed||playing||(streamVisible&&now-lastStill>=37)){
+  const performing=onAir.active;
+  if(dirty||changed||playing||(performing&&now-lastStill>=32)||(streamVisible&&now-lastStill>=37)){
+   if(performing)onAir.live(now);
    if(settings.water)materials.time.value=now*.001;
    render();dirty=false;lastStill=now
   }
-  if((held.size||stickX||stickY||timeline||motion||changed||playing||streamVisible)&&!frame)frame=requestAnimationFrame(draw)
+  if((held.size||stickX||stickY||timeline||motion||changed||playing||streamVisible||performing)&&!frame)frame=requestAnimationFrame(draw)
  }
  function go(p,duration=910){
   stopMoving();
@@ -534,6 +611,8 @@ export async function mount(container,options={}){
  function view(key,animate=true){
   if(!Object.hasOwn(VIEWS,key))return;
   if(session)return;
+  if(director?.layoutActive())director.layout(false)
+  releaseShot()
   if(foot)walking(false);
   const site=VIEWS[key].site;
   if(site&&!settings.visible[site]&&groups[site])show(site,true);
@@ -546,6 +625,7 @@ export async function mount(container,options={}){
   go(state(key),animate&&!wasRig&&!rigs[key]?882:0);notify()
  }
  function manual(){
+  releaseShot()
   motion=null;
   if(!moved){moved=true;notify()}
   requestDraw()
@@ -566,6 +646,7 @@ export async function mount(container,options={}){
   manual();camera.fov=clamp(value,20,90);camera.updateProjectionMatrix()
  }
  function resetCamera(){
+  releaseShot()
   rotationSpeed(1);orbitDistance(defaultRadius);
   if(!activeRig()){
    camera.fov=state(current).fov;camera.updateProjectionMatrix()
@@ -607,21 +688,25 @@ export async function mount(container,options={}){
  function setTime(hour){
   if(!Number.isFinite(Number(hour)))throw Error('Invalid time');
   timeline=null;pausedAt=0;settings.running=false;
-  setHour(hour);requestDraw();notify()
+  setHour(hour);selectedHour=settings.time;requestDraw();notify()
  }
  function setNight(n){setTime(n?TIME.night:TIME.day)}
  function pause(){
-  if(timeline)pausedAt=timeline.phase;
+  if(timeline)pausedAt={phase:timeline.phase,from:timeline.from,to:timeline.to};
   timeline=null;settings.running=false;notify()
  }
  function play(seconds=settings.seconds,restart=false){
   settings.seconds=clamp(Number(seconds)||30,1,3600);
-  let t=restart?0:pausedAt||progressAt(settings.time);
-  if(t>=1&&!pausedAt)t=0;
+  const resume=!restart&&pausedAt
+  const start=restart?selectedHour:settings.time
+  if(!resume)selectedHour=start
+  const finish=start<TIME.night?TIME.night:start<TIME.max?TIME.max:TIME.min
+  const from=resume?resume.from:progressAt(start),to=resume?resume.to:progressAt(finish)
+  let t=resume?resume.phase:0
   if(!settings.repeat&&t>1)t=2-t;
   pausedAt=0;
-  timeline={start:performance.now(),offset:t,phase:t};
-  settings.running=true;setHour(clockAt(t>1?2-t:t));
+  timeline={start:performance.now(),offset:t,phase:t,from,to};
+  settings.running=true;setHour(clockAt(from+(to-from)*(t>1?2-t:t)));
   notify();requestDraw()
  }
  function duration(seconds){
@@ -668,6 +753,7 @@ export async function mount(container,options={}){
    settings.visible[id]=!!on;
    if(id==='Streets')materials.lamps(on)
    if(id==='Traffic')materials.traffic(on)
+   if(id==='People')onAir.show(!!on)
    if(id==='Planting')context.trees(settings.lowTrees,!!on)
   }
   lighting.studio(!['Ground','City','Streets','Planting','Stream','Traffic','People'].some(key=>settings.visible[key]));
@@ -703,7 +789,7 @@ export async function mount(container,options={}){
  canvas.addEventListener('dblclick',focus,{signal});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();options.error?.('그래픽 연결이 끊겼습니다. 화면을 다시 불러와 주세요.')},{signal});
  let interacting=false,previousDistance=controls.getDistance();
- controls.addEventListener('start',()=>{interacting=true;previousDistance=controls.getDistance()});
+ controls.addEventListener('start',()=>{releaseShot();interacting=true;previousDistance=controls.getDistance()});
  controls.addEventListener('end',()=>{interacting=false});
  controls.addEventListener('change',()=>{
   if(interacting&&!settingPose){
@@ -717,7 +803,7 @@ export async function mount(container,options={}){
  window.addEventListener('blur',stopMoving,{signal});
  window.addEventListener('pagehide',stopMoving,{signal});
  document.addEventListener('focusin',e=>{if(e.target!==canvas)stopMoving()},{signal});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMoving();else requestDraw()},{signal});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMoving();else traffic.resume()},{signal});
  const observer=new ResizeObserver(()=>{
   if(session)return;
   resize();
@@ -825,9 +911,9 @@ export async function mount(container,options={}){
  let exporting=false;
  const mask=document.createElement('div')
  mask.id='renderMask';mask.hidden=true;container.appendChild(mask)
- function crop(){
+ function crop(free=false){
   const w=container.clientWidth,h=container.clientHeight
-  const rig=activeRig(),gate=rig?gateProjection(rig):{width:w,height:h}
+  const rig=free?null:activeRig(),gate=rig?gateProjection(rig):{width:w,height:h}
   const height=Math.min(gate.height,gate.width/ratio),width=height*ratio
   return {width,height,x:w/width,y:h/height}
  }
@@ -839,16 +925,25 @@ export async function mount(container,options={}){
    mask.style.width=width+'px';mask.style.height=height+'px'
   }
  }
- function film(action,{aspect,w,h,images}){
+ function film(action,{aspect,w,h,images,time=0,animate=false,command,args}){
+  if(action==='director'){
+   if(!director)throw Error('카메라 편집기 준비 중')
+   return director.command(command,args)
+  }
   if(action==='guide'){ratio=aspect;guideFrame();return}
   if(action==='begin'){
    if(session||exporting||motion||document.querySelector('.fileAction:disabled'))throw Error('시점 이동이나 파일 준비가 끝난 뒤 시작하세요.')
    if(renderer.getContext().isContextLost()||Math.max(w,h)>renderer.capabilities.maxTextureSize)throw Error('3D 출력 크기를 줄여 주세요.')
+   director?.pause()
+   const sequence=animate?director?.exportPlan():null
+   if(animate&&!sequence)throw Error('카메라 테이크를 먼저 추가하세요.')
    stopMoving();if(document.pointerLockElement===canvas)document.exitPointerLock();render()
-   const eye=camera.clone(),{x,y}=crop()
+   const eye=camera.clone(),{x,y}=crop(animate)
    eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(x,y,1))
    eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
-   session={eye,playing:[],maps:new Map(),start:performance.now()}
+   const closeUp=!sequence&&!activeRig()&&groups.Donga?.visible&&eye.position.distanceTo(V(-12,1.8,-3))<18
+   session={eye,sequence,x,y,hour:settings.time,traffic:traffic.state(),playing:[],maps:new Map(),start:performance.now(),waterTime:materials.time.value,
+    resolve:closeUp?studioResolve(renderer,w,h):null}
    controls.enabled=false
    const inputs=[]
    for(const [id,e] of Object.entries(display)){
@@ -867,8 +962,12 @@ export async function mount(container,options={}){
     m.map=map;m.needsUpdate=true
    }
    if(timeline)timeline.start+=performance.now()-session.start
+   if(settings.time!==session.hour)setHour(session.hour)
+   traffic.sample(session.traffic.seconds,true);traffic.resume()
    for(const v of session.playing)v.play().catch(()=>{})
-   session=null;controls.enabled=!foot;resize();recapture();return
+   lighting.height(camera.position.y)
+   session.resolve?.dispose();materials.time.value=session.waterTime;
+   onAir.restore();session=null;controls.enabled=!foot;resize();recapture();return
   }
   if(action==='frame'&&session){
    try{
@@ -881,7 +980,21 @@ export async function mount(container,options={}){
      }
      m.map.image=img;m.map.needsUpdate=true
     }
-    renderer.render(scene,session.eye)
+    if(session.sequence){
+     const pose=session.sequence(time),eye=session.eye
+     if(pose.hour!=null&&pose.hour!==settings.time)setHour(pose.hour)
+     traffic.sample(pose.traffic.seconds,true)
+     eye.position.fromArray(pose.eye);eye.quaternion.fromArray(pose.q)
+     projectShot(eye,pose)
+     eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(session.x,session.y,1))
+     eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
+     lighting.height(eye.position.y)
+    }
+    if(!session.sequence)traffic.sample(session.traffic.seconds+(session.traffic.running?time*session.traffic.speed:0),true)
+    onAir.movie(time);if(settings.water)materials.time.value=time;
+    previews.update(session.eye)
+    if(session.resolve)session.resolve.paint(scene,session.eye)
+    else renderer.render(scene,session.eye)
     const gl=renderer.getContext()
     if(gl.isContextLost()||gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)throw Error('GPU 출력 실패 · 크기를 줄여 주세요.')
     const surface=new OffscreenCanvas(w,h),ctx=surface.getContext('2d')
@@ -909,7 +1022,7 @@ export async function mount(container,options={}){
   try{
    nativePrint=!!rig;
    renderer.setPixelRatio(1);renderer.setSize(w,h,false);
-   render();
+   render(true);
    // Read pixels synchronously before WebGL discards its drawing buffer.
    const target=document.createElement('canvas');target.width=w;target.height=h;
    const ctx=target.getContext('2d',{alpha:false});
@@ -925,9 +1038,11 @@ export async function mount(container,options={}){
   }
  }
  function dispose(){
+  director?.pause()
+  director?.disposeLayout()
   stopMoving();ended=true;abort.abort();clearTimeout(queued);cancelAnimationFrame(frame);observer.disconnect();
   controls.dispose();for(const id of [...patterns.keys()])grid(id);for(const id of Object.keys(display))clearScreen(id);
-  context.dispose();mapping.dispose();hotel.dispose();
+  pedestrians.dispose();previews.dispose();context.dispose();mapping.dispose();hotel.dispose();
   for(const [obj,m]of facadeMaterials)obj.material=m;
   for(const m of whites.values())m.dispose();
   freeTextures(ring);for(const root of Object.values(groups))freeTextures(root);
@@ -944,8 +1059,8 @@ export async function mount(container,options={}){
  render();await next();
  online=true;options.progress?.(1,'Ready');notify();requestDraw();
  if(options.autoplay)play();
- return {walking,walkTo,stick,get terrain(){return terrain},film,renderer,scene,camera,controls,groups,screens,settings,view,moveKey,stopMoving,zoom,north,orbitDistance,rotationSpeed,verticalFov,resetCamera,freeCamera:manual,show,radius,water,white,boards,setNight,setScreen,clearScreen,toggleMovie,png,dispose,requestDraw,
-  setTime,play,pause,repeat,duration,monochrome,lowTrees,reflections,eyeLevel,face,format,guide,masterPNG,context,mapping,kMedia,housing,grid,hasGrid:id=>patterns.has(id),
+ return {onAir,walking,walkTo,stick,get terrain(){return terrain},film,renderer,scene,camera,controls,groups,screens,settings,view,moveKey,stopMoving,zoom,north,orbitDistance,rotationSpeed,verticalFov,resetCamera,freeCamera:manual,show,radius,water,white,boards,setNight,setScreen,clearScreen,toggleMovie,png,dispose,requestDraw,
+  traffic,shotControl,setTime,play,pause,repeat,duration,monochrome,lowTrees,reflections,eyeLevel,face,format,guide,masterPNG,context,mapping,kMedia,housing,grid,hasGrid:id=>patterns.has(id),
   get solar(){return lighting.clock},get activeRig(){return activeRig()},get sun(){return lighting.sun},
   onChange(fn){listeners.add(fn);notify();return ()=>listeners.delete(fn)},
   get current(){return current},get moved(){return moved},get count(){return Object.keys(groups).reduce((n,k)=>n+stats[k].drawnTriangles,0)}

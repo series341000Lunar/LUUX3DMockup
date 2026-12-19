@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "fps": 30,
+  "takes": [
+    {
+      "mode": "fly",
+      "name": "청계광장 상공",
+      "frames": 120,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -101,
+            75,
+            93
+          ],
+          "lookAt": [
+            -5,
+            41,
+            -4
+          ],
+          "fov": 52,
+          "near": 0.25,
+          "offset": [
+            0,
+            0
+          ],
+          "ease": "smooth"
+        },
+        {
+          "frame": 119,
+          "eye": [
+            -55,
+            35,
+            78
+          ],
+          "lookAt": [
+            -6,
+            47,
+            -4
+          ],
+          "fov": 55,
+          "near": 0.25,
+          "offset": [
+            0,
+            0
+          ],
+          "ease": "smooth"
+        }
+      ],
+      "targeted": true
+    },
+    {
+      "mode": "walk",
+      "name": "붉은 길에서",
+      "frames": 90,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -84.25,
+            1.8360000044107436,
+            110
+          ],
+          "lookAt": [
+            -6,
+            39,
+            -4
+          ],
+          "height": 1.65,
+          "fov": 57,
+          "near": 0.25,
+          "offset": [
+            0,
+            0
+          ],
+          "ease": "smooth"
+        },
+        {
+          "frame": 89,
+          "eye": [
+            -84.25,
+            1.8360000044107436,
+            107.5
+          ],
+          "lookAt": [
+            -6,
+            55,
+            -4
+          ],
+          "height": 1.65,
+          "fov": 46,
+          "near": 0.25,
+          "offset": [
+            0,
+            0
+          ],
+          "ease": "smooth"
+        }
+      ],
+      "targeted": true
+    }
+  ],
+  "sun": [
+    {
+      "frame": 0,
+      "hour": 14.5
+    },
+    {
+      "frame": 110,
+      "hour": 19.5
+    },
+    {
+      "frame": 209,
+      "hour": 21.5
+    }
+  ],
+  "sunEnabled": true,
+  "traffic": [
+    {
+      "frame": 0,
+      "speed": 1
+    },
+    {
+      "frame": 45,
+      "speed": 4
+    },
+    {
+      "frame": 90,
+      "speed": 16
+    },
+    {
+      "frame": 195,
+      "speed": 2
+    }
+  ],
+  "trafficEnabled": true
+}

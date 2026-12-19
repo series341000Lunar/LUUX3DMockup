@@ -86,8 +86,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  <link rel="icon" href="./assets/mark.svg">
  <title>청계천로 1 · 전광판 시점과 서울의 하루</title>
  <style>.map-credits{left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;align-items:center;gap:8px;display:flex;position:fixed}.map-credits .attribution{pointer-events:auto;position:static}.luux-credit{color:#e0e7f4;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;background:#101622ee;border:1px solid #97acc84d;border-radius:7px;align-items:center;gap:8px;padding:6px 10px;font:600 10px/1.1 Arial,sans-serif;display:inline-flex}.luux-credit:before{content:"";background:#9fbaff;border-radius:50%;width:10px;height:10px;-webkit-mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%);mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%)}body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}@media (width<=760px){.luux-credit{letter-spacing:.04em;gap:5px;padding:5px 8px;font-size:9px}.map-credits{right:5px;left:max(6px,env(safe-area-inset-left));gap:5px}.map-credits .attribution{text-align:center;white-space:normal;font-size:9px;line-height:1.1}body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}}@media (width<=365px){.luux-credit{letter-spacing:0;word-spacing:0;padding:5px;font-size:8px}}</style>
-  <script type="module">await window.luuxOfflineReady;await import("./assets/index-B1UuWBOQ.js")</script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D_kP51ll.css">
+  <script type="module">await window.luuxOfflineReady;await import("./assets/index-DF8DRdsX.js")</script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CN2E03zO.css">
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -139,12 +139,16 @@ document.addEventListener('DOMContentLoaded',()=>{
      <div class="slider"><input type="range" min="300" max="1380" value="870" step="1" id="hour" aria-label="서울 시각" aria-valuetext="14시 30분"></div>
      <div class="anchors"><button id="sunrise" title="일출 05:22">05:22</button><button id="noon" title="남중 12:38">12:38</button><button id="sunset" title="일몰 19:53">19:53</button><button id="endDay" title="23:00">23:00</button></div>
      <div class="transport">
-      <button id="playSun" title="낮부터 밤까지 재생" aria-label="낮부터 밤까지 재생"><i data-icon="play"></i><span>재생</span></button>
+      <button id="playSun" title="선택한 시각부터 재생" aria-label="선택한 시각부터 재생"><i data-icon="play"></i><span>재생</span></button>
       <select id="duration" aria-label="낮부터 밤까지 재생 시간" title="낮부터 밤까지 재생 시간">
        <option value="3">3초</option><option value="5">5초</option><option value="10">10초</option><option value="15">15초</option><option value="20">20초</option><option selected value="30">30초</option><option value="45">45초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option><option value="180">180초</option><option value="300">300초</option>
       </select>
       <button id="sunRepeat" aria-pressed="false" title="왕복 반복" aria-label="왕복 반복"><i data-icon="repeat"></i></button>
-      <button id="restart" title="낮부터 다시 재생" aria-label="낮부터 다시 재생"><i data-icon="reset"></i></button>
+      <button id="restart" title="선택한 시각부터 다시 재생" aria-label="선택한 시각부터 다시 재생"><i data-icon="reset"></i></button>
+     </div>
+     <div id="liveRoad"><button id="trafficPlay" aria-pressed="true">교통 정지</button>
+      <select id="trafficSpeed" aria-label="실시간 교통 배속"><option value="1">일반 1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
+      <span id="trafficPhase" title="광화문 사거리 차량 신호와 보행 신호"></span>
      </div>
     </div>
   </section>
@@ -235,7 +239,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   </aside>
   <div id="walkBar">
    <button id="walkToggle" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-4 5-1 4 5h4m-8-5-2 7 5 2 1 5m-6-7-4 7"/></svg><span>1인칭 보행</span></button>
-   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><option value="plaza">동아 · 청계광장</option><option value="gallery">일민미술관</option><option value="lumi">광화문 · LUMI</option><option value="hotel">호텔 · K-VISION</option><option value="bridge">모전교 위</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></select>
+   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><option value="popup">닷생본부 팝업</option><option value="memo">작심삼일 반품센터</option><option value="keycaps">닷츠 키링 뽑기</option><option value="creator">제작자 입간판</option><option value="plaza">동아 · 청계광장</option><option value="studio">채널A 오픈스튜디오</option><option value="gallery">일민미술관</option><option value="lumi">광화문 · LUMI</option><option value="hotel">호텔 · K-VISION</option><option value="bridge">모전교 위</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></select>
    <span id="walkHint">WASD 이동 · Shift 가속 · 드래그 시선 · L 마우스 잠금 · Esc 종료</span>
    <button id="walkStick" aria-label="끌어서 걷기"></button>
   </div>
@@ -266,7 +270,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  <div class="map-credits"><div class="luux-credit">2027 / LEE JUNGHO / LUNARGRAPHICS</div><a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
  <div role="status" aria-live="polite" id="toast" hidden></div>
  <div role="alert" id="error" class="panel" hidden><h2>장면을 열 수 없습니다</h2><p id="error-message"></p><button id="reload">다시 불러오기</button></div>
- <noscript>이 3D 모형을 보려면 자바스크립트와 WebGL 2를 지원하는 브라우저가 필요합니다.</noscript>
+ <noscript>이 3D 모형을 보려면 자바스크립트와 WebGL 2를 지원하는 브라우저가 필요합니다.</noscript>
 <script>// Private channel to the studio tab that owns this viewer. Does not route
 // files to URLs. Standalone V2 entry points continue working on their own.
 (()=>{
@@ -275,8 +279,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  const get=id=>document.getElementById(id)
  function activate(next){
   if(!viewer||active===next)return
-  active=next;viewer.setHoverActive(next)
+  active=next;viewer.setHoverActive(next);viewer.onAir.setActive(next)
+  viewer.traffic?.visible(next)
   if(!next){
+   viewer.director?.pause()
    viewer.stopMoving();viewer.walking(false)
    const s=viewer.settings
    run=s.running;water=s.water
@@ -324,7 +330,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('message',e=>{
   if(port||e.source!==parent||e.data!=='luux-connect'||!e.ports[0])return
   port=e.ports[0]
+  window.addEventListener('dots:save',e=>port.postMessage({type:'dots:save',counts:e.detail}))
+  window.addEventListener('dots:note-request',e=>port.postMessage({type:'dots:note-request',command:e.detail}))
   port.onmessage=({data})=>{
+   if(data.action==='dots:note-reply'){
+    window.dispatchEvent(new CustomEvent('dots:note-reply',{detail:data.reply}))
+    return
+   }
+   if(data.action==='dots:restore'){
+    window.dispatchEvent(new CustomEvent('dots:restore',{detail:data.counts}))
+    return
+   }
    // Releasing a key must never wait for a large image or video to load.
    if(data.action==='stopMoving')return viewer?.stopMoving()
    if(data.action==='moveKey'){

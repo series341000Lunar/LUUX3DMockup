@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "fps": 30,
+  "trafficEnabled": true,
+  "traffic": [
+    {"frame": 0, "speed": 1},
+    {"frame": 60, "speed": 2},
+    {"frame": 120, "speed": 4},
+    {"frame": 150, "speed": 8},
+    {"frame": 210, "speed": 16},
+    {"frame": 270, "speed": 4},
+    {"frame": 300, "speed": 1}
+  ],
+  "sunEnabled": true,
+  "sun": [
+    {"frame": 0, "hour": 18.75},
+    {"frame": 210, "hour": 19.75},
+    {"frame": 300, "hour": 20.1},
+    {"frame": 389, "hour": 20.25}
+  ],
+  "takes": [
+    {"name":"광화문 사거리", "mode":"fly", "targeted":true, "frames":210, "keys":[
+      {"frame":0, "eye":[-63,115,-24], "lookAt":[-56,0,-82], "fov":51},
+      {"frame":209, "eye":[-58,89,-58], "lookAt":[-56,0,-82], "fov":53}
+    ]},
+    {"name":"종로 동서 통행", "mode":"fly", "targeted":true, "frames":75, "keys":[
+      {"frame":0, "eye":[-58,38,-37], "lookAt":[-57,0,-82], "fov":50}
+    ]},
+    {"name":"보행 신호", "mode":"fly", "targeted":true, "frames":105, "keys":[
+      {"frame":0, "eye":[-44.3,3.4,-47], "lookAt":[-44.3,4.2,-57], "fov":42}
+    ]}
+  ]
+}

@@ -1,5 +1,7 @@
+import {openStudioView} from './on-air.js';
 import {sequence} from './sequence.js';
 import './style.css';
+import {mountDirector} from './director.js';
 import {mount,VIEWS,SCREENS,LAYERS,TIME,FORMATS,rigs,AVENUE,COMMERCIAL_SCREENS} from './seoul.js';
 import {hhmm,EVENTS} from './solar.js';
 import {inferMapping} from './signage.js';
@@ -39,7 +41,7 @@ const icons={
  chevron:'<path d="m9 5 7 7-7 7"/>',file:'<path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>'
 };
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>'}
-const params=new URLSearchParams(location.search),embed=params.get('embed')==='1';
+const params=new URLSearchParams(location.protocol==='blob:'?location.hash.slice(1):location.search),embed=params.get('embed')==='1';
 document.body.classList.toggle('embedded',embed);
 const offline=!!byId('geo-Donga');
 const asset=path=>globalThis.__LOCAL_FILES__?.[path]||'./'+path;
@@ -218,7 +220,25 @@ function mediaEvents(key){
  play.onclick=async()=>{play.textContent=await api.toggleMovie(key)?'일시정지':'재생'};
  reset.onclick=()=>{api.clearScreen(key);if(key==='Koreana')byId('zone').value='auto';if(key==='Donga')byId('mapping').value='auto';label.textContent='';input.value='';play.hidden=true;toast('기본 화면으로 복원했습니다.')}
 }
+let roadStatus=''
+function trafficUpdate(state){
+ const {phase:f,cued,speed,running}=state
+ if(!f)return
+ const key=[f.ns,f.ew,f.pedNS,f.pedEW,cued,speed,running].join('-')
+ if(key===roadStatus)return
+ roadStatus=key
+ const play=byId('trafficPlay'),rate=byId('trafficSpeed')
+ play.textContent=cued?'연출 중':running?'교통 정지':'교통 재생'
+ play.setAttribute('aria-pressed',String(running))
+ rate.value=String(speed);rate.disabled=play.disabled=cued
+ const icon=(name,phase)=>'<span>'+name+'<i class="lamp-'+phase+'"></i></span>'
+ const cars=icon('남북',f.ns)+icon('동서',f.ew)
+ const active=f.pedNS!=='stop'?'남북':f.pedEW!=='stop'?'동서':''
+ byId('trafficPhase').innerHTML=cars+icon(active?active+' 보행':'보행',active==='남북'?f.pedNS:f.pedEW)
+ if(byId('ctPhase'))byId('ctPhase').innerHTML=cars+icon('남북 보행',f.pedNS)+icon('동서 보행',f.pedEW)
+}
 function clockUpdate(s,settings){
+ if(byId('ctSunHour')){byId('ctSunHour').value=Math.round(s.time*60);byId('ctSunValue').value=hhmm(s.time)}
  byId('localTime').textContent=hhmm(s.time);
  byId('solarPosition').textContent='방위 '+s.azimuth.toFixed(1)+'° · 고도 '+s.altitude.toFixed(1)+'°';
  byId('phase').textContent=s.stage;
@@ -255,7 +275,7 @@ function changed({walking,visible,night,outline,current,water,white,boards,moved
  for(const key of Object.keys(COMMERCIAL_SCREENS))changeGridButton(byId('clip-'+key).querySelector('.pattern'),key)
  byId('kInfo').classList.toggle('usesMedia',!!kMedia)
  byId('playSun').innerHTML=icon(running?'pause':'play')+'<span>'+(running?'일시 정지':'재생')+'</span>';
- byId('playSun').setAttribute('aria-label',running?'일시 정지':'낮부터 밤까지 재생');
+ byId('playSun').setAttribute('aria-label',running?'일시 정지':'선택한 시각부터 재생');
  byId('playSun').title=byId('playSun').getAttribute('aria-label');
  if(![...byId('duration').options].some(o=>+o.value===seconds))byId('duration').add(new Option(seconds+'초',seconds));
  byId('duration').value=seconds;
@@ -315,6 +335,8 @@ function connect(){
  btn('hour').onpointerdown=()=>api.pause();
  btn('duration').onchange=e=>api.duration(+e.target.value);
  btn('playSun').onclick=()=>api.settings.running?api.pause():api.play();
+ btn('trafficPlay').onclick=()=>api.traffic.enabled(!api.traffic.state().running)
+ btn('trafficSpeed').onchange=e=>api.traffic.rate(+e.target.value)
  btn('restart').onclick=()=>api.play(api.settings.seconds,true);
  btn('sunRepeat').onclick=()=>api.repeat(!api.settings.repeat);
  for(const [id,h]of [['sunrise',EVENTS.rise],['noon',EVENTS.noon],['sunset',EVENTS.set],['endDay',23]])btn(id).onclick=()=>api.setTime(h);
@@ -461,11 +483,12 @@ async function init(){
  if(location.protocol==='file:'&&!offline)throw Error('배포용 폴더는 웹 서버에서 열거나 동봉된 오프라인 HTML을 사용해 주세요.');
  const compass=byId('north').querySelector('svg');
  api=await mount(byId('scene'),{
+  openStudio:{audience:params.get('onair')!=='0',exhibit:params.get('smile')!=='0',hangul:params.get('logo')==='hangul'},
   view:params.get('view'),night:params.get('night')==='1',
   time:params.has('time')?(params.get('time').includes(':')?params.get('time').split(':').reduce((h,m)=>Number(h)+Number(m)/60):+params.get('time')):undefined,
   simple:params.get('simple')==='1',lowTrees:params.has('trees')?params.get('trees')==='low':undefined,reflections:params.get('reflect')!=='0',eyeLevel:params.get('eye')!=='raw',
   seconds:Number(params.get('seconds'))||30,autoplay:params.get('play')==='1',repeat:params.get('repeat')==='1',
-  sun:clockUpdate,framing,gate:frameGate,format:params.get('format'),guide:params.get('guide')==='1',
+  sun:clockUpdate,traffic:trafficUpdate,framing,gate:frameGate,format:params.get('format'),guide:params.get('guide')==='1',
   error:problem,
   change:changed,
   focus:d=>toast('회전 중심 변경 · '+d.toFixed(1)+' m'),
@@ -490,6 +513,8 @@ async function init(){
  if(params.get('boards')==='0')api.boards(false);
  if(params.get('water')==='0'||matchMedia('(prefers-reduced-motion: reduce)').matches)api.water(false);
  if(params.get('hide'))api.show(params.get('hide').split(',').filter(t=>LAYERS.includes(t)),false);
+ if(!embed)mountDirector(api,toast)
+ openStudioView(api,params.get('studio'));
  window.seoul200=api;
  document.documentElement.dataset.ready='true';
  byId('load').classList.add('done');setTimeout(()=>byId('load').hidden=true,560);

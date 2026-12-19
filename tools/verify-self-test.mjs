@@ -101,6 +101,8 @@ function test(){
   reject('--failed')
   const all=run('--integration camera',camera).report
   run('--integration video',['video'])
+  run('--integration studio',['walk','led','video','open-studio'])
+  run('--integration traffic',['traffic-flow','traffic-timeline','crosswalk','director'])
   run('--integration legacy',['legacy','night','offline'])
   run('--integration signage',['legacy','night','led','anamorphic'])
   run('--integration delivery',['mobile','offline','offline-flight','cache'])

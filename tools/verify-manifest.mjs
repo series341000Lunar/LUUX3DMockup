@@ -12,11 +12,18 @@ export const browserChecks = [
   ['offline', 'test.mjs', 'offline', 'all'],
   ['offline-flight', 'wasd-check.mjs', 'studio-offline-wasd'],
   ['cache', 'test-cache.mjs'],
-  ['video','video-check.mjs']
+  ['video','video-check.mjs'],
+  ['open-studio','studio-check.mjs'],
+  ['traffic-flow','traffic-physics.mjs'],
+  ['traffic-timeline','director-traffic.mjs'],
+  ['crosswalk','director-crosswalk.mjs'],
+  ['director','director-layout.mjs']
 ]
 export const preflight = ['code','assets','coordinates','rebuild','release']
 // Overlap is deliberate. Selection always follows browserChecks registration order.
 export const integrations = {
+  traffic: ['traffic-flow','traffic-timeline','crosswalk','director'],
+  studio: ['open-studio','walk','led','video'],
   camera: ['camera-41','orbit','flight','walk','anamorphic','mobile','offline-flight'],
   legacy: ['legacy','night','offline'],
   signage: ['legacy','night','led','anamorphic'],

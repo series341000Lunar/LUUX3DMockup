@@ -64,7 +64,7 @@ export function streetLighting(){
      #include <logdepthbuf_fragment>
      float d=length(gl_PointCoord-.5)*2.;
      if(colorIndex>.5){
-       vec3 color=colorIndex<1.5?vec3(1.,.066,.02):vec3(.02,.97,.417);
+       vec3 color=colorIndex<1.5?vec3(1.,.066,.02):colorIndex<2.5?vec3(.02,.97,.417):vec3(1.,.52,.035);
        float core=exp(-254.*d*d);
        float halo=exp(-6.3*d*d)*.178+exp(-48.*d*d)*.521+core;
        gl_FragColor=vec4(color+vec3(.63)*core,clamp(halo*intensity*(1.-smoothstep(.7,1.,d)),0.,1.));
@@ -79,5 +79,16 @@ export function streetLighting(){
  lights.frustumCulled=false;lights.renderOrder=1050;lights.visible=false;
  lights.name='Street lamp bloom';
  lights.onBeforeRender=(r,_s,c)=>{size.value=Math.min(22500,r.domElement.height*c.projectionMatrix.elements[5]*3.08)};
- return {texture,lights,power,dispose(){mat.dispose();texture.dispose();geometry.dispose()}};
+ function syncSignals(states){
+  const {position,kind,luminance}=geometry.attributes
+  for(let i=0;i<signals.length;i++){
+   const [x,y,z,u,v,green,r]=signals[i],state=states[i],k=lamps.length+i
+   const shift=y>4?((state==='go'?1.35:state==='amber'?.45:0)-(green?1.35:0)):0
+   position.setXYZ(k,x+shift*v,y>4?y:state==='stop'?3.109:2.719,z-shift*u)
+   luminance.setX(k,state==='blink'?0:r)
+   kind.setX(k,state==='stop'?1:state==='amber'?3:2)
+  }
+  position.needsUpdate=kind.needsUpdate=luminance.needsUpdate=true
+ }
+ return {texture,lights,power,syncSignals,dispose(){mat.dispose();texture.dispose();geometry.dispose()}};
 }

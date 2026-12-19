@@ -113,7 +113,7 @@ try{
   verify()
   const checks=join(src,'checks')
   if(existsSync(checks))for(const name of paths(checks)){
-    if(/(\.json|video\/(city|legacy)\.mp4|fail(ed|ure)?\.png|\/(?:camera|walk-[a-z]+)\.png)$/.test(name))copy(join(checks,name),join(reportDir,'evidence',name))
+    if(/(\.json|studio-check-(web|offline)\/(proof[01]|on-air)\.png|video\/(city|legacy)\.mp4|fail(ed|ure)?\.png|\/(?:camera|walk-[a-z]+)\.png)$/.test(name))copy(join(checks,name),join(reportDir,'evidence',name))
   }
   summary.status=summary.checks.length===plan.length&&summary.checks.every(row=>row.status==='PASS')?'PASS':'FAIL'
 }catch(err){

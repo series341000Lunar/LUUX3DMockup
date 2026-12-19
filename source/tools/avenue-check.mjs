@@ -43,9 +43,9 @@ async function sampleAt(key,u,v){
 try{
  info.start=await run(()=>({layers:Object.keys(seoul200.groups),views:new Set([...document.querySelectorAll('[data-view]')].map(b=>b.dataset.view)).size,slots:Object.keys(seoul200.screens).sort(),n:seoul200.count,marks:document.querySelector('.luux-credit')?.textContent}))
  assert.equal(info.start.layers.length,11)
- assert.equal(info.start.n,process.env.LUUX_EDITION==='event'?18180193:17659169);assert.equal(info.start.views,41)
+ assert.equal(info.start.n,process.env.LUUX_EDITION==='event'?18303003:17781979);assert.equal(info.start.views,41)
  info.crowd=await run(async()=>{
-  const a=seoul200,group=a.groups.People,meshes=group.children
+  const a=seoul200,group=a.groups.People,meshes=group.children.filter(n=>n.isInstancedMesh)
   const actors=meshes.filter(m=>!m.name.startsWith('Dot_')&&!m.name.startsWith('Phone_'))
   const phones=meshes.filter(m=>/^Phone_.+_shell$/.test(m.name))
   const bodies=meshes.filter(m=>/^Dot_[^_]+$/.test(m.name))
@@ -55,7 +55,10 @@ try{
    const action=m.name.split('__')[1]||'regular'
    poses[action]=(poses[action]||0)+m.count
   }
-  const report={people:count(actors),phones:count(phones),dots:count(bodies),poses}
+  // The original instance counts include the slots replaced by skinned walkers.
+  const guests=group.getObjectByName('Donga guests')?.children??[]
+  const extras=guests.filter(n=>n.isInstancedMesh&&!/_eyes$|_tint$/.test(n.name))
+  const report={people:count(actors),phones:count(phones),dots:count(bodies),poses,extraDots:count(extras)}
   if(!bodies.length)return report
   const sample=()=>bodies.flatMap(body=>{
    const eyes=group.getObjectByName(body.name+'_eyes'),lens=group.getObjectByName(body.name+'_tint')
@@ -86,6 +89,7 @@ try{
  const crowd=info.crowd,event=process.env.LUUX_EDITION==='event'
  assert.equal(crowd.people,288)
  assert.equal(crowd.dots,event?192:0)
+ assert.equal(crowd.extraDots,event?12:0)
  assert.equal(crowd.phones,event?96:0)
  assert.equal(crowd.poses.regular,event?96:288)
  if(event){

@@ -427,6 +427,7 @@ function setAlpha(on){
 }
 bind()
 window.luuxStudio={
+ camera:(command,...args)=>city.film('director',{command,args}),
  open:navigate,select,renderImage,slots,shots,
  get scene(){return scene?.id},get mode(){return route},get view(){return {...view}},
  get nightGrade(){return grade},get cityReady(){return city.ready},get saving(){return saving},get offline(){return embedded}
@@ -440,7 +441,18 @@ for(const id of ['filmRate','seqRate']){
  for(const n of [24,25,29.97,30,50,59.94,60])$(id).add(new Option(n,n))
  $(id).value=30
 }
-let job=null,guided=false
+let job=null,guided=false,program=null,stillLength='5'
+function useTrack(){
+ return route==='city'&&program&&$('filmTrack').value==='timeline'
+}
+function trackControls(){
+ const on=!!useTrack()
+ $('filmLength').disabled=on
+ $('filmLength').value=on?String(program.seconds):stillLength
+ if(on)$('filmRate').value=String(program.fps)
+}
+$('filmTrack').onchange=()=>{trackControls();panel.oninput()}
+$('filmLength').addEventListener('input',()=>{if(!useTrack())stillLength=$('filmLength').value})
 function options(){
  const preset=+$('filmSize').value
  $('filmCustom').hidden=!!preset
@@ -457,8 +469,19 @@ function guide(){
  if(city.ready&&route==='city')city.film('guide',{aspect})
 }
 new MutationObserver(guide).observe($('city'),{attributes:true,attributeFilter:['data-ready','hidden']})
-$('filmOpen').onclick=()=>{
+$('filmOpen').onclick=async()=>{
  if(saving)return
+ program=null
+ if(city.ready&&route==='city'){
+  try{
+   const s=await window.luuxStudio.camera('pause')
+   if(s?.total)program=s
+  }catch(e){toast(e.message)}
+ }
+ $('filmTrackRow').hidden=!program
+ $('filmTrack').value='still'
+ if(program)$('filmTrack').options[1].textContent='타임라인 전체 · '+program.total+'f'
+ trackControls()
  guided=true;guide();panel.showModal()
  status.textContent=window.showDirectoryPicker?'선택한 폴더에 새 하위 폴더를 만듭니다. MP4는 짝수 크기만 지원합니다.':'폴더 쓰기 미지원 · Chrome/Edge의 HTTPS 또는 오프라인 HTML을 사용하세요.'
  $('filmStart').disabled=!window.showDirectoryPicker
@@ -491,11 +514,11 @@ $('filmStart').onclick=async()=>{
   let inputs,paintFrame
   if(isCity){
    await city.film('guide',{aspect:w/h})
-   inputs=await city.film('begin',{w,h});started=true
-   paintFrame=async(out,sources)=>{
+   inputs=await city.film('begin',{w,h,animate:!!useTrack()});started=true
+   paintFrame=async(out,sources,time)=>{
     const images=[]
     for(const [id,image] of sources)images.push([id,await createImageBitmap(image)])
-    const result=await city.film('frame',{images,w,h},images.map(pair=>pair[1]))
+    const result=await city.film('frame',{images,w,h,time},images.map(pair=>pair[1]))
     try{out.getContext('2d').drawImage(result,0,0)}finally{result.close()}
    }
   }else{
