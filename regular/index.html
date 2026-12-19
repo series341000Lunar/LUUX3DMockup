@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script id="luux-offline-client">
+// Web build only. The single-file HTML already includes all assets.
+window.luuxOfflineReady=(async()=>{
+ if(!isSecureContext||!('serviceWorker' in navigator))return null
+ const here=new URL('.',location.href)
+ const city=here.pathname.endsWith('/3d/')
+ const base=city?new URL('../',here):here
+ const manager=navigator.serviceWorker
+ const script=new URL('sw.js',base).href
+ const own=()=>manager.controller?.scriptURL===script?manager.controller:null
+ const current=own()
+ const register=manager.register(script,{scope:base.href,updateViaCache:'none'}).catch(()=>null)
+ if(current)return current
+ // First visit: gate the costly requests on control, with an online fallback.
+ const worker=await Promise.race([
+  new Promise(resolve=>{
+   const listen=()=>{if(own()){manager.removeEventListener('controllerchange',listen);resolve(own())}}
+   manager.addEventListener('controllerchange',listen)
+   listen()
+   register.then(reg=>{if(!reg)resolve(null)})
+  }),
+  new Promise(resolve=>setTimeout(()=>resolve(null),5500))
+ ])
+ if(city&&worker)worker.postMessage({action:'city'},[new MessageChannel().port2])
+ return worker
+})().catch(()=>null)
+document.addEventListener('DOMContentLoaded',()=>{
+ const manual=document.querySelector('#manual .manual-body')
+ if(!manual)return
+ const section=document.createElement('section')
+ section.style.cssText='padding:0 0 16px;border-bottom:1px solid #39404e;margin-bottom:18px'
+ section.innerHTML='<h3>오프라인 사용</h3><p>열어 본 사진과 3D 모델을 이 브라우저에 자동 저장합니다. 원본 크기 출력까지 인터넷 없이 사용하려면 전체 저장을 선택하세요.</p><button id="saveOffline" class="primary" style="padding:0 16px;margin-top:10px;min-height:36px" disabled>전체 저장</button><p id="cacheInfo" role="status" style="color:#b8ccff">저장 상태 확인 중…</p>'
+ manual.prepend(section)
+ const button=section.querySelector('button'),info=section.querySelector('#cacheInfo')
+ let busy=false
+ async function request(save){
+  if(busy)return
+  busy=button.disabled=true
+  const worker=await window.luuxOfflineReady||navigator.serviceWorker?.controller
+  if(!worker){
+   info.textContent='오프라인 저장을 사용할 수 없습니다. 인터넷 연결과 브라우저 설정을 확인하세요.'
+   busy=false;return
+  }
+  const channel=new MessageChannel()
+  const mb=n=>Math.max(.1,n/1e6).toFixed(1)+' MB'
+  let timer
+  const close=()=>{
+   channel.port1.close()
+   busy=false;clearTimeout(timer)
+  }
+  function renew(){
+   clearTimeout(timer)
+   timer=setTimeout(()=>{close();button.disabled=false;info.textContent='저장 상태를 확인하지 못했습니다. 다시 시도해 주세요.'},90000)
+  }
+  renew()
+  channel.port1.onmessage=({data:d})=>{
+   renew()
+   if(d.error){
+    close();button.disabled=false;button.textContent='다시 저장'
+    info.textContent='일부 파일을 저장하지 못했습니다. 네트워크와 남은 공간을 확인하세요.'
+    return
+   }
+   if(!d.done){
+    button.textContent='저장 중 · '+Math.floor(100*(d.total-d.remaining)/d.total)+'%'
+    info.textContent='완료될 때까지 이 탭을 열어 두세요.'
+    return
+   }
+   close()
+   button.disabled=!d.remaining
+   button.textContent=d.remaining?'전체 저장 · '+mb(d.remaining):'전체 저장 완료 ✓'
+   info.textContent=d.remaining?'전체 '+mb(d.total)+' 중 '+mb(d.total-d.remaining)+' 저장됨':'사진 6장과 원본 출력, 3D를 오프라인에서 사용할 수 있습니다.'
+  }
+  worker.postMessage({action:save?'save':'status'},[channel.port2])
+ }
+ button.addEventListener('click',()=>request(true))
+ document.getElementById('help').addEventListener('click',()=>request(false))
+})
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101216">
+<meta name="description" content="청계천로 1 동아미디어센터와 일민미술관의 사이니지를 현장 사진 또는 3D 모델에서 확인하고 저장합니다.">
+<title>LUUX · Signage Studio</title>
+<link rel="icon" href="./art/icon.svg">
+<link rel="stylesheet" href="./studio.css">
+</head>
+<body data-page="home">
+<header class="mast">
+ <button id="homeLink" class="wordmark" aria-label="메인 메뉴로 돌아가기">
+  <svg viewBox="0 0 134 31" class="logo" aria-label="LUUX"><path fill="currentColor" d="M1 1H9.3V23.6H28V30H1ZM30 1H38.1V17.2C38.1 26.3 53.3 26.3 53.3 17.2V1H61.4V17.4C61.4 35.4 30 35.4 30 17.4ZM66 1H74.1V17.2C74.1 26.3 89.3 26.3 89.3 17.2V1H97.4V17.4C97.4 35.4 66 35.4 66 17.4ZM99.2 1H109.4L115.9 10L122.8 1H133.1L121.3 15L133.5 30H123.1L115.5 20.3L108.2 30H98L110.3 15Z"/></svg>
+  <span>Signage Studio</span>
+ </button>
+ <nav id="modes" class="modes" aria-label="작업 모드" hidden>
+  <button data-go="legacy"><i data-i="picture"></i>레거시</button><button data-go="city"><i data-i="cube"></i>3D</button>
+ </nav>
+ <div class="utility">
+  <button id="filmOpen">영상 출력</button>
+  <button id="goHome" class="iconlabel" aria-label="메인 메뉴" title="메인 메뉴" hidden><i data-i="home"></i><span>메인 메뉴</span></button>
+  <button id="help" class="iconlabel" aria-label="사용 방법" title="사용 방법"><i data-i="help"></i><span>사용 방법</span></button>
+  <button id="full" aria-label="전체 화면" title="전체 화면 (F)" hidden><i data-i="full"></i></button>
+ </div>
+</header>
+<main id="home">
+ <div class="intro">
+  <div class="eyebrow"><span></span> CHEONGGYECHEON-RO 1</div>
+  <h1>사이니지 미리보기</h1>
+  <p>현장 사진에 이미지를 합성하거나, 3D에서 다양한 시점과 조명을 확인하세요.</p>
+ </div>
+ <section class="choices" aria-label="모드 선택">
+  <button class="choice" data-go="legacy" aria-label="레거시 열기">
+   <img alt="" data-src="art/photo.webp" fetchpriority="high">
+   <span class="tag"><i data-i="picture"></i>현장 사진 6장</span>
+   <span class="bottom"><span><strong>레거시</strong><small>사진 합성 및 이미지 저장</small></span><i class="round" data-i="arrow"></i></span>
+  </button>
+  <button class="choice" data-go="city" aria-label="3D 열기">
+   <img alt="" data-src="art/city.webp" fetchpriority="high">
+   <span class="tag"><i data-i="cube"></i>카메라 41개</span>
+   <span class="bottom"><span><strong>3D</strong><small>LUUX · 일민 · LUMI · K-VISION</small></span><i class="round" data-i="arrow"></i></span>
+  </button>
+ </section>
+ <footer class="place"><span><i data-i="pin"></i>서울 종로구 청계천로 1 <b>·</b> 동아미디어센터 <b>⁄</b> 일민미술관</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+</main>
+<main id="legacy" hidden>
+ <section class="workarea" aria-label="사진 합성 미리보기">
+  <div class="photobar">
+   <div class="photo-title"><strong id="photoLabel">Front</strong><span id="photoTime">낮</span></div>
+   <div class="zoom">
+    <button id="compare" title="원본 사진과 비교 (C)" aria-pressed="false"><i data-i="compare"></i><span>원본 비교</span></button><span class="sep"></span>
+    <button id="smaller" title="축소" aria-label="축소"><i data-i="minus"></i></button>
+    <button id="zoomText" title="확대 초기화" aria-label="확대 초기화">100%</button>
+    <button id="larger" title="확대" aria-label="확대"><i data-i="plus"></i></button>
+    <button id="fit" aria-label="화면 맞춤" title="화면 맞춤"><i data-i="fit"></i></button>
+    <button id="quickOutput" title="저장 설정으로 이동" aria-label="저장 설정으로 이동"><i data-i="download"></i></button>
+   </div>
+  </div>
+  <div id="stage">
+   <div id="viewport"><div id="filmMask" hidden></div><canvas id="proof" width="900" height="600" tabindex="0" aria-label="전광판 합성 사진"></canvas>
+    <span id="originalHint" hidden>원본 사진</span>
+    <div id="loading" class="loading"><span class="spinner"></span><span>사진 준비 중</span></div>
+   </div>
+  </div>
+  <nav id="shots" aria-label="현장 사진 6종"></nav>
+ </section>
+ <aside class="properties" aria-label="합성 설정">
+  <div class="inspector">
+   <div class="section-heading"><h2>전광판 이미지</h2><button id="resetAll" class="textButton" title="기본 이미지로 복원"><i data-i="reset"></i>초기화</button></div>
+   <section id="gradeControls" hidden aria-label="스윗스팟 밤 전용 보정">
+    <div class="gradeHead"><label for="nightGrade">하단 빛 번짐 보정</label><button id="gradeToggle" class="textButton" type="button" aria-pressed="false" title="합성 이미지를 유지하며 배경 보정만 비교합니다">보정 전</button></div>
+    <div class="gradeRange"><input id="nightGrade" type="range" min="0" max="150" step="5" value="100" aria-label="하단 빛 번짐 보정 강도"><output id="gradeValue" for="nightGrade">100%</output></div>
+   </section>
+   <div id="slots"></div>
+   <div class="backInput">
+    <div><h3>배경 사진</h3><span id="backgroundInfo">현재 시점 · 3:2</span></div>
+    <input type="file" id="plateFile" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+    <button class="outline" id="loadPlate">교체</button><button class="outline" id="restorePlate" hidden>복원</button>
+   </div>
+   <p class="privacy"><i data-i="lock"></i>선택한 파일은 이 기기에서만 처리됩니다.</p>
+  </div>
+  <div class="output" id="exportArea">
+   <div class="exportline"><label for="resolution">출력 크기</label>
+    <select id="format" aria-label="이미지 파일 형식"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+   </div>
+   <select id="resolution" aria-label="저장할 이미지 크기">
+    <option value="1500">1500 × 1000</option>
+    <option value="3000" selected>3000 × 2000</option>
+    <option value="6000">6000 × 4000</option>
+    <option value="original" id="native">사진 원본 크기</option>
+   </select>
+   <label class="check" for="transparent"><input type="checkbox" id="transparent">전광판만 저장 <span>투명 PNG</span></label>
+   <div class="saveRow"><button id="save" class="primary"><i data-i="download"></i><span id="saveLabel">합성 이미지 저장</span></button><button class="outline saveMobile" id="photoPopup" title="이미지 열기 / 모바일 저장" aria-label="이미지 열기 또는 길게 눌러 저장"><i data-i="mobile"></i></button></div>
+   <button class="batch" id="batch"><i data-i="stack"></i>사진 6장 일괄 저장 <span>ZIP</span></button>
+  </div>
+ </aside>
+</main>
+<main id="city" hidden>
+ <div class="loading" id="cityLoading"><span class="spinner"></span><span id="cityProgress">3D 준비 중</span></div>
+ <div id="cityFrame"></div>
+</main>
+<dialog id="movie">
+ <div class="dialogtop"><h2>영상 출력 · V6</h2><button id="filmClose">닫기</button></div>
+ <fieldset>
+  <label>저장 형식<select id="filmType"><option value="mp4">H.264 MP4 · 무음</option><option value="jpg">JPG 시퀀스</option><option value="png">PNG 시퀀스</option></select></label>
+  <label>출력 크기<select id="filmSize"><option value="1920">FHD · 1920 × 1080</option><option value="2560">QHD · 2560 × 1440</option><option value="3840">UHD · 3840 × 2160</option><option value="0">사용자 지정</option></select></label>
+  <label id="filmCustom" hidden>가로 × 세로<span><input id="filmW" type="number" value="1920" aria-label="가로"> × <input id="filmH" type="number" value="1080" aria-label="세로"></span></label>
+  <label>출력 fps<select id="filmRate"><option value="0">원본</option></select></label>
+  <label>입력 시퀀스 fps<select id="seqRate"></select></label>
+  <label>길이 (초)<input type="number" id="filmLength" value="5" min=".01" max="3600" step=".01"></label>
+  <label>짧은 소스<select id="filmEnd"><option value="loop">반복</option><option value="hold">마지막 장 유지</option></select></label>
+  <p>모든 전광판을 처음부터 재생합니다. 원본 fps는 첫 영상의 초반 평균 또는 첫 시퀀스 기준이며 정지 화면은 30입니다. 길이는 프레임 단위로 올립니다.</p>
+  <p>파일 선택에서 끝 번호가 연속된 JPG·PNG를 여러 장 선택하세요. 누락·중복은 거부하며 미리보기는 첫 장입니다.</p>
+  <p>현재 구도에서 중앙을 자릅니다. Front 75F·Back은 보정 영역 안에서 자릅니다. 원본 크기는 기존 PNG 저장을 사용하세요.</p>
+  <label><input type="checkbox" id="filmGuide" checked>닫은 뒤에도 프레임 표시</label>
+  <button class="primary" id="filmStart">폴더 선택 후 출력</button>
+ </fieldset>
+ <progress id="filmBar" value="0"></progress>
+ <div id="filmStatus" role="status"></div><button id="filmCancel" hidden>출력 취소</button>
+</dialog>
+<dialog id="manual">
+ <div class="dialogtop"><h2>사용 방법</h2><button data-close aria-label="닫기"><i data-i="x"></i></button></div>
+ <div class="manual-body">
+  <h3>레거시 <span>현장 사진 합성</span></h3>
+  <ol><li>하단 썸네일에서 촬영 위치와 시간대를 고릅니다.</li>
+  <li>동아미디어센터와 일민미술관의 파일을 선택하거나 각 칸에 놓습니다. 정지 저장은 현재 프레임을 사용합니다. 상단 영상 출력에서는 처음부터 무음으로 재생합니다.</li>
+  <li>원본 비교로 교체 전 사진을 확인합니다. 휠이나 두 손가락으로 확대하고 드래그로 구도를 조정할 수 있습니다.</li>
+  <li>저장하면 조정한 구도가 적용됩니다. 일괄 저장은 여섯 사진의 전체 구도를 각각 내보냅니다. 투명 PNG는 배경을 제외합니다.</li></ol>
+  <h3>스윗스팟 밤 <span>하단 빛 번짐 보정</span></h3>
+  <p>밤 사진의 전광판 아래와 옆에 번진 빛을 0~150% 범위에서 줄입니다. 보정 전 버튼을 누르면 합성 이미지는 그대로 두고 원래 밝기와 비교할 수 있습니다. 우측 하단 도로 전광판과 겹치는 부분도 LUUX 화면이 이어집니다. 직접 교체한 배경과 전광판을 끈 상태에는 적용하지 않습니다.</p>
+  <h3>입력 형식</h3>
+  <p>LUUX 전개도는 4728 × 5760, 일민미술관은 3720 × 1152입니다. 16:9와 Front 75F, Back 아나몰픽은 비율로 인식합니다. 세부 조정에서 직접 선택할 수도 있습니다.</p>
+  <p>배경 교체는 현재 사진과 같은 구도의 3:2 이미지를 기준으로 합니다. 다른 비율은 가운데를 기준으로 맞춥니다.</p>
+  <h3>3D <span>청계천로 1 · 반경 200 m</span></h3>
+  <p>도시를 드래그해 회전하고 전광판의 시점, 일조 시간, 주변 모형과 반사를 조정합니다. 처음 열 때 3D 모델을 불러옵니다.</p>
+  <p><strong>1인칭 보행</strong>을 누르면 프론트 스윗스팟 근처 가로등 옆 붉은 길에서 눈높이 1.65 m로 시작합니다. 위치 이동에서 모전교 위와 산책로 등을 선택하세요. WASD로 이동하고 Shift로 달립니다. 기본 속도는 4.8 m/s, 달리기는 9.6 m/s입니다. 드래그로 둘러봅니다. L로 마우스를 잠글 수 있으며 Esc로 잠금을 풀거나 보행을 종료합니다. 터치에서는 왼쪽 패드로 걷고 화면을 끌어 시선을 돌립니다. 보행 종료 시 처음 구도로 돌아갑니다.</p>
+  <p><strong>자유 비행 · W / S</strong>로 카메라가 바라보는 방향을 따라 전진·후진합니다. 위를 보며 W를 누르면 올라가고, 아래를 보면 내려갑니다. <strong>A / D</strong>는 수평 좌우 이동, <strong>Q / E</strong>는 수직 하강·상승입니다. Shift를 함께 누르면 3배 빠르게 이동합니다. 야간 조명은 시간 패널의 밤 버튼으로 선택하세요.</p>
+  <p>오른쪽 나침반 아래의 <strong>카메라 설정</strong>에서 회전 중심 거리, 회전 감도와 수직 화각을 조절합니다. 대상을 더블클릭하면 그 지점을 중심으로 회전합니다. 보정 시점에서 화각을 바꾸려면 자유 시점으로 전환하세요.</p>
+  <p>하단에서 루미미디어 또는 코리아나호텔을 선택하세요. 전광판 메뉴의 LUMI와 K-VISION에서 이미지·영상 교체와 격자 확인이 가능합니다. 상세 시점은 전광판 시점 메뉴에서 선택합니다.</p>
+  <p id="syncNote">레거시에서 선택한 파일은 3D에도 전달됩니다. 시점과 밝기, 화면 맞춤 설정은 모드별로 관리됩니다.</p>
+  <p class="fineprint">합성 확인용입니다. 스윗스팟 초저녁·밤과 정면의 일민 화면은 각 사진에 맞춘 추가 보정입니다. 사진과 모델의 권리는 각 권리자에게 있습니다.</p><a id="credits" class="credit-link" href="./credits.txt" target="_blank" rel="noopener">출처와 라이선스 ↗</a>
+ </div>
+</dialog>
+<dialog id="mobilePreview"><div class="dialogtop"><h2>이미지 미리보기</h2><button data-close aria-label="닫기"><i data-i="x"></i></button></div><img alt="출력 이미지" id="outputPreview"><p>이미지를 길게 눌러 사진 앱에 저장하세요.</p><a id="saveFromPreview" class="primary" download>파일로 저장</a></dialog>
+<div id="busy" hidden role="status"><span class="spinner"></span><span id="busyLabel"></span><button id="stopBatch" hidden>중단</button></div>
+<div id="toast" role="status" hidden></div>
+<div class="luux-credit">2027 / LEE JUNGHO / LUNARGRAPHICS</div>
+<noscript>JavaScript가 켜진 브라우저로 열어 주세요.</noscript>
+<script>window.luuxOfflineReady.then(()=>{const app=document.createElement("script");app.src="./app.js";document.body.appendChild(app)})</script>
+</body>
+</html>

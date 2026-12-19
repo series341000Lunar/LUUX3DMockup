@@ -1,0 +1,91 @@
+세종대로 신규 모델 · 공개 자료와 근사 치수
+
+V4의 신규 건물 · 세광빌딩(종로구 세종대로 159) 및 코리아나호텔(중구 세종대로 135)
+두 건물은 공개 지도, 건물 정보, 전광판 제작 사양, 공개 시공 및 거리 사진에 맞춰 새로 만든 시각화 모형입니다. 외부 사진의 화소와 기존 광고를 복사하지 않았습니다. 새 LED의 기본 화면은 이 프로젝트에서 절차적으로 그린 예시입니다. 기존의 동아미디어센터와 일민미술관, 레거시 배경 및 인물 자료는 신규 두 건물의 모델링 근거로 사용하지 않았습니다.
+
+지도와 배치
+© OpenStreetMap contributors · https://www.openstreetmap.org/copyright
+세광빌딩 · https://www.openstreetmap.org/way/551917142
+호텔코리아나 · https://www.openstreetmap.org/way/377289798
+건축물 정보 · https://heyzip.kr/building/1111011900102020001
+건축물 정보 · https://heyzip.kr/building/1114010300100610001
+
+루미미디어
+시공사 공개 사례 · https://www.szlpdisplay.com/case-studies/segwang-building.html
+형상과 외관 · https://www.planmedia.co.kr/Lumi
+출력 사양 · https://earlandcompanymedia.com/media/gwanghwamun-lumi-led/
+면별 사양 · https://www.stardolad.com/our-mediasangsejepum/gwanghwamun-lumi-media
+공개 규격은 22.2 × 30.5 m이며, 모델의 발광면은 P10과 2192 × 2976 px에서 환산한 21.92 × 29.76 m입니다. 배면 192, 곡면 272, 정면 1728 px를 한 장에 배치했습니다. 전개 순서와 코너의 회전각·반경은 사진을 근거로 정한 추정치입니다.
+
+K-VISION
+정면과 측면 제작 사양 · https://www.stardolad.com/our-mediasangsejepum/gwanghwamun-koreana-hotel-k-vision
+설치 크기 대조 · https://archive.chosun.com/sabo/sabo_ReadBody_s.jsp?D=05&ID=202504050101&M=04&Y=2025
+현장 사진 · https://ooh-wa.com/media/ooh-0032
+호텔의 공개 소개 · https://koreanahotel.com/kr/overview/info.htm
+호텔 외관 · https://mediahub.seoul.go.kr/archives/2013504
+저층부 · https://www.hotelscombined.com.au/Hotel/Koreana_Hotel.htm
+광화문광장에서 본 배치 · https://mediahub.seoul.go.kr/archives/2019284
+기사와 의회 자료의 외벽 규격(22 × 60 m)과 매체 제작 규격에 차이가 있습니다. 화면은 정면 20 × 60 m, 측면 1.5 × 60 m의 광고 안내를 기준으로 하며 각 입력은 2304 × 6784 px와 160 × 6784 px입니다. 상단 530 px 시계는 미디어존 이미지를 위한 연출입니다.
+
+참고용 시각화입니다. 외피, 창틀, 입구와 옥상의 세부 형상, 장착 높이, 외함 및 프레임은 사진과 공개 치수에 따른 추정입니다. 실제 설비의 결합 방식이나 비공개 구조를 나타내지 않습니다. 시공 및 실제 송출에는 운영사 규격과 현장 검토가 필요합니다.
+
+
+기존 도시 장면 자료
+
+청계천로 1  ·  CHEONGGYECHEON-RO 1
+서울특별시 종로구 서린동 159-1
+
+이 모형은 공개 자료와 의뢰인이 제공한 사진 및 제작 자료를 바탕으로
+외관과 주변 환경을 재구성한 건축 시각화 작업입니다.
+준공 도면이나 측량 성과로 사용할 수 없습니다. 도로 시설의 위치와 수목, 차량,
+전광판 콘텐츠, 보이지 않는 옥상과 뒷면의 세부 형상은 시각화를 위한 추정 또는 연출입니다.
+전광판에 표시된 물결과 산수는 예시 그래픽입니다. 실제 광고나 전시 일정과 무관합니다.
+
+지도와 좌표
+© OpenStreetMap contributors. Map data available under the Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+이 페이지에서 사용하는 경계와 가공 지리 데이터는 district.json으로 제공합니다.
+출처 표시와 ODbL 조건을 유지해 주세요. 건축물 3D 형상은 자체 작성한 파라메트릭 모델입니다.
+원본 지도 추출 범위는 경도 126.9747~126.98095, 위도 37.5671~37.5719입니다.
+지도의 주요 건물과 차도 중심선에서 좌표를 구했고, 주소점에서 200m 이내에 걸친 건물을 취했습니다.
+지도로 확인되지 않는 높이와 부속물, 도로폭, 노면 표시는 주변 사진에 맞춰 재구성했습니다.
+
+주소와 핵심 건축물
+주소 좌표  https://jusoga.com/b/1111012300101590001017415/서울특별시-종로구-청계천로-1-서린동
+서울특별시 건축물대장 동아일보미디어쎈터  https://openab.seoul.go.kr/build/detail.do?mgmBldrgstPk=1002111735
+서울특별시 건축물대장 일민미술관  https://openab.seoul.go.kr/build/detail.do?mgmBldrgstPk=1002123358
+대한건축사협회 『건축사』 2000년 7월호, 동아미디어센터, 14~24쪽. 특히 18쪽 차양, 22쪽 도면
+https://masilwide.smilecast.co.kr/Image/backissues/V35-375.compressed.pdf#page=19
+한국건축가협회 일민미술관 리노베이션  https://kia.or.kr/m/data/works.php?code=works&idx=15737&page=14&ptype=view
+동아일보 디지털 사이니지 규격  https://image.donga.com/docs/intro/company/down/Digital_Signage.pdf
+일민미술관 외관  https://image.donga.com/docs/intro/company/down/donga_digital_signage_Gwanghwamun.pdf
+건축 외관과 시가지는 이 장면을 위해 작성했습니다. 현장 사진과 항공사진은 외관, 도로, 조명 비교에 사용했습니다.
+
+LUUX 프로젝트 제공 자료
+사이니지의 곡면, 카메라와 UV는 LUUX Signage Baker와 SignagePrevizMaster의 보정 자료를 사용했습니다.
+전광판 배후 구조는 2025년 2월 5일 동아미디어센터 외벽 LED미디어 구축공사 신고용 도면을 참고했습니다.
+구조물의 체결 위치와 단면은 시각화용 근사치입니다. 설치나 제작 검토에는 원도면을 사용하세요.
+보행자는 의뢰인이 제공한 City 및 Disaster 인물의 외형과 텍스처에서 만든 정적 자세를 인스턴싱했습니다.
+웹 파일에 입력 자료의 원본 사진, 지도 영상, 도면, C4D 장면이나 리그는 포함되어 있지 않습니다.
+의뢰인 제공 자산의 권리는 각 권리자에게 있습니다. 공개 서비스에는 사용 권한이 있는 자산만 적용하세요.
+
+위성 사진 확인과 일조
+네이버 지도 위성뷰에서 세종대로 사거리와 광화문광장 남쪽, 우회전 차로, 보행섬 및 횡단보도를 대조했습니다.
+https://map.naver.com/p/search/%EA%B4%91%ED%99%94%EB%AC%B8%EC%97%AD%205%EB%B2%88%EC%B6%9C%EA%B5%AC?c=18.56,0,0,1,dh
+2026년 7월 15일 한국 표준시, 기준 좌표에서 계산한 태양의 기하학적 방위각과 고도를 사용합니다.
+NOAA Solar Calculator  https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF
+일출과 일몰 시각 대조  https://sunrise-sunset.org/kr/seoul/2026
+하늘과 유리의 색, 가로등 및 창문 점등은 현장 사진에 맞춰 연출했으며 실측 광도값이 아닙니다.
+
+공공시설과 조형물
+서울시설공단 청계광장  https://www.sisul.or.kr/open_content/cheonggye/enjoy/guide.jsp?bridge=cheonggye
+서울시설공단 모전교  https://www.sisul.or.kr/open_content/cheonggye/intro/sculpture.jsp?bridge=mojeon
+서울미래유산 세종로 이순신 동상  https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=391
+청계광장 스프링  Claes Oldenburg & Coosje van Bruggen
+모형은 해당 장소의 맥락을 보여 주기 위한 외관 재구성입니다.
+
+소프트웨어와 서체
+Three.js, meshoptimizer, fflate는 MIT 라이선스를 따릅니다.
+Noto Sans KR, Nanum Myeongjo는 SIL Open Font License 1.1을 따릅니다.
+모든 라이선스의 원문은 배포본의 licenses 폴더에 있습니다.

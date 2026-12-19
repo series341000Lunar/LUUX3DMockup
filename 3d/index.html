@@ -86,8 +86,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  <link rel="icon" href="./assets/mark.svg">
  <title>청계천로 1 · 전광판 시점과 서울의 하루</title>
  <style>.map-credits{left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;align-items:center;gap:8px;display:flex;position:fixed}.map-credits .attribution{pointer-events:auto;position:static}.luux-credit{color:#e0e7f4;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;background:#101622ee;border:1px solid #97acc84d;border-radius:7px;align-items:center;gap:8px;padding:6px 10px;font:600 10px/1.1 Arial,sans-serif;display:inline-flex}.luux-credit:before{content:"";background:#9fbaff;border-radius:50%;width:10px;height:10px;-webkit-mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%);mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%)}body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}@media (width<=760px){.luux-credit{letter-spacing:.04em;gap:5px;padding:5px 8px;font-size:9px}.map-credits{right:5px;left:max(6px,env(safe-area-inset-left));gap:5px}.map-credits .attribution{text-align:center;white-space:normal;font-size:9px;line-height:1.1}body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}}@media (width<=365px){.luux-credit{letter-spacing:0;word-spacing:0;padding:5px;font-size:8px}}</style>
-  <script type="module">await window.luuxOfflineReady;await import("./assets/index--VhiCGYy.js")</script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BbHxmD_S.css">
+  <script type="module">await window.luuxOfflineReady;await import("./assets/index-B1UuWBOQ.js")</script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D_kP51ll.css">
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -233,6 +233,12 @@ document.addEventListener('DOMContentLoaded',()=>{
    <p class="note" id="cameraHelp"></p>
    <div class="split-actions"><button id="resetCamera">설정 초기화</button><button id="restoreView">원본 시점 복귀</button></div>
   </aside>
+  <div id="walkBar">
+   <button id="walkToggle" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-4 5-1 4 5h4m-8-5-2 7 5 2 1 5m-6-7-4 7"/></svg><span>1인칭 보행</span></button>
+   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><option value="plaza">동아 · 청계광장</option><option value="gallery">일민미술관</option><option value="lumi">광화문 · LUMI</option><option value="hotel">호텔 · K-VISION</option><option value="bridge">모전교 위</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></select>
+   <span id="walkHint">WASD 이동 · Shift 가속 · 드래그 시선 · L 마우스 잠금 · Esc 종료</span>
+   <button id="walkStick" aria-label="끌어서 걷기"></button>
+  </div>
   <nav class="orbit-tools" aria-label="시점 조작">
    <button id="north" class="compass panel" title="북쪽 정렬" aria-label="북쪽 정렬">
     <svg viewBox="0 0 44 44"><text x="22" y="9" font-weight="760" font-size="9" text-anchor="middle" fill="currentColor">N</text><path d="M22 11 28.3 25.3 22 23 15.7 25.3Z" fill="#eb4f42"/><path d="M22 39 15.7 25.3 22 27.6 28.3 25.3Z" fill="#385069"/></svg>
@@ -269,9 +275,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  const get=id=>document.getElementById(id)
  function activate(next){
   if(!viewer||active===next)return
-  active=next
+  active=next;viewer.setHoverActive(next)
   if(!next){
-   viewer.stopMoving()
+   viewer.stopMoving();viewer.walking(false)
    const s=viewer.settings
    run=s.running;water=s.water
    if(run)viewer.pause()
@@ -296,7 +302,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const clip=get('clip-'+id)
   if(!file){clip?.querySelector('.restore')?.click();return}
   const format=id==='Donga'&&['front75f','back75f'].includes(mode)?mode:'flat'
-  const info=await v.setScreen(id,file,format)
+  const info=await v.setScreen(id,file,format,packet.frames)
   if(!v.groups[id].visible)v.show(id,true)
   const t=v.screens[id].material.map
   if(mode==='wide'){
@@ -307,7 +313,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(id==='Donga')get('mapping').value='auto'
   if(clip){
    const label=clip.querySelector('.file-id')
-   label.textContent=file.name+' · '+info.width+' × '+info.height
+   label.textContent=file.name+(packet.frames?' · '+packet.frames.length+'장 (첫 장 미리보기)':'')+' · '+info.width+' × '+info.height
    label.title=label.textContent
    const play=clip.querySelector('.play')
    play.hidden=!info.isMovie;play.textContent='일시정지'
@@ -326,6 +332,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     return
    }
    if(data.action==='active')return activate(!!data.show)
+   if(data.ticket){
+    tail=tail.then(async()=>{
+     const {ticket,action}=data
+     try{
+      const value=viewer.film(action,data)
+      port.postMessage({ticket,value},action==='frame'?[value]:[])
+     }catch(e){port.postMessage({ticket,error:e.message})}
+    })
+    return
+   }
    tail=tail.then(()=>request(data)).catch(err=>port.postMessage({type:'failed',reason:err.message}))
   }
   let last=''

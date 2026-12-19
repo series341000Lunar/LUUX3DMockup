@@ -24,7 +24,9 @@ if(mode==='--self-test'){
 const start=Date.now()
 mkdirSync(dir,{recursive:true})
 const reportDir=mkdtempSync(join(dir,'run-'))
-const summary={mode,staged,target,retryOf,retryIds,pid:process.pid,node:process.version,
+const edition=selection.retryEdition||process.env.LUUX_EDITION||'event'
+assert(['event','regular'].includes(edition),'LUUX_EDITION must be event or regular')
+const summary={edition,mode,staged,target,retryOf,retryIds,pid:process.pid,node:process.version,
   started:new Date().toISOString(),plan,checks:[],status:'RUNNING'}
 const journal=(event,id)=>appendFileSync(join(reportDir,'progress.jsonl'),JSON.stringify({at:new Date().toISOString(),event,id})+'\n')
 const record=()=>writeFileSync(join(reportDir,'summary.json'),JSON.stringify(summary,null,2)+'\n')
@@ -48,7 +50,7 @@ function check(id,fn){
   return row.status==='PASS'
 }
 function run(id,cwd,script,...argv){
-  const res=spawnSync(process.execPath,[script,...argv],{cwd,encoding:'utf8',windowsHide:true,timeout:300000,maxBuffer:8*1024**2})
+  const res=spawnSync(process.execPath,[script,...argv],{cwd,env:{...process.env,LUUX_EDITION:edition},encoding:'utf8',windowsHide:true,timeout:300000,maxBuffer:8*1024**2})
   const log=(res.stdout||'')+(res.stderr||'')
   appendFileSync(join(reportDir,id+'.log'),[script,...argv].join(' ')+'\n'+log+'\n')
   if(res.error)throw res.error
@@ -60,7 +62,7 @@ function run(id,cwd,script,...argv){
 const scratch=resolve('source/.work')
 mkdirSync(scratch,{recursive:true})
 const tmp=mkdtempSync(join(scratch,'verify-'))
-const src=join(tmp,'source')
+let src=join(tmp,'source')
 function copy(path,dest){
   mkdirSync(dirname(dest),{recursive:true});copyFileSync(path,dest)
 }
@@ -89,7 +91,11 @@ function verify(){
     return stats
   })
   if(!built)return
-  check('release',()=>checkRelease(tmp))
+  if(!check('release',()=>{
+    const report=checkRelease(tmp)
+    if(edition==='event'&&report.event)src=join(tmp,'event/source')
+    return report
+  }))return
   for(const [id,script,...argv] of suites){
     check(id,()=>run(id,src,'tools/'+script,...argv))
   }
@@ -100,14 +106,14 @@ function verify(){
     return current.fingerprint
   })
 }
-console.log('LUUX verification · '+reportDir)
+console.log('LUUX verification · '+edition+' · '+reportDir)
 if(retryOf)console.log('Retry '+retryOf+' · '+retryIds.join(', '))
 if(target)console.log(mode+' '+target+' · '+suites.map(([id])=>id).join(', '))
 try{
   verify()
   const checks=join(src,'checks')
   if(existsSync(checks))for(const name of paths(checks)){
-    if(/(\.json|fail(ed|ure)?\.png|\/camera\.png)$/.test(name))copy(join(checks,name),join(reportDir,'evidence',name))
+    if(/(\.json|video\/(city|legacy)\.mp4|fail(ed|ure)?\.png|\/(?:camera|walk-[a-z]+)\.png)$/.test(name))copy(join(checks,name),join(reportDir,'evidence',name))
   }
   summary.status=summary.checks.length===plan.length&&summary.checks.every(row=>row.status==='PASS')?'PASS':'FAIL'
 }catch(err){

@@ -353,3 +353,18 @@ body[data-page=legacy] #shots{padding-bottom:12px}
 }
 
 
+
+body[data-page=home] #filmOpen{display:none}
+#filmOpen{width:auto;background:#254786;color:white;padding:0 12px}
+#movie{width:min(390px,94vw);margin:auto 14px auto auto}
+#movie::backdrop{background:transparent;backdrop-filter:none}
+#movie fieldset{border:0;display:grid;gap:10px;padding:14px 20px;margin:0}
+#movie label{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+#movie label:last-of-type{justify-content:start;gap:7px}
+#movie p,#filmStatus{color:#c2cbde;font-size:12px;overflow-wrap:anywhere}
+#movie input[type=number]{width:84px}
+#movie select{width:185px}
+#movie progress{margin:0 20px;width:calc(100% - 40px)}
+#filmStatus,#filmCancel{margin:8px 20px 16px}
+#filmMask{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;outline:1px solid #7df8ed;box-shadow:0 0 0 300vmax #030810aa}
+@media(max-width:650px){#filmOpen{padding:0 5px;font-size:11px}}

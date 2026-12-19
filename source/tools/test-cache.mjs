@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 const live=process.argv.includes('--live')
 const root=resolve('dist')
-const prefix='/LUUX3DMockup/'
+const prefix='/LUUX3DMockup/'+(live&&process.env.LUUX_EDITION==='regular'?'regular/':'')
 const sha=data=>createHash('sha256').update(data).digest('hex')
 const serverLog=[],workerLog=[],pageErrors=[]
 let change=false,blocked=false
@@ -63,7 +63,7 @@ async function city(){
  if(await p.evaluate(()=>luuxStudio.mode!=='city'))await p.click('button[data-go=city]:visible')
  await p.waitForFunction(()=>luuxStudio.cityReady,null,{timeout:120000})
  const f=p.frames()[1]
- assert.equal(await f.evaluate(()=>seoul200.count),17659169)
+ assert.equal(await f.evaluate(()=>seoul200.count),process.env.LUUX_EDITION==='event'?18180193:17659169)
  await credit(f)
  await f.locator('[data-day=night]').click()
  assert.ok(await f.evaluate(()=>seoul200.settings.night))

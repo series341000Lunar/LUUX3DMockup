@@ -80,7 +80,7 @@ function previous(dir,requested){
       try{process.kill(report.pid,0)}catch(e){if(e.code==='ESRCH')running=false}
       requirePlan(!running,'Verification process is still active')
     }
-    return {retryOf:run,retryIds:retryIds(report)}
+    return {retryOf:run,retryIds:retryIds(report),retryEdition:report.edition}
   }catch(e){throw Error(path+': '+e.message)}
 }
 

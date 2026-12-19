@@ -5,19 +5,22 @@ export const browserChecks = [
   ['camera-41', 'camera-views.mjs'],
   ['orbit', 'camera-check.mjs', 'studio-web-v5'],
   ['flight', 'wasd-check.mjs', 'studio-web-wasd'],
+  ['walk','walk-check.mjs'],
   ['led', 'avenue-check.mjs', 'studio-web-avenue'],
   ['anamorphic', 'check-anamorphic.mjs'],
   ['mobile', 'camera-check.mjs', 'studio-offline-mobile-v5'],
   ['offline', 'test.mjs', 'offline', 'all'],
   ['offline-flight', 'wasd-check.mjs', 'studio-offline-wasd'],
-  ['cache', 'test-cache.mjs']
+  ['cache', 'test-cache.mjs'],
+  ['video','video-check.mjs']
 ]
 export const preflight = ['code','assets','coordinates','rebuild','release']
 // Overlap is deliberate. Selection always follows browserChecks registration order.
 export const integrations = {
-  camera: ['camera-41','orbit','flight','anamorphic','mobile','offline-flight'],
+  camera: ['camera-41','orbit','flight','walk','anamorphic','mobile','offline-flight'],
   legacy: ['legacy','night','offline'],
   signage: ['legacy','night','led','anamorphic'],
+  video: ['video'],
   delivery: ['mobile','offline','offline-flight','cache']
 }
 export const publishedDirs = ['3d','art','full','licenses','maps','photos','thumb']

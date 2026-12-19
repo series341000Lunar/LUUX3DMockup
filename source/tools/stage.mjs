@@ -10,7 +10,7 @@ export async function stage(mode='web',W=1580,H=960,query='?view=lumi&water=0'){
  const root='.'
  const server=offline||live?null:await preview({root:resolve(root||'.'),configFile:false,preview:{host:'127.0.0.1',port:5203,strictPort:false}})
  if(offline&&!sub)throw Error('Offline tests use studio-offline mode')
- const url=live?'https://series341000lunar.github.io/LUUX3DMockup/':offline?pathToFileURL(resolve('LUUX_Studio.html')).href:server.resolvedUrls.local[0]+(sub?'':'3d/index.html')
+ const url=live?'https://series341000lunar.github.io/LUUX3DMockup/'+(process.env.LUUX_EDITION==='regular'?'regular/':''):offline?pathToFileURL(resolve('LUUX_Studio.html')).href:server.resolvedUrls.local[0]+(sub?'':'3d/index.html')
  const exe=process.env.CHROME||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
  const b=await chromium.launch({executablePath:exe,headless:true,args:['--enable-webgl','--enable-gpu','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--use-angle=d3d11']})
  const p=await b.newPage({viewport:m?{width:390,height:844}:{width:W,height:H},deviceScaleFactor:m?2:1,hasTouch:m,isMobile:m,acceptDownloads:true})

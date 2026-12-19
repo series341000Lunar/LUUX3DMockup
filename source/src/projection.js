@@ -150,8 +150,9 @@ export function compose(canvas,plate,map,slots,view,options={}){
  const ctx=canvas.getContext('2d',{alpha:true,willReadFrequently:true})
  if(!ctx)throw Error('이미지 저장 메모리가 부족합니다. 출력 크기를 줄여 주세요.')
  ctx.clearRect(0,0,w,h)
- const X=(.5-view.zoom/2+view.panX)*w,Y=(.5-view.zoom/2+view.panY)*h
- const wide=w*view.zoom,tall=h*view.zoom
+ const W0=options.crop?Math.max(w,h*1.5):w,H0=options.crop?W0/1.5:h
+ const X=w/2+(view.panX-view.zoom/2)*W0,Y=h/2+(view.panY-view.zoom/2)*H0
+ const wide=W0*view.zoom,tall=H0*view.zoom
  ctx.imageSmoothingQuality='high';ctx.imageSmoothingEnabled=true
  if(!transparent&&plate){
   const W=plate.naturalWidth||plate.width,H=plate.naturalHeight||plate.height

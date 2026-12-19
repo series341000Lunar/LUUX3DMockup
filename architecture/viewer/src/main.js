@@ -1,3 +1,4 @@
+import {sequence} from './sequence.js';
 import './style.css';
 import {mount,VIEWS,SCREENS,LAYERS,TIME,FORMATS,rigs,AVENUE,COMMERCIAL_SCREENS} from './seoul.js';
 import {hhmm,EVENTS} from './solar.js';
@@ -106,7 +107,7 @@ function buttons(){
   const png=def.grid+'-grid.png'
   const controls=def.grid?'<div class="boardTools"><button class="look">시점 보기</button><button class="pattern" aria-pressed="false">격자 보기</button><a download="'+png+'" href="'+asset('assets/guides/'+png)+'">가이드 ↓</a></div>':'';
   const size=SCREENS[id].size.map(x=>x.toLocaleString('ko-KR')).join(' × ');
-  return '<section class="clip" id="clip-'+id+'"><h3>'+name+'</h3><span class="small">'+size+' px</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.avif,.mov,.m4v" aria-label="'+name+' 파일"><div class="media-row"><button class="fileAction"><i data-icon="file"></i>파일 선택</button><button class="play" hidden>일시정지</button><button class="restore">초기화</button></div><div class="file-id"></div>'+controls+'</section>';
+  return '<section class="clip" id="clip-'+id+'"><h3>'+name+'</h3><span class="small">'+size+' px</span><input multiple type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.avif,.mov,.m4v" aria-label="'+name+' 파일"><div class="media-row"><button class="fileAction"><i data-icon="file"></i>파일 선택</button><button class="play" hidden>일시정지</button><button class="restore">초기화</button></div><div class="file-id"></div>'+controls+'</section>';
  }).join('');
  for(const node of list('i[data-icon]'))node.innerHTML=icon(node.dataset.icon);
  if(offline){
@@ -195,12 +196,14 @@ function mediaEvents(key){
  const q=s=>area.querySelector(s),input=q('input'),play=q('.play'),fileButton=q('.fileAction'),label=q('.file-id'),reset=q('.restore');
  fileButton.onclick=()=>input.click();
  input.onchange=async()=>{
-  const file=input.files[0];if(!file)return;
+  let file=input.files[0];if(!file)return;
   fileButton.disabled=reset.disabled=play.disabled=true;
   try{
+   const frames=sequence(input.files)
+   if(frames)file=frames[0]
    const mode=key==='Donga'?byId('mapping').value:key==='Koreana'?byId('zone').value:'auto';
-   const {width,height,isMovie,format}=await api.setScreen(key,file,mode);
-   label.textContent=file.name+' · '+width+' × '+height;
+   const {width,height,isMovie,format}=await api.setScreen(key,file,mode,frames);
+   label.textContent=file.name+(frames?' · '+frames.length+'장 (첫 장 미리보기)':'')+' · '+width+' × '+height;
    label.title=label.textContent;
    play.hidden=!isMovie;play.textContent='일시정지';
    input.value='';
@@ -238,7 +241,10 @@ function frameGate(dimensions,rig){
  byId('frameInfo').textContent=rig.label+'    /    '+(rig.gate[0]>100?rig.gate.join(' × '):'3 : 2')+'    /    '+rig.fov+'°';
  byId('frameInfo').hidden=embed||byId('interface').hidden
 }
-function changed({visible,night,outline,current,water,white,boards,moved,clock,running,seconds,repeat,format,guide,panel,contextWhite,lowTrees,reflections,eyeLevel,shell,kMedia}){
+function changed({walking,visible,night,outline,current,water,white,boards,moved,clock,running,seconds,repeat,format,guide,panel,contextWhite,lowTrees,reflections,eyeLevel,shell,kMedia}){
+ document.body.classList.toggle('walking',!!walking);
+ byId('walkToggle').setAttribute('aria-pressed',String(!!walking));
+ byId('walkToggle').querySelector('span').textContent=walking?'보행 종료':'1인칭 보행';
  document.body.classList.toggle('night',night);
  clockUpdate(clock);
  byId('simple').checked=contextWhite;byId('lowTrees').checked=lowTrees;
@@ -283,10 +289,22 @@ function syncCamera(){
  update('verticalFov',api.camera.fov,Number(api.camera.fov.toFixed(1))+'°');
  byId('verticalFov').disabled=!!rig;
  byId('freeCamera').hidden=!rig;
- byId('cameraMode').textContent=rig?rig.label+' · 보정':api.moved?'자유 시점':VIEWS[api.current].label;
+ byId('cameraMode').textContent=api.settings.walking?'1인칭 보행 · 1.65 m':rig?rig.label+' · 보정':api.moved?'자유 시점':VIEWS[api.current].label;
  byId('cameraHelp').textContent=rig?'보정 구도와 PNG 출력을 유지하려면 이 시점에 머무르세요. 자유 시점에서 화각을 바꿀 수 있습니다.':picked?'선택한 표면을 중심으로 회전합니다. 확대하거나 축소하면 설정 거리 '+api.settings.orbitDistance+' m로 돌아갑니다.':'거리가 짧을수록 제자리에서 회전합니다. 표면을 더블클릭하면 그 지점을 중심으로 회전합니다.'
 }
 function connect(){
+ const pad=byId('walkStick');
+ byId('walkTo').onchange=e=>{api.walkTo(e.target.value);e.target.value=''};
+ byId('walkToggle').onclick=()=>{toggle(null);api.walking(!api.settings.walking)};
+ pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);pad.onpointermove(e)};
+ pad.onpointermove=e=>{
+  if(!pad.hasPointerCapture(e.pointerId))return;
+  const b=pad.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+  const scale=Math.max(30,Math.hypot(x,y));
+  pad.style.setProperty('--x',x*28/scale+'px');pad.style.setProperty('--y',y*28/scale+'px');
+  api.stick(x/scale,-y/scale)
+ };
+ pad.onlostpointercapture=()=>{pad.removeAttribute('style');api.stick(0,0)};
  const btn=id=>byId(id);
  for(const b of list('[data-view]'))b.onclick=()=>{
   chooseView(b.dataset.view);

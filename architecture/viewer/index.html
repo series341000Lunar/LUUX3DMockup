@@ -166,6 +166,12 @@
    <p class="note" id="cameraHelp"></p>
    <div class="split-actions"><button id="resetCamera">설정 초기화</button><button id="restoreView">원본 시점 복귀</button></div>
   </aside>
+  <div id="walkBar">
+   <button id="walkToggle" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-4 5-1 4 5h4m-8-5-2 7 5 2 1 5m-6-7-4 7"/></svg><span>1인칭 보행</span></button>
+   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><option value="plaza">동아 · 청계광장</option><option value="gallery">일민미술관</option><option value="lumi">광화문 · LUMI</option><option value="hotel">호텔 · K-VISION</option><option value="bridge">모전교 위</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></select>
+   <span id="walkHint">WASD 이동 · Shift 가속 · 드래그 시선 · L 마우스 잠금 · Esc 종료</span>
+   <button id="walkStick" aria-label="끌어서 걷기"></button>
+  </div>
   <nav class="orbit-tools" aria-label="시점 조작">
    <button id="north" class="compass panel" title="북쪽 정렬" aria-label="북쪽 정렬">
     <svg viewBox="0 0 44 44"><text x="22" y="9" font-weight="760" font-size="9" text-anchor="middle" fill="currentColor">N</text><path d="M22 11 28.3 25.3 22 23 15.7 25.3Z" fill="#eb4f42"/><path d="M22 39 15.7 25.3 22 27.6 28.3 25.3Z" fill="#385069"/></svg>

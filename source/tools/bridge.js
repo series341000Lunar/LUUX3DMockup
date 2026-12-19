@@ -8,7 +8,7 @@
   if(!viewer||active===next)return
   active=next
   if(!next){
-   viewer.stopMoving()
+   viewer.stopMoving();viewer.walking(false)
    const s=viewer.settings
    run=s.running;water=s.water
    if(run)viewer.pause()
@@ -33,7 +33,7 @@
   const clip=get('clip-'+id)
   if(!file){clip?.querySelector('.restore')?.click();return}
   const format=id==='Donga'&&['front75f','back75f'].includes(mode)?mode:'flat'
-  const info=await v.setScreen(id,file,format)
+  const info=await v.setScreen(id,file,format,packet.frames)
   if(!v.groups[id].visible)v.show(id,true)
   const t=v.screens[id].material.map
   if(mode==='wide'){
@@ -44,7 +44,7 @@
   if(id==='Donga')get('mapping').value='auto'
   if(clip){
    const label=clip.querySelector('.file-id')
-   label.textContent=file.name+' · '+info.width+' × '+info.height
+   label.textContent=file.name+(packet.frames?' · '+packet.frames.length+'장 (첫 장 미리보기)':'')+' · '+info.width+' × '+info.height
    label.title=label.textContent
    const play=clip.querySelector('.play')
    play.hidden=!info.isMovie;play.textContent='일시정지'
@@ -63,6 +63,16 @@
     return
    }
    if(data.action==='active')return activate(!!data.show)
+   if(data.ticket){
+    tail=tail.then(async()=>{
+     const {ticket,action}=data
+     try{
+      const value=viewer.film(action,data)
+      port.postMessage({ticket,value},action==='frame'?[value]:[])
+     }catch(e){port.postMessage({ticket,error:e.message})}
+    })
+    return
+   }
    tail=tail.then(()=>request(data)).catch(err=>port.postMessage({type:'failed',reason:err.message}))
   }
   let last=''

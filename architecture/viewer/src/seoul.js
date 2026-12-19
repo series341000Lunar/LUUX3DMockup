@@ -1,3 +1,4 @@
+import {buildWalkMap} from './walk-map.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -296,6 +297,7 @@ export async function mount(container,options={}){
   for(const fn of listeners)fn(status)
  }
  let frame=0,dirty=true,ended=false,playing=false,lastStill=0;
+ let session=null,ratio=0;
  let timeline=null,pausedAt=0;
  const requestDraw=()=>{
   dirty=true;
@@ -341,7 +343,7 @@ export async function mount(container,options={}){
    camera.up.set(0,1,0).projectOnPlane(right).normalize();
    clipOrigin={eye:camera.position.clone(),near,rig:true};
   }
-  if(!nativePrint)options.gate?.(frustum,r);
+  guideFrame();if(!nativePrint)options.gate?.(frustum,r);
   lighting.height(camera.position.y);
   renderer.render(scene,camera);
   options.camera?.(camera,controls.target);
@@ -350,18 +352,94 @@ export async function mount(container,options={}){
  // frames moves the camera, without relying on the keyboard repeat rate.
  const held=new Set();
  let lastMove=0,startMove=0,fast=false;
+ let terrain,foot=null,backup,drag=null,locked=false,stickX=0,stickY=0;
+ function walking(on){
+  if(session||!!foot===on)return;
+  stopMoving();
+  if(on){
+   terrain??=buildWalkMap(groups);
+   // Start on the red cycle lane just past the lamp, keeping the Sweet Spot target.
+   const sweet=rigs.mockSweet;
+   foot=terrain.spawn({x:-84.25,y:0,z:110});
+   if(!foot)return;
+   const dir=V(...sweet.target);
+   backup={eye:camera.position.clone(),q:camera.quaternion.clone(),up:camera.up.clone(),target:controls.target.clone(),
+    fov:camera.fov,moved:moved||!!motion,clipOrigin,hidden:['Ground','Stream'].filter(id=>groups[id]&&!settings.visible[id])};
+   stopInertia();motion=null;moved=true;clipOrigin=null;controls.enabled=false;
+   camera.up.set(0,1,0);camera.fov=sweet.fov;camera.updateProjectionMatrix();
+   camera.position.set(foot.x,foot.h+1.65,foot.z);
+   dir.sub(camera.position).normalize();
+   camera.rotation.set(Math.asin(clamp(dir.y,-.65,.65)),Math.atan2(-dir.x,-dir.z),0,'YXZ');retarget();
+   if(backup.hidden.length)show(backup.hidden,true);
+   canvas.focus()
+  }else{
+   if(document.pointerLockElement===canvas)document.exitPointerLock();
+   foot=null;controls.enabled=true;
+   camera.up.copy(backup.up);camera.position.copy(backup.eye);camera.quaternion.copy(backup.q);
+   controls.target.copy(backup.target);camera.fov=backup.fov;camera.updateProjectionMatrix();
+   moved=backup.moved;clipOrigin=backup.clipOrigin;
+   if(backup.hidden.length)show(backup.hidden,false)
+  }
+  settings.walking=!!foot;requestDraw();notify()
+ }
+ function walkTo(id){
+  if(!foot||session)return;
+  const points={
+   plaza:[-24,26,-6,41,0],gallery:[-85,-51,-22,30,-44],
+   lumi:[-80,-105,-124,20,-125],hotel:[-39,72,-98,40,110],
+   bridge:[122,38,99,0,36],creek:[108,29.9,128,-1,31,-2],
+   ramp:[15.8,39.58,66,-2,42.5],stairs:[72.54,26.62,86,-3,27.43]
+  };
+  if(!Object.hasOwn(points,id))return;
+  const [x,z,tx,ty,tz,y=2]=points[id],next=terrain.spawn({x,y,z});
+  if(!next)return;
+  stopMoving();foot=next;
+  camera.position.set(foot.x,foot.h+1.65,foot.z);
+  camera.fov=64;camera.updateProjectionMatrix();
+  camera.lookAt(tx,ty,tz);retarget();canvas.focus();requestDraw()
+ }
+ function stick(x,y){
+  if(!foot||session)return;
+  const now=performance.now();
+  walk(now);lastMove=now;stickX=x;stickY=y;requestDraw()
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  if(!foot||session||drag)return;
+  canvas.focus();canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+ },{signal});
+ canvas.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null},{signal});
+ document.addEventListener('pointerlockchange',()=>{
+  const was=locked;locked=document.pointerLockElement===canvas;
+  if(locked&&(!foot||session))document.exitPointerLock();
+  if(was&&!locked)stopMoving()
+ },{signal});
+ canvas.addEventListener('pointermove',e=>{
+  if(!foot||session||(!locked&&drag?.id!==e.pointerId))return;
+  const dx=locked?e.movementX:e.clientX-drag.x,dy=locked?e.movementY:e.clientY-drag.y;
+  if(drag){drag.x=e.clientX;drag.y=e.clientY}
+  const k=settings.rotationSpeed*(e.pointerType==='touch'?.005:.003);
+  camera.rotation.y-=dx*k;camera.rotation.x=clamp(camera.rotation.x-dy*k,-1.48,1.48);
+  retarget();requestDraw()
+ },{signal});
  function stopMoving(){
+  drag=null;stickX=stickY=0;
   held.clear();fast=false
  }
  function walk(now){
-  if(!held.size)return;
+  if(session||(!held.size&&!stickX&&!stickY))return;
   const dt=clamp((now-lastMove)/1000,0,.25);
   lastMove=now;
-  const forward=Number(held.has('KeyW'))-Number(held.has('KeyS'));
-  const right=Number(held.has('KeyD'))-Number(held.has('KeyA'));
+  const forward=Number(held.has('KeyW'))-Number(held.has('KeyS'))+stickY;
+  const right=Number(held.has('KeyD'))-Number(held.has('KeyA'))+stickX;
   const up=Number(held.has('KeyE'))-Number(held.has('KeyQ'));
   if(!dt||(!forward&&!right&&!up))return;
   const dir=camera.getWorldDirection(V());
+  if(foot){
+   dir.y=0;dir.normalize();
+   const delta=V(dir.x*forward-dir.z*right,0,dir.z*forward+dir.x*right).clampLength(0,1).multiplyScalar(dt*(fast?9.6:4.8));
+   terrain.advance(foot,delta.x,delta.z);
+   camera.position.set(foot.x,foot.h+1.65,foot.z);retarget();dirty=true;return
+  }
   const lateral=V(-dir.z,0,dir.x);
   if(lateral.lengthSq()<1e-16)lateral.set(1,0,0);
   const offset=dir.multiplyScalar(forward).addScaledVector(lateral.normalize(),right);
@@ -374,11 +452,18 @@ export async function mount(container,options={}){
  }
  function moveKey(event){
   const {code,type,target}=event;
+  if(session)return false;
+  if(foot&&code==='Escape'&&type==='keydown'){walking(false);return true}
+  if(foot&&(code==='KeyQ'||code==='KeyE'))return true;
   if(ended||!online||document.hidden||event.metaKey||event.altKey||event.ctrlKey||
     target?.isContentEditable||target?.closest?.('input,select,textarea,[role="textbox"]')){
    stopMoving();return false
   }
   const now=performance.now();
+  if(foot&&code==='KeyL'&&type==='keydown'&&!event.repeat){
+   try{canvas.requestPointerLock?.()?.catch(()=>{})}catch{}
+   return true
+  }
   if(code==='ShiftLeft'||code==='ShiftRight'){
    walk(now);fast=event.shiftKey;return false
   }
@@ -391,7 +476,7 @@ export async function mount(container,options={}){
   if(type!=='keydown'||event.defaultPrevented)return false;
   if(event.repeat||held.has(code))return held.has(code);
   if(!held.size){
-   stopInertia();manual();
+   if(!foot){stopInertia();manual()}
    lastMove=startMove=now
   }else walk(now);
   fast=event.shiftKey;
@@ -399,7 +484,7 @@ export async function mount(container,options={}){
  }
  function draw(now){
   frame=0;
-  if(ended||document.hidden)return;
+  if(ended||document.hidden||session)return;
   if(timeline){
    const dt=Math.max(0,now-timeline.start)/1000;
    let t=timeline.offset+dt/settings.seconds;
@@ -426,14 +511,14 @@ export async function mount(container,options={}){
    dirty=true
   }
   walk(performance.now());
-  const changed=activeRig()?false:controls.update();
+  const changed=foot||activeRig()?false:controls.update();
   const streamVisible=settings.water&&settings.visible.Stream&&
     (current==='creek'||current==='bridge'||(camera.position.x>10&&camera.position.y<36&&Math.abs(camera.position.z-34)<54));
   if(dirty||changed||playing||(streamVisible&&now-lastStill>=37)){
    if(settings.water)materials.time.value=now*.001;
    render();dirty=false;lastStill=now
   }
-  if((held.size||timeline||motion||changed||playing||streamVisible)&&!frame)frame=requestAnimationFrame(draw)
+  if((held.size||stickX||stickY||timeline||motion||changed||playing||streamVisible)&&!frame)frame=requestAnimationFrame(draw)
  }
  function go(p,duration=910){
   stopMoving();
@@ -448,6 +533,8 @@ export async function mount(container,options={}){
  }
  function view(key,animate=true){
   if(!Object.hasOwn(VIEWS,key))return;
+  if(session)return;
+  if(foot)walking(false);
   const site=VIEWS[key].site;
   if(site&&!settings.visible[site]&&groups[site])show(site,true);
   const wasRig=!!activeRig();
@@ -485,6 +572,7 @@ export async function mount(container,options={}){
   }
  }
  function zoom(factor){
+  if(foot||session)return;
   manual();stopInertia();
   retarget();
   const shift=controls.target.clone().sub(camera.position).multiplyScalar(1-factor);
@@ -492,6 +580,7 @@ export async function mount(container,options={}){
   go({eye,target,fov:camera.fov},275)
  }
  function north(){
+  if(foot||session)return;
   stopInertia();
   const target=controls.target.clone(),dist=camera.position.distanceTo(target);
   const eye=target.clone().add(V(0,dist*.856,dist*.517));
@@ -503,7 +592,7 @@ export async function mount(container,options={}){
   requestDraw();
   clearTimeout(queued);
   queued=setTimeout(()=>{
-   if(ended)return;
+   if(ended||session)return;
    materials.capture(!!groups.City?.visible);requestDraw();
   },105)
  }
@@ -572,6 +661,7 @@ export async function mount(container,options={}){
   requestDraw();notify()
  }
  function show(keys,on){
+  if(foot&&!on&&[keys].flat().some(id=>id==='Ground'||id==='Stream'))walking(false);
   for(const id of (Array.isArray(keys)?keys:[keys])){
    if(!groups[id])continue;
    groups[id].visible=!!on;
@@ -597,6 +687,7 @@ export async function mount(container,options={}){
  }
  const ray=new T.Raycaster();
  function focus(event){
+  if(foot||session)return;
   const b=canvas.getBoundingClientRect();
   ray.setFromCamera(new T.Vector2((event.clientX-b.left)/b.width*2-1,1-(event.clientY-b.top)/b.height*2),camera);
   ray.near=camera.near/ray.ray.direction.dot(camera.getWorldDirection(V()));
@@ -628,6 +719,7 @@ export async function mount(container,options={}){
  document.addEventListener('focusin',e=>{if(e.target!==canvas)stopMoving()},{signal});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMoving();else requestDraw()},{signal});
  const observer=new ResizeObserver(()=>{
+  if(session)return;
   resize();
   if(!motion&&!moved)setStart();
   requestDraw();
@@ -671,13 +763,13 @@ export async function mount(container,options={}){
   if(id==='Koreana'){settings.kMedia=false;hotel.mode(false,settings.time)}
   m.map=screens[id].original;m.needsUpdate=true;mediaState();notify()
  }
- async function setScreen(id,file,mode='auto'){
+ async function setScreen(id,file,mode='auto',frames=null){
   if(!screens[id])throw Error('전광판이 없습니다.');
   if(mode!=='auto'&&!(id==='Koreana'&&mode==='media')&&!Object.hasOwn(FORMATS,mode))throw Error('Unknown source format');
   if(!file)return clearScreen(id);
   const isMovie=file.type.startsWith('video/')||/\.(webm|mp4|m4v|mov)$/i.test(file.name);
   if(!isMovie&&!/\.(png|jpe?g|webp|avif)$/i.test(file.name))throw Error('JPG, PNG, WebP 또는 브라우저에서 재생할 수 있는 영상을 선택해 주세요.');
-  const url=URL.createObjectURL(file),entry={url};
+  const url=URL.createObjectURL(file),entry={url,file,frames};
   try{
    let width,height;
    if(isMovie){
@@ -731,6 +823,76 @@ export async function mount(container,options={}){
   mediaState();return !m.paused
  }
  let exporting=false;
+ const mask=document.createElement('div')
+ mask.id='renderMask';mask.hidden=true;container.appendChild(mask)
+ function crop(){
+  const w=container.clientWidth,h=container.clientHeight
+  const rig=activeRig(),gate=rig?gateProjection(rig):{width:w,height:h}
+  const height=Math.min(gate.height,gate.width/ratio),width=height*ratio
+  return {width,height,x:w/width,y:h/height}
+ }
+ function guideFrame(){
+  mask.hidden=!ratio
+  container.classList.toggle('framed',!!ratio)
+  if(ratio){
+   const {width,height}=crop()
+   mask.style.width=width+'px';mask.style.height=height+'px'
+  }
+ }
+ function film(action,{aspect,w,h,images}){
+  if(action==='guide'){ratio=aspect;guideFrame();return}
+  if(action==='begin'){
+   if(session||exporting||motion||document.querySelector('.fileAction:disabled'))throw Error('시점 이동이나 파일 준비가 끝난 뒤 시작하세요.')
+   if(renderer.getContext().isContextLost()||Math.max(w,h)>renderer.capabilities.maxTextureSize)throw Error('3D 출력 크기를 줄여 주세요.')
+   stopMoving();if(document.pointerLockElement===canvas)document.exitPointerLock();render()
+   const eye=camera.clone(),{x,y}=crop()
+   eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(x,y,1))
+   eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
+   session={eye,playing:[],maps:new Map(),start:performance.now()}
+   controls.enabled=false
+   const inputs=[]
+   for(const [id,e] of Object.entries(display)){
+    if(e.video&&!e.video.paused){e.video.pause();session.playing.push(e.video)}
+    if(!(e.video||e.frames)||screens[id].material.map!==e.texture)continue
+    inputs.push({id,file:e.file,frames:e.frames})
+    session.maps.set(id,e.texture)
+   }
+   renderer.setPixelRatio(1);renderer.setSize(w,h,false)
+   return inputs
+  }
+  if(action==='end'&&session){
+   for(const [id,map] of session.maps){
+    const m=screens[id].material
+    if(m.map!==map)m.map.dispose()
+    m.map=map;m.needsUpdate=true
+   }
+   if(timeline)timeline.start+=performance.now()-session.start
+   for(const v of session.playing)v.play().catch(()=>{})
+   session=null;controls.enabled=!foot;resize();recapture();return
+  }
+  if(action==='frame'&&session){
+   try{
+    for(const [id,img] of images){
+     const m=screens[id].material,old=session.maps.get(id)
+     if(m.map===old){
+      const t=new T.Texture()
+      t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.flipY=false;t.colorSpace=T.SRGBColorSpace
+      m.map=t;m.needsUpdate=true
+     }
+     m.map.image=img;m.map.needsUpdate=true
+    }
+    renderer.render(scene,session.eye)
+    const gl=renderer.getContext()
+    if(gl.isContextLost()||gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)throw Error('GPU 출력 실패 · 크기를 줄여 주세요.')
+    const surface=new OffscreenCanvas(w,h),ctx=surface.getContext('2d')
+    ctx.drawImage(canvas,0,0)
+    const size=Math.max(8,Math.min(w/32,Math.round(Math.min(w,h)*.018)))
+    ctx.font=size+'px Arial';ctx.textAlign='right';ctx.fillStyle='white';ctx.shadowColor='#031125';ctx.shadowBlur=4
+    ctx.fillText('© OpenStreetMap contributors · openstreetmap.org/copyright',w-size,h-size,w-size*2)
+    return surface.transferToImageBitmap()
+   }finally{for(const [,img] of images)img.close()}
+  }
+ }
  async function masterPNG(){
   if(exporting)throw Error('전개도를 저장하는 중입니다.');
   exporting=true;
@@ -782,7 +944,7 @@ export async function mount(container,options={}){
  render();await next();
  online=true;options.progress?.(1,'Ready');notify();requestDraw();
  if(options.autoplay)play();
- return {renderer,scene,camera,controls,groups,screens,settings,view,moveKey,stopMoving,zoom,north,orbitDistance,rotationSpeed,verticalFov,resetCamera,freeCamera:manual,show,radius,water,white,boards,setNight,setScreen,clearScreen,toggleMovie,png,dispose,requestDraw,
+ return {walking,walkTo,stick,get terrain(){return terrain},film,renderer,scene,camera,controls,groups,screens,settings,view,moveKey,stopMoving,zoom,north,orbitDistance,rotationSpeed,verticalFov,resetCamera,freeCamera:manual,show,radius,water,white,boards,setNight,setScreen,clearScreen,toggleMovie,png,dispose,requestDraw,
   setTime,play,pause,repeat,duration,monochrome,lowTrees,reflections,eyeLevel,face,format,guide,masterPNG,context,mapping,kMedia,housing,grid,hasGrid:id=>patterns.has(id),
   get solar(){return lighting.clock},get activeRig(){return activeRig()},get sun(){return lighting.sun},
   onChange(fn){listeners.add(fn);notify();return ()=>listeners.delete(fn)},

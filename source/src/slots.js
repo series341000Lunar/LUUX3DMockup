@@ -1,3 +1,4 @@
+import {sequence} from './sequence.js'
 import {defaults,chooseMode} from './projection.js'
 import {fromFile,sample,free} from './assets.js'
 import {icon,applyIcons} from './icons.js'
@@ -20,9 +21,9 @@ export function setupSlots(host,draw,message,changed){
    <h3>${titles[i]} <small>${code}</small></h3>
    <button class="eye" aria-pressed="true" aria-label="${titles[i]} 전광판 표시" title="전광판 표시"></button>
    </div>
-   <input hidden type="file" aria-label="${titles[i]} 이미지 또는 영상 선택" accept=".jpg,.jpeg,.png,.webp,.avif,.mp4,.webm,.m4v,.mov">
+   <input hidden multiple type="file" aria-label="${titles[i]} 이미지 또는 영상 선택" accept=".jpg,.jpeg,.png,.webp,.avif,.mp4,.webm,.m4v,.mov">
    <button class="drop" aria-label="${titles[i]} 파일 선택"><span class="swatch ${i?'sampleB':''}"></span>
-    <span><b>파일 선택</b><small>이미지 또는 영상 놓기</small></span><i data-i="upload"></i></button>
+    <span><b>파일 선택</b><small>영상 · 이미지 · 연속 번호 여러 장</small></span><i data-i="upload"></i></button>
    <div class="media-controls" hidden>
     <button class="playBtn" aria-label="재생 또는 일시 정지"></button>
     <input type="range" class="seek" min="0" max="1000" step="1" aria-label="${titles[i]} 영상 탐색">
@@ -98,7 +99,10 @@ export function setupSlots(host,draw,message,changed){
    const serial=++slot.request
    q('.drop').disabled=true
    try{
+    const frames=Array.isArray(file)?sequence(file):null
+    if(Array.isArray(file))file=frames?.[0]||file[0]
     const media=kind==='sample'?await sample(i):file?await fromFile(file):null
+    if(frames){media.frames=frames;media.name+=' · '+frames.length+'장 (첫 장 미리보기)'}
     if(serial!==slot.request){free(media);return}
     free(slot.media);slot.media=media
     if(!file)Object.assign(settings,defaults())
@@ -111,7 +115,7 @@ export function setupSlots(host,draw,message,changed){
    finally{if(serial===slot.request)q('.drop').disabled=false}
   }
   q('.drop').onclick=()=>fileInput.click()
-  fileInput.onchange=()=>{const f=fileInput.files?.[0];if(f)replace(f);fileInput.value=''}
+  fileInput.onchange=()=>{const f=fileInput.files?.[0];if(f)replace([...fileInput.files]);fileInput.value=''}
   q('.remove').onclick=()=>replace()
   q('.playBtn').onclick=()=>{const v=slot.media?.video;if(v)v.paused?v.play().catch(()=>message('영상을 재생할 수 없습니다.')):v.pause()}
   seek.oninput=()=>{const v=slot.media?.video;if(v&&Number.isFinite(v.duration)){v.pause();v.currentTime=v.duration*(+seek.value/1000)}}
@@ -144,7 +148,7 @@ export function setupSlots(host,draw,message,changed){
   }
   section.ondragover=e=>{e.preventDefault();section.classList.add('over');e.dataTransfer.dropEffect='copy'}
   section.ondragleave=e=>{if(!section.contains(e.relatedTarget))section.classList.remove('over')}
-  section.ondrop=e=>{e.preventDefault();section.classList.remove('over');const f=e.dataTransfer.files[0];if(f)replace(f)}
+  section.ondrop=e=>{e.preventDefault();section.classList.remove('over');const f=e.dataTransfer.files[0];if(f)replace([...e.dataTransfer.files])}
   Object.assign(slot,{replace,transport,sync,syncMedia})
   sync()
   return slot

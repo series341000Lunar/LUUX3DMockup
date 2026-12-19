@@ -1,3 +1,4 @@
+import {movie} from './movie.js'
 import {Zip,ZipPassThrough} from 'three/addons/libs/fflate.module.js'
 import {applyIcons,icon} from './icons.js'
 import {asset,embedded,source,geometry,fullPhoto,dropFull,fromFile,free} from './assets.js'
@@ -347,7 +348,7 @@ function bind(){
  for(const b of all('[data-close]'))b.onclick=()=>b.closest('dialog').close()
  for(const d of all('dialog'))d.addEventListener('click',e=>{
   const r=d.getBoundingClientRect()
-  if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
+  if(d.id!=='movie'&&e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
  })
  $('mobilePreview').onclose=()=>{
   $('outputPreview').removeAttribute('src')
@@ -389,7 +390,7 @@ function bind(){
   if(!e.dataTransfer.types.includes('Files'))return
   e.preventDefault()
   if(route==='legacy'&&event==='drop'&&!e.target.closest('.panel')&&!saving){
-   const f=e.dataTransfer.files[0];if(f)slots[0].replace(f)
+   const f=e.dataTransfer.files[0];if(f)slots[0].replace([...e.dataTransfer.files])
   }
  })
  document.addEventListener('paste',e=>{
@@ -433,3 +434,101 @@ window.luuxStudio={
 display().catch(e=>{console.error(e);toast(e.message)})
 
 
+
+const panel=$('movie'),status=$('filmStatus'),mask=$('filmMask')
+for(const id of ['filmRate','seqRate']){
+ for(const n of [24,25,29.97,30,50,59.94,60])$(id).add(new Option(n,n))
+ $(id).value=30
+}
+let job=null,guided=false
+function options(){
+ const preset=+$('filmSize').value
+ $('filmCustom').hidden=!!preset
+ return {w:preset||+$('filmW').value,h:preset?preset*9/16:+$('filmH').value,
+  fps:+$('filmRate').value,seq:+$('seqRate').value,seconds:+$('filmLength').value,
+  loop:$('filmEnd').value==='loop',format:$('filmType').value}
+}
+function guide(){
+ const {w,h}=options()
+ const aspect=guided&&w>0&&h>0?w/h:0
+ mask.hidden=!aspect
+ mask.style.width=Math.min(100,100*aspect/1.5)+'%'
+ mask.style.height=Math.min(100,150/aspect)+'%'
+ if(city.ready&&route==='city')city.film('guide',{aspect})
+}
+new MutationObserver(guide).observe($('city'),{attributes:true,attributeFilter:['data-ready','hidden']})
+$('filmOpen').onclick=()=>{
+ if(saving)return
+ guided=true;guide();panel.showModal()
+ status.textContent=window.showDirectoryPicker?'선택한 폴더에 새 하위 폴더를 만듭니다. MP4는 짝수 크기만 지원합니다.':'폴더 쓰기 미지원 · Chrome/Edge의 HTTPS 또는 오프라인 HTML을 사용하세요.'
+ $('filmStart').disabled=!window.showDirectoryPicker
+}
+panel.oninput=()=>{
+ guide()
+ if(!window.showDirectoryPicker)return
+ const {w,h,seconds,fps}=options()
+ status.textContent=w+' × '+h+' · '+(fps?Math.ceil(seconds*(fps===29.97?30000/1001:fps===59.94?60000/1001:fps)-1e-8)+'장':'소스 분석 후 장수 표시')+' · 새 폴더에 저장'
+}
+panel.onclose=()=>{guided=$('filmGuide').checked;guide()}
+panel.oncancel=e=>{if(job)e.preventDefault()}
+$('filmClose').onclick=()=>panel.close()
+$('filmCancel').onclick=()=>{job?.abort();status.textContent='현재 작업을 마치고 취소 중…'}
+$('filmStart').onclick=async()=>{
+ if(saving)return
+ const config=options(),{w,h}=config,isCity=route==='city'
+ const cache=newCache(),resume=[],key=scene?.id
+ let started=false,high=false,photo
+ job=new AbortController()
+ saving=panel.querySelector('fieldset').disabled=$('filmClose').disabled=true
+ $('filmCancel').hidden=false
+ $('filmBar').value=0
+ try{
+  if(![w,h].every(x=>Number.isInteger(x)&&x>=16&&x<=8192)||w*h>16777216||!(config.seconds>0&&config.seconds<=3600))throw Error('크기 16~8192px, 최대 16MP · 길이 0초 초과~3600초')
+  if(config.format==='mp4'&&(w%2||h%2||!window.VideoEncoder))throw Error('H.264는 짝수 크기와 인코더가 필요합니다. JPG/PNG도 가능합니다.')
+  const location=window.showDirectoryPicker({mode:'readwrite'})
+  location.catch(()=>{})
+  status.textContent='소스와 출력 환경 확인 중…'
+  let inputs,paintFrame
+  if(isCity){
+   await city.film('guide',{aspect:w/h})
+   inputs=await city.film('begin',{w,h});started=true
+   paintFrame=async(out,sources)=>{
+    const images=[]
+    for(const [id,image] of sources)images.push([id,await createImageBitmap(image)])
+    const result=await city.film('frame',{images,w,h},images.map(pair=>pair[1]))
+    try{out.getContext('2d').drawImage(result,0,0)}finally{result.close()}
+   }
+  }else{
+   if(!scene||!$('loading').hidden||document.querySelector('.drop:disabled'))throw Error('사진과 파일 준비 후 다시 시도하세요.')
+   if(original||$('transparent').checked)throw Error('원본 비교와 투명 배경을 끄고 합성 화면에서 시작하세요.')
+   const framing={...view},grade=gradeFor(key),map=scene.map
+   const layers=slots.map(({settings,media})=>({settings:{...settings},media}))
+   inputs=[]
+   for(const [id,{settings,media}] of layers.entries()){
+    if(media?.video&&!media.video.paused){resume.push(media.video);media.video.pause()}
+    if(settings.enabled&&(media?.frames||media?.video))inputs.push({id,file:media.file,frames:media.frames})
+   }
+   high=!custom.has(key)&&Math.max(w,h*1.5)*framing.zoom>2376
+   photo=high?await fullPhoto(key):plate(key,scene.photo)
+   paintFrame=(out,images)=>{
+    for(const [id,img] of images)layers[id].media={img,width:img.width,height:img.height}
+    compose(out,photo,map,layers,framing,{cache,crop:true,grade})
+   }
+  }
+  const result=await movie(config,inputs,paintFrame,await location,(i,total,fps)=>{
+   $('filmBar').value=i/total
+   status.textContent=i+' / '+total+' · '+fps.toFixed(3)+' fps'+(i===total?' · 파일 마무리 중':'')
+  },job.signal)
+  status.textContent='완료 · '+result.total+'장 · '+result.fps.toFixed(3)+' fps · '+result.folder
+ }catch(e){
+  status.textContent=(e.name==='AbortError'?'취소됨':'오류 · '+e.message+(config.format==='mp4'?' · JPG/PNG 시퀀스도 시도해 보세요.':''))+' · 미완료 폴더가 남을 수 있습니다.'
+ }finally{
+  if(started)await city.film('end').catch(()=>toast('3D 복원 실패'))
+  release(cache)
+  if(high){photo?.removeAttribute('src');dropFull(key)}
+  for(const v of resume)v.play().catch(()=>{})
+  job=null;saving=panel.querySelector('fieldset').disabled=$('filmClose').disabled=false
+  $('filmCancel').hidden=true
+  if(!isCity)draw()
+ }
+}

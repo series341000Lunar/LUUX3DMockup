@@ -1,8 +1,10 @@
 # LUUX Signage Studio 개발 로드맵
 
-현재 버전 **V5.0** · 아래 개발 순서는 제안이며 구현 상태는 각 항목에 표시한다.
+현재 버전 **V6.0** · 아래 개발 순서는 제안이며 구현 상태는 각 항목에 표시한다.
 
-[V4 웹 뷰어](https://series341000lunar.github.io/LUUX3DMockup/) · [기술 감사 자료](LUUX_Audit_20261214/README.md) · [초기 통합 검토 기록](LUUX_Audit_20261214/Integration_Roadmap.md)
+[닷츠 이벤트판](https://series341000lunar.github.io/LUUX3DMockup/) · [기술 감사 자료](LUUX_Audit_20261214/README.md) · [초기 통합 검토 기록](LUUX_Audit_20261214/Integration_Roadmap.md)
+
+정규판은 [별도 주소](https://series341000lunar.github.io/LUUX3DMockup/regular/)에서 제공한다. V6.0에서는 영상·이미지 시퀀스 입력, 단일 구도의 무음 영상·이미지 시퀀스 출력과 렌더 가이드, 지면에 맞춘 1인칭 보행을 지원한다. 아래 버전표는 초기 계획이다. 카메라 키프레임과 일조 애니메이션 트랙, 중단된 렌더 재개는 추가 검토 대상이다.
 
 ## 작업 목표
 

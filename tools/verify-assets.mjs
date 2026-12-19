@@ -113,9 +113,9 @@ function luux(g) {
   }
 }
 
-async function model(id, stats) {
+async function model(id, stats, override) {
   context = stats ? '3d/models/'+id+'.glb.gz' : 'input/Merged_Full_Format_v2.glb'
-  const raw = stats ? gunzipSync(readFileSync(join(pub,context))) : readFileSync(join(source,context))
+  const raw = stats ? gunzipSync(readFileSync(override||join(pub,context))) : readFileSync(join(source,context))
   if (stats) assert.equal(raw.length,stats.bytes)
   assert.equal(raw.toString('ascii',0,4),'glTF')
   assert.equal(raw.readUInt32LE(4),2)
@@ -341,9 +341,16 @@ async function main() {
   assert.deepEqual(readdirSync(join(pub,'3d/models')).filter(x=>x.endsWith('.glb.gz')).sort(),layers.map(id=>id+'.glb.gz').sort())
   for (const id of layers) await model(id,stats[id])
   assert.deepEqual([...seen].sort(),Object.keys(screens).sort())
+  const dots=join(root,'editions/dots')
+  const people=json(join(dots,'stats.json'))
+  const regularCount=drawn
+  await model('People',people,join(dots,'People.glb.gz'))
+  assert.equal(regularCount,17659169)
+  assert.equal(regularCount-stats.People.drawnTriangles+people.drawnTriangles,18180193)
+  console.log('[assets] PASS regular and Dots crowd meshes')
   const dims=legacy()
   await visuals(dims)
-  console.log('[assets] PASS '+layers.length+' layers, '+blocks+' Meshopt blocks, '+triangles+' triangles ('+drawn+' instanced), '+seen.size+' screens, '+Object.keys(lib.VIEWS).length+' cameras')
+  console.log('[assets] PASS '+layers.length+' layers, '+blocks+' Meshopt blocks, '+(triangles-people.triangles)+' regular triangles ('+regularCount+' instanced), '+seen.size+' screens, '+Object.keys(lib.VIEWS).length+' cameras')
   console.log('[assets] PASS input GLB, Baker UVs, '+plates.length+' legacy photo/map sets, '+images+' images, '+textures+' embedded textures')
 }
 main().catch(error=>{
@@ -351,4 +358,3 @@ main().catch(error=>{
   console.error('[assets] FAIL '+context+' — '+error.message+(line?' ('+line+')':''))
   process.exitCode=1
 })
-

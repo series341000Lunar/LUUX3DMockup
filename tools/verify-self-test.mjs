@@ -45,7 +45,7 @@ function setup(){
 }
 
 const common=['code','assets','coordinates','rebuild','release']
-const camera=['camera-41','orbit','flight','anamorphic','mobile','offline-flight']
+const camera=['camera-41','orbit','flight','walk','anamorphic','mobile','offline-flight']
 const browsers=browserChecks.map(([id])=>id)
 const trace=join(box,'trace')
 const runs=()=>existsSync(reports)?readdirSync(reports).filter(s=>s.startsWith('run-')):[]
@@ -100,6 +100,7 @@ function test(){
   run('--only flight',['flight'])
   reject('--failed')
   const all=run('--integration camera',camera).report
+  run('--integration video',['video'])
   run('--integration legacy',['legacy','night','offline'])
   run('--integration signage',['legacy','night','led','anamorphic'])
   run('--integration delivery',['mobile','offline','offline-flight','cache'])

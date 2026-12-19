@@ -51,3 +51,4 @@ K-VISION
 
 참고용 시각화입니다. 외피, 창틀, 입구와 옥상의 세부 형상, 장착 높이, 외함 및 프레임은 사진과 공개 치수에 따른 추정입니다. 실제 설비의 결합 방식이나 비공개 구조를 나타내지 않습니다. 시공 및 실제 송출에는 운영사 규격과 현장 검토가 필요합니다.
 
+Mediabunny 1.66.8 · Vanilagy · MPL-2.0 · Source https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz · licenses/Mediabunny.txt

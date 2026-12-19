@@ -20,7 +20,7 @@ export function cityViewer(message){
     e.target.isContentEditable||e.target.closest?.('input,select,textarea'))){
    releaseKeys();return
   }
-  if(!move&&!(held.size&&/^Shift(Left|Right)$/.test(code)))return
+  if(code!=='Escape'&&!move&&!(held.size&&/^Shift(Left|Right)$/.test(code)))return
   if(move){
    if(type==='keydown'){
     if(repeat||e.defaultPrevented)return
@@ -43,7 +43,7 @@ export function cityViewer(message){
  }
  function update(slot){
   const key=slot.i?'Ilmin':'Donga'
-  pending.set(key,{action:'file',id:key,file:slot.media?.file||null,mode:chooseMode(slot.i,slot.media,slot.settings)})
+  pending.set(key,{action:'file',id:key,frames:slot.media?.frames,file:slot.media?.file||null,mode:chooseMode(slot.i,slot.media,slot.settings)})
   flush()
  }
  function status(show){id('cityLoading').hidden=!show}
@@ -58,10 +58,25 @@ export function cityViewer(message){
   status(true);id('cityProgress').textContent=text||'3D 모델을 불러오지 못했습니다.'
   message('3D를 다시 열거나 레거시를 선택하세요.')
  }
+ let serial=0
+ const calls=new Map()
+ function film(action,args={},transfer=[]){
+  if(!ready)return Promise.reject(Error('3D 준비 후 다시 시도하세요.'))
+  return new Promise((resolve,reject)=>{
+   const ticket=++serial
+   calls.set(ticket,{resolve,reject})
+   port.postMessage({ticket,action,...args},transfer)
+  })
+ }
  function connect(){
   const wire=new MessageChannel()
   port=wire.port1
   port.onmessage=({data:d})=>{
+   if(d.ticket){
+    const call=calls.get(d.ticket);calls.delete(d.ticket)
+    if(d.error)call.reject(Error(d.error));else call.resolve(d.value)
+    return
+   }
    if(d.type==='progress')id('cityProgress').textContent='3D 모델 준비 중  '+(d.label||'')
    if(d.type==='fail')fail(d.reason)
    if(d.type==='failed')message(d.reason||'선택한 파일을 3D에서 열 수 없습니다.')
@@ -108,5 +123,5 @@ export function cityViewer(message){
   if(visible&&!frame)return create()
   if(ready){port.postMessage({action:'active',show:visible});flush();focusViewer()}
  }
- return {show,update,get ready(){return ready},get visible(){return visible}}
+ return {film,show,update,get ready(){return ready},get visible(){return visible}}
 }

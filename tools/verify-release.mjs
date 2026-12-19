@@ -4,6 +4,7 @@ import {join, relative, resolve, sep} from 'node:path'
 import {createHash} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
+import {buildDots} from './build-dots.mjs'
 import {publishedDirs,publishedFiles} from './verify-manifest.mjs'
 
 export const sha = data => createHash('sha256').update(data).digest('hex')
@@ -49,6 +50,10 @@ export function checkCode(files){
     for(const field of ['name','version','dependencies','devDependencies'])
       assert.deepEqual(pkg[field],lock.packages[''][field],dir+' package '+field)
   }
+  const media=json('source/package.json').dependencies.mediabunny
+  assert.equal(media,json('source/node_modules/mediabunny/package.json').version)
+  assert.equal(media,json('source/package-lock.json').packages['node_modules/mediabunny'].version)
+  assert.deepEqual(readFileSync('source/public/licenses/Mediabunny.txt'),readFileSync('source/node_modules/mediabunny/LICENSE'))
   for(const dep of ['three','vite','sharp','playwright-core']){
     const version=json('source/package-lock.json').packages['node_modules/'+dep].version
     assert.equal(json('source/node_modules/'+dep+'/package.json').version,version,'Run npm ci in source for '+dep)
@@ -85,26 +90,33 @@ export function checkViewer(tmp) {
   return {viewerFiles:assets.length}
 }
 export function checkRelease(tmp) {
-  const dir=join(tmp,'source/dist')
-  const files=[...publishedFiles,...publishedDirs.flatMap(folder=>paths(folder).map(p=>folder+'/'+p))].sort()
+  const regular=checkSite(join(tmp,'source/dist'),'regular')
+  const src=buildDots(tmp,join(tmp,'event'))
+  const event=checkSite(join(src,'dist'),'.')
+  compareFiles(join(src,'LUUX_Studio.html'),'LUUX_Studio.html','LUUX_Studio.html')
+  assert.notEqual(event.people,regular.people,'The regular and event crowds must be different')
+  return {event,regular,offlineSHA256:sha(readFileSync('LUUX_Studio.html'))}
+}
+function checkSite(dir,base) {
+  const file=name=>join(base,name)
+  const files=[...publishedFiles,...publishedDirs.flatMap(folder=>paths(file(folder)).map(p=>folder+'/'+p))].sort()
   assert.deepEqual(paths(dir),files,'Published files differ from the build')
-  for(const name of files)compareFiles(join(dir,name),name,name)
-  compareFiles(join(tmp,'source/LUUX_Studio.html'),'LUUX_Studio.html','LUUX_Studio.html')
-  const worker=readFileSync('sw.js','utf8')
+  for(const name of files)compareFiles(join(dir,name),file(name),file(name))
+  const worker=readFileSync(file('sw.js'),'utf8')
   const manifest=JSON.parse(worker.match(/const FILES = (\{[\s\S]*?^\})/m)?.[1]||'null')
   assert(manifest,'Missing service worker manifest')
   assert.deepEqual(Object.keys(manifest).sort(),files.filter(f=>f!=='sw.js'),'Cache file list')
   for(const [name,entry] of Object.entries(manifest)){
-    const bytes=readFileSync(name),record=[sha(bytes),bytes.length]
+    const bytes=readFileSync(file(name)),record=[sha(bytes),bytes.length]
     if(name.endsWith('.gz'))record.push(sha(gunzipSync(bytes)))
     assert.deepEqual(entry,record,'Bad service worker digest '+name)
   }
   for(const page of ['index.html','3d/index.html']){
-    const html=readFileSync(page,'utf8')
+    const html=readFileSync(file(page),'utf8')
     for(const m of html.matchAll(/(?:\b(?:src|href)=["']|await import\(['"])(\.?\/?[\w-][^"'#:?]+)["']/g)){
       const file=relative('.',resolve(page,'..',m[1])).split(sep).join('/')
       assert(files.includes(file),'Missing local reference '+page+' -> '+file)
     }
   }
-  return {published:files.length,cache:Object.keys(manifest).length,offlineSHA256:sha(readFileSync('LUUX_Studio.html'))}
+  return {published:files.length,cache:Object.keys(manifest).length,people:manifest['3d/models/People.glb.gz'][0]}
 }

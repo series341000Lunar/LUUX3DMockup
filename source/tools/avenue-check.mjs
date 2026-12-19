@@ -43,7 +43,58 @@ async function sampleAt(key,u,v){
 try{
  info.start=await run(()=>({layers:Object.keys(seoul200.groups),views:new Set([...document.querySelectorAll('[data-view]')].map(b=>b.dataset.view)).size,slots:Object.keys(seoul200.screens).sort(),n:seoul200.count,marks:document.querySelector('.luux-credit')?.textContent}))
  assert.equal(info.start.layers.length,11)
- assert.equal(info.start.n,17659169);assert.equal(info.start.views,41)
+ assert.equal(info.start.n,process.env.LUUX_EDITION==='event'?18180193:17659169);assert.equal(info.start.views,41)
+ info.crowd=await run(async()=>{
+  const a=seoul200,group=a.groups.People,meshes=group.children
+  const actors=meshes.filter(m=>!m.name.startsWith('Dot_')&&!m.name.startsWith('Phone_'))
+  const phones=meshes.filter(m=>/^Phone_.+_shell$/.test(m.name))
+  const bodies=meshes.filter(m=>/^Dot_[^_]+$/.test(m.name))
+  const count=items=>items.reduce((total,m)=>total+m.count,0)
+  const poses={}
+  for(const m of actors){
+   const action=m.name.split('__')[1]||'regular'
+   poses[action]=(poses[action]||0)+m.count
+  }
+  const report={people:count(actors),phones:count(phones),dots:count(bodies),poses}
+  if(!bodies.length)return report
+  const sample=()=>bodies.flatMap(body=>{
+   const eyes=group.getObjectByName(body.name+'_eyes'),lens=group.getObjectByName(body.name+'_tint')
+   const M=body.instanceMatrix.array,E=eyes.instanceMatrix.array,L=lens?.instanceMatrix.array
+   if(L&&M.some((x,i)=>x!==L[i]))throw Error('Detached lenses: '+body.name)
+   return Array.from({length:body.count},(_,j)=>{
+    const i=j*16
+    return [M[i+13],M[i+1],E[i+5]/M[i+5]]
+   })
+  })
+  const start=sample()
+  await new Promise(resolve=>setTimeout(resolve,650))
+  report.floating=sample().filter((v,i)=>v[0]!==start[i][0]).length
+  a.film('begin',{w:320,h:180})
+  try{
+   const frames=[0,.75,1.5,2.25,3,3.75,4.5,.75].map(time=>{
+    a.film('frame',{w:320,h:180,images:[],time}).close()
+    return sample()
+   })
+   report.repeat=JSON.stringify(frames[1])===JSON.stringify(frames.at(-1))
+   report.rolling=frames[1].filter((v,i)=>v[1]!==frames[3][i][1]).length
+   report.blinking=start.filter((_,i)=>frames.some(frame=>frame[i][2]<.7)).length
+  }finally{a.film('end',{})}
+  report.types=bodies.map(m=>m.count)
+  report.designs=phones.map(m=>m.count)
+  return report
+ })
+ const crowd=info.crowd,event=process.env.LUUX_EDITION==='event'
+ assert.equal(crowd.people,288)
+ assert.equal(crowd.dots,event?192:0)
+ assert.equal(crowd.phones,event?96:0)
+ assert.equal(crowd.poses.regular,event?96:288)
+ if(event){
+  assert.equal(Object.keys(crowd.poses).length,19)
+  assert.deepEqual(crowd.types,Array(6).fill(32))
+  assert.deepEqual(crowd.designs,Array(4).fill(24))
+  assert.ok(crowd.floating>=190&&crowd.rolling===192&&crowd.blinking>0&&crowd.repeat,JSON.stringify(crowd))
+ }
+ console.log('Crowd',crowd)
  assert.deepEqual(info.start.slots,['Donga','Ilmin','Koreana','KoreanaSide','Lumi'])
  if(mode.includes('live'))assert.equal(await run(()=>seoul200.current),'lumi')
  await click('#views [data-view=lumi]');await wait(980);await shot('first')

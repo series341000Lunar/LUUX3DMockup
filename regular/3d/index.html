@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script id="luux-offline-client">
+// Web build only. The single-file HTML already includes all assets.
+window.luuxOfflineReady=(async()=>{
+ if(!isSecureContext||!('serviceWorker' in navigator))return null
+ const here=new URL('.',location.href)
+ const city=here.pathname.endsWith('/3d/')
+ const base=city?new URL('../',here):here
+ const manager=navigator.serviceWorker
+ const script=new URL('sw.js',base).href
+ const own=()=>manager.controller?.scriptURL===script?manager.controller:null
+ const current=own()
+ const register=manager.register(script,{scope:base.href,updateViaCache:'none'}).catch(()=>null)
+ if(current)return current
+ // First visit: gate the costly requests on control, with an online fallback.
+ const worker=await Promise.race([
+  new Promise(resolve=>{
+   const listen=()=>{if(own()){manager.removeEventListener('controllerchange',listen);resolve(own())}}
+   manager.addEventListener('controllerchange',listen)
+   listen()
+   register.then(reg=>{if(!reg)resolve(null)})
+  }),
+  new Promise(resolve=>setTimeout(()=>resolve(null),5500))
+ ])
+ if(city&&worker)worker.postMessage({action:'city'},[new MessageChannel().port2])
+ return worker
+})().catch(()=>null)
+document.addEventListener('DOMContentLoaded',()=>{
+ const manual=document.querySelector('#manual .manual-body')
+ if(!manual)return
+ const section=document.createElement('section')
+ section.style.cssText='padding:0 0 16px;border-bottom:1px solid #39404e;margin-bottom:18px'
+ section.innerHTML='<h3>오프라인 사용</h3><p>열어 본 사진과 3D 모델을 이 브라우저에 자동 저장합니다. 원본 크기 출력까지 인터넷 없이 사용하려면 전체 저장을 선택하세요.</p><button id="saveOffline" class="primary" style="padding:0 16px;margin-top:10px;min-height:36px" disabled>전체 저장</button><p id="cacheInfo" role="status" style="color:#b8ccff">저장 상태 확인 중…</p>'
+ manual.prepend(section)
+ const button=section.querySelector('button'),info=section.querySelector('#cacheInfo')
+ let busy=false
+ async function request(save){
+  if(busy)return
+  busy=button.disabled=true
+  const worker=await window.luuxOfflineReady||navigator.serviceWorker?.controller
+  if(!worker){
+   info.textContent='오프라인 저장을 사용할 수 없습니다. 인터넷 연결과 브라우저 설정을 확인하세요.'
+   busy=false;return
+  }
+  const channel=new MessageChannel()
+  const mb=n=>Math.max(.1,n/1e6).toFixed(1)+' MB'
+  let timer
+  const close=()=>{
+   channel.port1.close()
+   busy=false;clearTimeout(timer)
+  }
+  function renew(){
+   clearTimeout(timer)
+   timer=setTimeout(()=>{close();button.disabled=false;info.textContent='저장 상태를 확인하지 못했습니다. 다시 시도해 주세요.'},90000)
+  }
+  renew()
+  channel.port1.onmessage=({data:d})=>{
+   renew()
+   if(d.error){
+    close();button.disabled=false;button.textContent='다시 저장'
+    info.textContent='일부 파일을 저장하지 못했습니다. 네트워크와 남은 공간을 확인하세요.'
+    return
+   }
+   if(!d.done){
+    button.textContent='저장 중 · '+Math.floor(100*(d.total-d.remaining)/d.total)+'%'
+    info.textContent='완료될 때까지 이 탭을 열어 두세요.'
+    return
+   }
+   close()
+   button.disabled=!d.remaining
+   button.textContent=d.remaining?'전체 저장 · '+mb(d.remaining):'전체 저장 완료 ✓'
+   info.textContent=d.remaining?'전체 '+mb(d.total)+' 중 '+mb(d.total-d.remaining)+' 저장됨':'사진 6장과 원본 출력, 3D를 오프라인에서 사용할 수 있습니다.'
+  }
+  worker.postMessage({action:save?'save':'status'},[channel.port2])
+ }
+ button.addEventListener('click',()=>request(true))
+ document.getElementById('help').addEventListener('click',()=>request(false))
+})
+</script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#e7eff7">
+ <meta name="description" content="동아미디어센터, 일민미술관, 세광빌딩과 코리아나호텔을 중심으로 청계천로 1 주변 반경 200m를 둘러보는 3D 도시 모형">
+ <link rel="icon" href="./assets/mark.svg">
+ <title>청계천로 1 · 전광판 시점과 서울의 하루</title>
+ <style>.map-credits{left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;align-items:center;gap:8px;display:flex;position:fixed}.map-credits .attribution{pointer-events:auto;position:static}.luux-credit{color:#e0e7f4;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;background:#101622ee;border:1px solid #97acc84d;border-radius:7px;align-items:center;gap:8px;padding:6px 10px;font:600 10px/1.1 Arial,sans-serif;display:inline-flex}.luux-credit:before{content:"";background:#9fbaff;border-radius:50%;width:10px;height:10px;-webkit-mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%);mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%)}body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}@media (width<=760px){.luux-credit{letter-spacing:.04em;gap:5px;padding:5px 8px;font-size:9px}.map-credits{right:5px;left:max(6px,env(safe-area-inset-left));gap:5px}.map-credits .attribution{text-align:center;white-space:normal;font-size:9px;line-height:1.1}body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}}@media (width<=365px){.luux-credit{letter-spacing:0;word-spacing:0;padding:5px;font-size:8px}}</style>
+  <script type="module">await window.luuxOfflineReady;await import("./assets/index-D8WOy8ay.js")</script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D_kP51ll.css">
+</head>
+<body>
+ <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
+ <div id="film" hidden><div id="frameInfo"></div></div>
+ <div id="load" role="status" aria-live="polite">
+  <div class="loading-copy">
+   <div class="kicker">SEOUL &nbsp; / &nbsp; JONGNO-GU</div>
+   <h1>청계천로 1</h1>
+   <p>세광빌딩 · 코리아나호텔 · 동아미디어센터 · 일민미술관</p>
+   <div class="rail"><b id="meter"></b></div>
+   <div class="meters"><span id="activity">3D 도시 모형을 준비하고 있습니다</span><span id="percent">0%</span></div>
+  </div>
+  <p class="load-credit">© OpenStreetMap contributors</p>
+ </div>
+ <div id="interface" hidden>
+  <header class="hud" id="hud">
+   <div class="site panel">
+    <img class="site-mark" src="./assets/mark.svg" alt="">
+    <div>
+     <div class="name">청계천로 1</div>
+     <div class="where">서울 종로구 <span class="bullet"></span> 반경 200 m</div>
+    </div>
+   </div>
+   <div class="actionbar">
+    <div class="panel toolbar">
+     <button class="tool" aria-controls="rigs" data-tab="rigs" aria-expanded="false" aria-label="전광판 시점" title="전광판 시점 (V)"><i data-icon="rig"></i><span>전광판 시점</span></button>
+     <button class="tool" aria-controls="layers" data-tab="layers" aria-expanded="false" aria-label="레이어" title="레이어 (L)"><i data-icon="layers"></i><span>레이어</span></button>
+     <button class="tool" aria-controls="media" data-tab="media" aria-expanded="false" aria-label="전광판" title="전광판 (M)"><i data-icon="media"></i><span>전광판</span></button>
+     <div class="divider"></div>
+     <button id="save" title="현재 화면 PNG 저장 (P)" aria-label="현재 화면 저장"><i data-icon="camera"></i></button>
+     <button id="fullscreen" title="전체 화면 (F)" aria-label="전체 화면"><i data-icon="expand"></i></button>
+     <button aria-controls="about" data-tab="about" aria-expanded="false" aria-label="모델 정보 및 사용법" title="정보 및 사용법 (I)"><i data-icon="info"></i></button>
+    </div>
+   </div>
+  </header>
+  <section id="timeline" class="panel" aria-label="서울 일조 시간">
+    <div class="timehead">
+     <div><b id="localTime">14:30</b><span class="zone">KST</span></div>
+     <span class="calendar">서울 · 2026. 7. 15.</span>
+     <button id="minimize" title="시간 조절창 접기" aria-label="시간 조절창 접기" aria-expanded="true"><i data-icon="minus"></i></button>
+    </div>
+    <div class="sunmeta"><span id="phase">낮</span><span id="solarPosition"></span></div>
+    <div class="timebody">
+     <div class="daytime" role="group" aria-label="조명">
+      <button class="day" data-day="day" aria-pressed="true" title="낮 14:30" aria-label="낮"><i data-icon="sun"></i><span>낮</span></button>
+      <button class="day" data-day="dusk" aria-pressed="false" title="저녁 19:40" aria-label="저녁"><i data-icon="sunset"></i><span>저녁</span></button>
+      <button class="day" data-day="night" aria-pressed="false" title="밤 21:30" aria-label="밤"><i data-icon="moon"></i><span>밤</span></button>
+     </div>
+     <div class="slider"><input type="range" min="300" max="1380" value="870" step="1" id="hour" aria-label="서울 시각" aria-valuetext="14시 30분"></div>
+     <div class="anchors"><button id="sunrise" title="일출 05:22">05:22</button><button id="noon" title="남중 12:38">12:38</button><button id="sunset" title="일몰 19:53">19:53</button><button id="endDay" title="23:00">23:00</button></div>
+     <div class="transport">
+      <button id="playSun" title="낮부터 밤까지 재생" aria-label="낮부터 밤까지 재생"><i data-icon="play"></i><span>재생</span></button>
+      <select id="duration" aria-label="낮부터 밤까지 재생 시간" title="낮부터 밤까지 재생 시간">
+       <option value="3">3초</option><option value="5">5초</option><option value="10">10초</option><option value="15">15초</option><option value="20">20초</option><option selected value="30">30초</option><option value="45">45초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option><option value="180">180초</option><option value="300">300초</option>
+      </select>
+      <button id="sunRepeat" aria-pressed="false" title="왕복 반복" aria-label="왕복 반복"><i data-icon="repeat"></i></button>
+      <button id="restart" title="낮부터 다시 재생" aria-label="낮부터 다시 재생"><i data-icon="reset"></i></button>
+     </div>
+    </div>
+  </section>
+  <aside id="rigs" class="panel pop" hidden aria-label="전광판 시점">
+   <div class="panelhead"><h2>전광판 시점</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="venue-tabs" id="siteTabs"><button data-site="Lumi">LUMI</button><button data-site="Koreana">K-VISION</button><button data-site="old">LUUX · 거리</button></div>
+   <div id="siteShots"></div>
+   <div id="oldShots"><h3>LUUX · 아나몰픽 보정 카메라</h3>
+   <div class="riglist" id="rigPrimary"></div>
+   <p class="note">중앙 프레임에 원래 구도가 표시됩니다. 카메라를 움직이면 자유 시점으로 전환됩니다.</p>
+   <div class="rule"></div><h3>사진 매칭</h3><div class="riglist" id="rigPhoto"></div>
+   <label class="row"><span>사진 시점 보도 높이 보정</span><input type="checkbox" id="eyeLevel" class="switch" checked></label>
+   <p class="note">낮은 사진 시점만 눈높이에 맞춥니다. 끄면 원본 카메라 좌표로 돌아갑니다.</p>
+   <div class="rule"></div><h3>보도와 지지 구조</h3><div class="riglist" id="rigDetail"></div></div>
+  </aside>
+  <aside id="layers" class="panel pop" hidden aria-label="레이어">
+   <div class="panelhead"><h2>레이어</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="split-actions"><button id="isolate">동아 · 일민</button><button id="isolateNew">세광 · 코리아나</button><button id="isolateFour">네 건물만</button><button id="showall">전체 표시</button></div>
+   <label class="row"><span><i data-icon="layers"></i>주변 단색 모형</span><input type="checkbox" id="simple" class="switch"></label>
+   <label class="row"><span><i data-icon="trees"></i>로우폴리 수목</span><input type="checkbox" id="lowTrees" class="switch"></label>
+   <label class="row"><span><i data-icon="sky"></i>하늘·도시 반사</span><input type="checkbox" id="reflections" class="switch" checked></label>
+   <div class="rule"></div>
+   <div id="checks"></div>
+   <div class="rule"></div>
+   <label class="row"><span><i data-icon="media"></i>전광판과 지지 구조</span><input type="checkbox" id="boards" class="switch" checked></label>
+   <label class="row"><span><i data-icon="rig"></i>LUUX 화면과 캐비닛</span><input type="checkbox" id="face" class="switch" checked></label>
+   <label class="row"><span><i data-icon="rig"></i>두 신규 전광판 외함만</span><input type="checkbox" id="housing" class="switch"></label>
+   <label class="row"><span><i data-icon="tower"></i>네 건물 백색 모형</span><input type="checkbox" id="white" class="switch"></label>
+   <label class="row"><span><i data-icon="ring"></i>반경 200 m 표시</span><input type="checkbox" id="ring" class="switch"></label>
+   <label class="row"><span><i data-icon="wave"></i>물결 움직임</span><input type="checkbox" id="water" class="switch" checked></label>
+  </aside>
+  <aside id="media" class="panel pop" hidden aria-label="전광판 미리보기">
+   <div class="panelhead"><h2>전광판 미리보기</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="venue-tabs" id="screenTabs"><button data-board="Lumi">LUMI</button><button data-board="Koreana">K-VISION</button><button data-board="old">LUUX · 일민</button></div>
+   <p id="lumiInfo" class="small" hidden>배면 192 · 곡면 272 · 정면 1728 px 순서로 이어지는 전개도 한 장을 넣으세요.</p>
+   <div id="kInfo" hidden><p class="small">정면과 청계천 쪽 측면을 따로 교체할 수 있습니다.</p><label for="zone" class="formatLabel">정면 입력 영역</label>
+    <select id="zone"><option value="auto">파일 비율로 자동 인식</option><option value="flat">전체 · 2304 × 6784</option><option value="media">미디어존 · 2304 × 6254</option></select>
+    <p class="note">미디어존은 상단 530 px에 예시 시계를 표시합니다.</p></div>
+   <div id="originalTools"><p class="small">LUUX 입력 형식은 파일을 선택한 뒤에도 바꿀 수 있습니다.</p>
+   <label class="formatLabel" for="mapping">LUUX 입력 형식</label>
+   <select id="mapping" aria-label="LUUX 입력 형식"></select>
+   <p id="formatHint" class="note"></p>
+   <div class="split-actions rigActions"><button id="goRig">해당 시점 보기</button><button id="guide" aria-pressed="false">테스트 패턴</button></div>
+   <button id="unfold" title="조명과 배경을 제외한 현재 LUUX 프레임 저장">LUUX 전개도 저장 · PNG</button>
+   <p class="note">4728 × 5760 px · 영상은 현재 프레임을 저장합니다.</p>
+   <div class="mattes"><span>입력용 가이드 PNG</span><div id="matteLinks"></div></div>
+   </div><div id="inputs"></div><p class="note">선택한 파일은 이 브라우저에서만 사용됩니다.</p>
+   <p class="note">JPG · PNG · WebP · MP4 · WebM<br>음소거 반복 재생 · 새로 고치면 기본 화면 복원</p>
+  </aside>
+  <aside id="about" class="panel pop" hidden aria-label="모델 정보와 조작법">
+   <div class="panelhead"><h2>모델 정보</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <p class="small">서울특별시 종로구 청계천로 1을 중심으로 반경 200 m 안에 걸친 건물을 포함합니다. 경계 쪽 건물은 잘리지 않도록 전체를 남겼습니다.</p>
+   <dl class="details"><div><dt>기준 좌표</dt><dd>37.569478° N · 126.977796° E</dd></div><div><dt>건물</dt><dd>상세 4동 · 주변 60동</dd></div><div><dt>가로수 및 조경수</dt><dd>340그루</dd></div><div><dt>보행자와 차량</dt><dd>288명 · 258대</dd></div><div><dt>모델 단위</dt><dd>1 단위 = 1 m</dd></div></dl>
+   <p class="small">7월 15일 한국 표준시 기준입니다. 재생은 14시 30분부터 21시 30분까지이며 일몰 무렵 천천히 진행됩니다. 슬라이더를 조작하면 재생이 멈춥니다.</p>
+   <p class="small">세광빌딩과 코리아나호텔은 공개 지도와 시공 사례, 매체 안내를 바탕으로 제작했습니다. 곡률, 외함, 배면과 옥상 디테일은 외관을 위한 추정치입니다.</p>
+   <p class="small">사진과 공개 도면을 바탕으로 재구성한 시각화 모형입니다. 일부 건물 높이와 비가시 면, 조경, 시설물, 노면 표시는 추정했으며 전광판은 예시 콘텐츠입니다.</p>
+   <div class="rule"></div>
+   <h3>둘러보기</h3>
+   <dl class="details">
+    <div><dt>회전</dt><dd>왼쪽 드래그 · 손가락 하나</dd></div>
+    <div><dt>화면 이동</dt><dd>오른쪽 드래그 · 두 손가락</dd></div>
+    <div><dt>시선 방향 이동</dt><dd>W 전진 · S 후진</dd></div>
+    <div><dt>수평 이동</dt><dd>A 왼쪽 · D 오른쪽</dd></div>
+    <div><dt>높이 조절</dt><dd>Q 하강 · E 상승</dd></div>
+    <div><dt>이동 속도</dt><dd>초당 6 m · Shift로 3배 가속</dd></div>
+    <div><dt>확대 / 축소</dt><dd>휠 · 두 손가락 벌리기</dd></div>
+    <div><dt>카메라 설정</dt><dd>C · 거리, 감도, 수직 화각</dd></div>
+    <div><dt>중심 변경</dt><dd>대상을 더블클릭</dd></div>
+    <div><dt>메뉴 숨기기 / 표시</dt><dd>H</dd></div>
+   </dl>
+   <div class="rule"></div>
+   <p class="note">지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a><br><a id="dataLink" href="./district.json" download="district.json">가공 지도 데이터 받기</a> · <a id="creditsLink" href="./credits.txt" target="_blank">참고 자료와 라이선스</a></p>
+  </aside>
+  <aside id="cameraSettings" class="panel pop" hidden aria-label="카메라 설정">
+   <div class="panelhead"><h2>카메라 설정</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="camera-mode"><strong id="cameraMode"></strong><button id="freeCamera" hidden>자유 시점으로</button></div>
+   <label for="orbitDistance">회전 중심 거리<output id="orbitDistanceValue" for="orbitDistance"></output></label>
+   <input type="range" id="orbitDistance" min="2" max="250" step="1" value="8">
+   <div class="camera-scale"><span>2 m</span><strong id="orbitDistanceLimit"></strong><span>250 m</span></div>
+   <label for="rotationSpeed">회전 감도<output id="rotationSpeedValue" for="rotationSpeed"></output></label>
+   <input type="range" id="rotationSpeed" min="0.1" max="2" step="0.1" value="1">
+   <div class="camera-scale"><span>0.1×</span><span>2×</span></div>
+   <label for="verticalFov">수직 화각<output id="verticalFovValue" for="verticalFov"></output></label>
+   <input type="range" id="verticalFov" min="20" max="90" step="0.1">
+   <div class="camera-scale"><span>20°</span><strong id="verticalFovLimit"></strong><span>90°</span></div>
+   <p class="note" id="cameraHelp"></p>
+   <div class="split-actions"><button id="resetCamera">설정 초기화</button><button id="restoreView">원본 시점 복귀</button></div>
+  </aside>
+  <div id="walkBar">
+   <button id="walkToggle" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-4 5-1 4 5h4m-8-5-2 7 5 2 1 5m-6-7-4 7"/></svg><span>1인칭 보행</span></button>
+   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><option value="plaza">동아 · 청계광장</option><option value="gallery">일민미술관</option><option value="lumi">광화문 · LUMI</option><option value="hotel">호텔 · K-VISION</option><option value="bridge">모전교 위</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></select>
+   <span id="walkHint">WASD 이동 · Shift 가속 · 드래그 시선 · L 마우스 잠금 · Esc 종료</span>
+   <button id="walkStick" aria-label="끌어서 걷기"></button>
+  </div>
+  <nav class="orbit-tools" aria-label="시점 조작">
+   <button id="north" class="compass panel" title="북쪽 정렬" aria-label="북쪽 정렬">
+    <svg viewBox="0 0 44 44"><text x="22" y="9" font-weight="760" font-size="9" text-anchor="middle" fill="currentColor">N</text><path d="M22 11 28.3 25.3 22 23 15.7 25.3Z" fill="#eb4f42"/><path d="M22 39 15.7 25.3 22 27.6 28.3 25.3Z" fill="#385069"/></svg>
+   </button>
+   <div class="column panel">
+    <button id="cameraToggle" data-tab="cameraSettings" aria-controls="cameraSettings" aria-expanded="false" title="카메라 설정 (C)" aria-label="카메라 설정"><i data-icon="tune"></i></button>
+    <button id="home" title="현재 시점 초기화 (R)" aria-label="현재 시점 초기화"><i data-icon="reset"></i></button>
+    <div class="line"></div>
+    <button id="zoomin" title="확대 (+)" aria-label="확대"><i data-icon="plus"></i></button>
+    <button id="zoomout" title="축소 (-)" aria-label="축소"><i data-icon="minus"></i></button>
+   </div>
+  </nav>
+  <div id="tips" class="tips"><i data-icon="drag"></i>드래그로 회전<span></span>휠로 확대<span></span>우클릭으로 이동</div>
+  <nav class="cameras" aria-label="카메라 위치">
+   <div id="views" class="viewstrip"></div>
+   <button id="moreViews" class="more" data-tab="extra" aria-controls="extra" aria-label="상세 시점" title="상세 시점" aria-expanded="false"><i data-icon="grid"></i><span>상세 시점</span></button>
+  </nav>
+  <aside id="extra" class="panel pop" hidden aria-label="상세 시점">
+   <div class="panelhead"><h2>상세 시점</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div id="detailViews"></div>
+  </aside>
+  <button id="hideUI" class="panel hide-ui" aria-label="메뉴 숨기기" title="메뉴 숨기기 (H)"><i data-icon="eyeoff"></i></button>
+ </div>
+ <button id="showUI" class="panel hide-ui" aria-label="메뉴 표시" title="메뉴 표시 (H)" hidden><i data-icon="eye"></i></button>
+ <div class="map-credits"><div class="luux-credit">2027 / LEE JUNGHO / LUNARGRAPHICS</div><a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
+ <div role="status" aria-live="polite" id="toast" hidden></div>
+ <div role="alert" id="error" class="panel" hidden><h2>장면을 열 수 없습니다</h2><p id="error-message"></p><button id="reload">다시 불러오기</button></div>
+ <noscript>이 3D 모형을 보려면 자바스크립트와 WebGL 2를 지원하는 브라우저가 필요합니다.</noscript>
+<script>// Private channel to the studio tab that owns this viewer. Does not route
+// files to URLs. Standalone V2 entry points continue working on their own.
+(()=>{
+ if(window.parent===window)return
+ let port=null,viewer=null,active=true,run=false,water=true,prior=[],ready=false
+ const get=id=>document.getElementById(id)
+ function activate(next){
+  if(!viewer||active===next)return
+  active=next
+  if(!next){
+   viewer.stopMoving();viewer.walking(false)
+   const s=viewer.settings
+   run=s.running;water=s.water
+   if(run)viewer.pause()
+   if(water)viewer.water(false)
+   prior=[]
+   for(const s of Object.values(viewer.screens)){
+    const m=s.material.map?.image
+    if(m instanceof HTMLVideoElement&&!m.paused){m.pause();prior.push(m)}
+   }
+  }else{
+   viewer.water(water)
+   if(run)viewer.play()
+   for(const m of prior)if(m.src)m.play().catch(()=>{})
+   viewer.requestDraw()
+  }
+ }
+ let tail=Promise.resolve()
+ async function request(packet){
+  const v=viewer
+  if(packet.action!=='file'||!['Donga','Ilmin'].includes(packet.id))return
+  const {id,file,mode}=packet
+  const clip=get('clip-'+id)
+  if(!file){clip?.querySelector('.restore')?.click();return}
+  const format=id==='Donga'&&['front75f','back75f'].includes(mode)?mode:'flat'
+  const info=await v.setScreen(id,file,format,packet.frames)
+  if(!v.groups[id].visible)v.show(id,true)
+  const t=v.screens[id].material.map
+  if(mode==='wide'){
+   if(id==='Donga'){t.repeat.set(.4617,1);t.offset.set(.2691,0)}
+   else{t.repeat.set(1,.5506);t.offset.set(0,.2247)}
+   t.needsUpdate=true;v.requestDraw()
+  }
+  if(id==='Donga')get('mapping').value='auto'
+  if(clip){
+   const label=clip.querySelector('.file-id')
+   label.textContent=file.name+(packet.frames?' · '+packet.frames.length+'장 (첫 장 미리보기)':'')+' · '+info.width+' × '+info.height
+   label.title=label.textContent
+   const play=clip.querySelector('.play')
+   play.hidden=!info.isMovie;play.textContent='일시정지'
+  }
+  if(!active&&info.isMovie){t.image.pause();prior.push(t.image)}
+  port.postMessage({type:'synced',id})
+ }
+ window.addEventListener('message',e=>{
+  if(port||e.source!==parent||e.data!=='luux-connect'||!e.ports[0])return
+  port=e.ports[0]
+  port.onmessage=({data})=>{
+   // Releasing a key must never wait for a large image or video to load.
+   if(data.action==='stopMoving')return viewer?.stopMoving()
+   if(data.action==='moveKey'){
+    if(active&&viewer&&!document.hidden)viewer.moveKey(data.event)
+    return
+   }
+   if(data.action==='active')return activate(!!data.show)
+   if(data.ticket){
+    tail=tail.then(async()=>{
+     const {ticket,action}=data
+     try{
+      const value=viewer.film(action,data)
+      port.postMessage({ticket,value},action==='frame'?[value]:[])
+     }catch(e){port.postMessage({ticket,error:e.message})}
+    })
+    return
+   }
+   tail=tail.then(()=>request(data)).catch(err=>port.postMessage({type:'failed',reason:err.message}))
+  }
+  let last=''
+  function wait(){
+   if(!get('error')?.hidden){port.postMessage({type:'fail',reason:get('error-message')?.textContent});return}
+   const p=get('percent')?.textContent
+   if(p!==last){port.postMessage({type:'progress',label:p});last=p}
+   if(!window.seoul200){setTimeout(wait,150);return}
+   viewer=window.seoul200;ready=true
+   port.postMessage({type:'ready',triangles:viewer.count})
+  }
+  wait()
+ })
+})();
+</script>
+</body>
+</html>

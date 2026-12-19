@@ -11,6 +11,18 @@ node tools/verify.mjs --fast
 node tools/verify.mjs --full
 ```
 
+## 이벤트판과 정규판
+
+두 판의 배포 파일과 모델은 매번 검사한다. 기본 Chrome 검사 대상은 루트의 닷츠 이벤트판이다. 정규판도 별도 실행한다. 결과의 `edition`과 `tree`를 대조한 뒤 같은 커밋으로 배포한다. `--failed`는 원래 보고서에 기록된 판을 따른다.
+
+```powershell
+$env:LUUX_EDITION = 'event'
+node tools/verify.mjs --full --staged
+$env:LUUX_EDITION = 'regular'
+node tools/verify.mjs --full --staged
+Remove-Item Env:LUUX_EDITION
+```
+
 ## 실패한 검사 다시 실행하기
 
 수정 후 `node tools/verify.mjs --failed`를 실행하면 가장 최근 일반 실행의 `summary.json`을 읽는다. 보고서 수정 시각을 기준으로 선택한다. 특정 실행을 다시 검사하려면 출력에 표시된 폴더 이름을 지정한다. 아래의 `run-ABC123`은 예시다.
@@ -32,9 +44,10 @@ node tools/verify.mjs --failed .work/verify/run-ABC123/summary.json
 
 | 그룹 | 브라우저 검사 | 총 검사 수 |
 |---|---|---:|
-| `camera` | camera-41, orbit, flight, anamorphic, mobile, offline-flight | 12 |
+| `camera` | camera-41, orbit, flight, walk, anamorphic, mobile, offline-flight | 13 |
 | `legacy` | legacy, night, offline | 9 |
 | `signage` | legacy, night, led, anamorphic | 10 |
+| `video` | video | 7 |
 | `delivery` | mobile, offline, offline-flight, cache | 10 |
 
 [검사 목록](verify-manifest.mjs)에 새 브라우저 검사를 추가할 때 관련 그룹을 하나 이상 지정한다. 그룹 내 중복이나 등록되지 않은 ID가 있으면 실행 전에 알린다.
@@ -58,12 +71,14 @@ node tools/verify.mjs --commit "카메라 이동 수정"
 | 명령 또는 검사 이름 | 확인하는 내용 |
 |---|---|
 | `--fast` | JS 구문, Python 구문, JSON, 의존성 버전, HTML ID, 모델·이미지·지도·폰트, 사진 투영, 격리 재빌드와 배포본 대조, 검사 시작·종료 시 파일 일치 |
-| `--full` 또는 인수 생략 | 공통 6개, 자체 시험 1개, Chrome 검사 11개를 합쳐 총 18개 실행 |
+| `--full` 또는 인수 생략 | 공통 6개, 자체 시험 1개, Chrome 검사 13개를 합쳐 총 20개 실행 |
 | `--only flight` | 빠른 검사와 지정한 Chrome 검사 한 가지. 다른 이름은 `--list`로 확인 |
 | legacy, night | 사진 6장, 일괄 저장, 야간 밝기 보정, 우측 하단 가림, 투명 PNG, 레거시와 3D 간 미디어 전달 |
 | camera-41, orbit, flight | 카메라 41개와 V4 기준값 대조, 보정 복귀, 오빗·화각·감도, 더블클릭, 시선 방향 W/S, 수평 A/D, 수직 Q/E, 가속과 키 해제 |
-| led, anamorphic | LUMI·K-VISION 정면과 측면의 색상 표본, 동아 Front·Back 원본 크기 PNG와 4728 × 5760 전개도 재투영 |
+| walk | 웹과 단일 HTML에서 보행 시작 위치, 이동·충돌, 터치, 원본 시점 복귀, 영상 출력 중 위치 고정 |
+| led, anamorphic | 판별 군중·스마트폰 수, 닷츠 부유·기울기·눈 깜빡임과 시간 재현, LUMI·K-VISION 정면과 측면의 색상 표본, 동아 Front·Back 원본 크기 PNG와 4728 × 5760 전개도 재투영 |
 | mobile, offline, offline-flight | 데스크톱 Chrome의 터치 에뮬레이션, 단일 HTML의 레거시·3D 동작과 키보드 이동 |
+| video | Chrome OPFS에 합성 영상과 시퀀스를 기록한 뒤 프레임 번호, PTS, 무음, 크기, 다중 소스 동기화, 구도, 오류와 취소 후 재출력을 검사 |
 | cache | 최초·재방문 모델 요청, 전체 저장, 네트워크 차단 후 사진과 3D, 변경 파일 갱신 |
 
 실행 목록은 [verify-manifest.mjs](verify-manifest.mjs), 자산 검사는 [verify-assets.mjs](verify-assets.mjs)에 있다. 바꾼 자산에 맞는 통계와 UV 데이터를 갱신하고, 의도적으로 카메라를 바꿀 때는 [기준값](../source/checks/camera-reference.json)과 새 결과를 비교해 변경 사유를 검토한다. 검사기가 기준값을 자동 갱신하지 않는다.
