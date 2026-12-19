@@ -379,3 +379,32 @@ body.night select{color-scheme:dark}
 @media(max-width:880px){.venue-tabs button{height:33px;font-size:11px}.site{gap:6px}}
 
 
+
+#cameraToggle[aria-expanded=true]{background:var(--highlight);color:var(--accent)}
+.camera-mode,#cameraSettings label,.camera-scale{display:flex;align-items:center;justify-content:space-between}
+.camera-mode{background:var(--highlight);color:var(--accent);border-radius:10px;font-size:12px;min-height:35px;padding:4px 10px;gap:6px}
+.camera-mode button{background:var(--paper);min-height:30px;padding:0 8px;white-space:nowrap}
+#cameraSettings label{margin-top:15px;font-weight:620}
+#cameraSettings output{font-size:14px;font-weight:720;color:var(--accent);font-variant-numeric:tabular-nums}
+#cameraSettings input{display:block;width:100%;margin:0;height:29px;cursor:ew-resize;accent-color:var(--accent);touch-action:none}
+#cameraSettings input:disabled{cursor:default;opacity:.6}
+.camera-scale{color:var(--quiet);font-size:11px}
+#cameraHelp{margin:15px 0}
+#cameraSettings .split-actions{margin:0}
+#cameraSettings{
+ right:calc(var(--safeR) + 59px);
+ width:min(330px,calc(100vw - var(--safeL) - var(--safeR) - 59px));
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+}
+.camera-scale strong{color:var(--accent);font-size:10.5px;letter-spacing:-.03em}
+@media(max-width:400px){
+ #cameraSettings{padding:14px 12px}
+ #cameraSettings .split-actions{gap:5px}
+ #cameraSettings .split-actions button,.camera-mode button{font-size:12px;padding-inline:4px}
+ .camera-mode{padding-inline:6px;word-break:keep-all}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #cameraSettings{max-height:calc(100dvh - 68px - env(safe-area-inset-bottom))}
+ #cameraSettings label,#cameraHelp{margin-top:9px}
+}
+@media(max-height:410px){.orbit-tools .column button{height:29px}}

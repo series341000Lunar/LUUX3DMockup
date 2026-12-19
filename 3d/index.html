@@ -86,8 +86,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  <link rel="icon" href="./assets/mark.svg">
  <title>청계천로 1 · 전광판 시점과 서울의 하루</title>
  <style>.map-credits{left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;align-items:center;gap:8px;display:flex;position:fixed}.map-credits .attribution{pointer-events:auto;position:static}.luux-credit{color:#e0e7f4;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;background:#101622ee;border:1px solid #97acc84d;border-radius:7px;align-items:center;gap:8px;padding:6px 10px;font:600 10px/1.1 Arial,sans-serif;display:inline-flex}.luux-credit:before{content:"";background:#9fbaff;border-radius:50%;width:10px;height:10px;-webkit-mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%);mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%)}body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}@media (width<=760px){.luux-credit{letter-spacing:.04em;gap:5px;padding:5px 8px;font-size:9px}.map-credits{right:5px;left:max(6px,env(safe-area-inset-left));gap:5px}.map-credits .attribution{text-align:center;white-space:normal;font-size:9px;line-height:1.1}body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}}@media (width<=365px){.luux-credit{letter-spacing:0;word-spacing:0;padding:5px;font-size:8px}}</style>
-  <script type="module">await window.luuxOfflineReady;await import("./assets/index-2Xjb2uFB.js")</script>
-  <link rel="stylesheet" crossorigin href="./assets/index-QTgw2fZ9.css">
+  <script type="module">await window.luuxOfflineReady;await import("./assets/index--VhiCGYy.js")</script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BbHxmD_S.css">
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -205,19 +205,40 @@ document.addEventListener('DOMContentLoaded',()=>{
    <h3>둘러보기</h3>
    <dl class="details">
     <div><dt>회전</dt><dd>왼쪽 드래그 · 손가락 하나</dd></div>
-    <div><dt>이동</dt><dd>오른쪽 드래그 · 두 손가락</dd></div>
+    <div><dt>화면 이동</dt><dd>오른쪽 드래그 · 두 손가락</dd></div>
+    <div><dt>시선 방향 이동</dt><dd>W 전진 · S 후진</dd></div>
+    <div><dt>수평 이동</dt><dd>A 왼쪽 · D 오른쪽</dd></div>
+    <div><dt>높이 조절</dt><dd>Q 하강 · E 상승</dd></div>
+    <div><dt>이동 속도</dt><dd>초당 6 m · Shift로 3배 가속</dd></div>
     <div><dt>확대 / 축소</dt><dd>휠 · 두 손가락 벌리기</dd></div>
+    <div><dt>카메라 설정</dt><dd>C · 거리, 감도, 수직 화각</dd></div>
     <div><dt>중심 변경</dt><dd>대상을 더블클릭</dd></div>
     <div><dt>메뉴 숨기기 / 표시</dt><dd>H</dd></div>
    </dl>
    <div class="rule"></div>
    <p class="note">지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a><br><a id="dataLink" href="./district.json" download="district.json">가공 지도 데이터 받기</a> · <a id="creditsLink" href="./credits.txt" target="_blank">참고 자료와 라이선스</a></p>
   </aside>
+  <aside id="cameraSettings" class="panel pop" hidden aria-label="카메라 설정">
+   <div class="panelhead"><h2>카메라 설정</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="camera-mode"><strong id="cameraMode"></strong><button id="freeCamera" hidden>자유 시점으로</button></div>
+   <label for="orbitDistance">회전 중심 거리<output id="orbitDistanceValue" for="orbitDistance"></output></label>
+   <input type="range" id="orbitDistance" min="2" max="250" step="1" value="8">
+   <div class="camera-scale"><span>2 m</span><strong id="orbitDistanceLimit"></strong><span>250 m</span></div>
+   <label for="rotationSpeed">회전 감도<output id="rotationSpeedValue" for="rotationSpeed"></output></label>
+   <input type="range" id="rotationSpeed" min="0.1" max="2" step="0.1" value="1">
+   <div class="camera-scale"><span>0.1×</span><span>2×</span></div>
+   <label for="verticalFov">수직 화각<output id="verticalFovValue" for="verticalFov"></output></label>
+   <input type="range" id="verticalFov" min="20" max="90" step="0.1">
+   <div class="camera-scale"><span>20°</span><strong id="verticalFovLimit"></strong><span>90°</span></div>
+   <p class="note" id="cameraHelp"></p>
+   <div class="split-actions"><button id="resetCamera">설정 초기화</button><button id="restoreView">원본 시점 복귀</button></div>
+  </aside>
   <nav class="orbit-tools" aria-label="시점 조작">
    <button id="north" class="compass panel" title="북쪽 정렬" aria-label="북쪽 정렬">
     <svg viewBox="0 0 44 44"><text x="22" y="9" font-weight="760" font-size="9" text-anchor="middle" fill="currentColor">N</text><path d="M22 11 28.3 25.3 22 23 15.7 25.3Z" fill="#eb4f42"/><path d="M22 39 15.7 25.3 22 27.6 28.3 25.3Z" fill="#385069"/></svg>
    </button>
    <div class="column panel">
+    <button id="cameraToggle" data-tab="cameraSettings" aria-controls="cameraSettings" aria-expanded="false" title="카메라 설정 (C)" aria-label="카메라 설정"><i data-icon="tune"></i></button>
     <button id="home" title="현재 시점 초기화 (R)" aria-label="현재 시점 초기화"><i data-icon="reset"></i></button>
     <div class="line"></div>
     <button id="zoomin" title="확대 (+)" aria-label="확대"><i data-icon="plus"></i></button>
@@ -250,6 +271,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!viewer||active===next)return
   active=next
   if(!next){
+   viewer.stopMoving()
    const s=viewer.settings
    run=s.running;water=s.water
    if(run)viewer.pause()
@@ -269,7 +291,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  let tail=Promise.resolve()
  async function request(packet){
   const v=viewer
-  if(packet.action==='active')return activate(!!packet.show)
   if(packet.action!=='file'||!['Donga','Ilmin'].includes(packet.id))return
   const {id,file,mode}=packet
   const clip=get('clip-'+id)
@@ -297,7 +318,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('message',e=>{
   if(port||e.source!==parent||e.data!=='luux-connect'||!e.ports[0])return
   port=e.ports[0]
-  port.onmessage=e=>{tail=tail.then(()=>request(e.data)).catch(err=>port.postMessage({type:'failed',reason:err.message}))}
+  port.onmessage=({data})=>{
+   // Releasing a key must never wait for a large image or video to load.
+   if(data.action==='stopMoving')return viewer?.stopMoving()
+   if(data.action==='moveKey'){
+    if(active&&viewer&&!document.hidden)viewer.moveKey(data.event)
+    return
+   }
+   if(data.action==='active')return activate(!!data.show)
+   tail=tail.then(()=>request(data)).catch(err=>port.postMessage({type:'failed',reason:err.message}))
+  }
   let last=''
   function wait(){
    if(!get('error')?.hidden){port.postMessage({type:'fail',reason:get('error-message')?.textContent});return}

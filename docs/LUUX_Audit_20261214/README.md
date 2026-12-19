@@ -1,6 +1,6 @@
 # 2026년 12월 14일 기술 감사
 
-[V5~V10 개발 로드맵과 프로젝트 통합 방침](../README.md) · [기능 타당성 보고서 열기](https://series341000lunar.github.io/LUUX3DMockup/docs/LUUX_Audit_20261214/LUUX_Feasibility.html) · [통합 기술 검토](Integration_Roadmap.md)
+[현재 개발 로드맵과 연동 범위](../README.md) · [기능 타당성 보고서 열기](https://series341000lunar.github.io/LUUX3DMockup/docs/LUUX_Audit_20261214/LUUX_Feasibility.html) · [초기 통합 검토 기록](Integration_Roadmap.md)
 
 이 폴더는 V4를 기준으로 실시한 시험 기록이다. 이후의 개발 우선순위는 [상위 로드맵](../README.md)에서 관리한다. 보고서에 제안한 기능과 시험용 카메라 설정은 V4 공개판의 새 기능으로 배포되지 않았다.
 

@@ -5,6 +5,36 @@ const id=n=>document.getElementById(n)
 export function cityViewer(message){
  let frame=null,port=null,ready=false,visible=false,objectURL=null
  const pending=new Map()
+ // Key events in the studio header do not bubble into the viewer iframe.
+ // Use the private channel, including for the blob in the offline edition.
+ const held=new Set()
+ function releaseKeys(){
+  if(held.size)port?.postMessage({action:'stopMoving'})
+  held.clear()
+ }
+ function movement(e){
+  if(!visible||!ready)return
+  const {type,code,key,repeat,shiftKey,altKey,ctrlKey,metaKey}=e
+  const move=/^Key[WASDQE]$/.test(code)
+  if(type==='keydown'&&(altKey||ctrlKey||metaKey||document.querySelector('dialog[open]')||
+    e.target.isContentEditable||e.target.closest?.('input,select,textarea'))){
+   releaseKeys();return
+  }
+  if(!move&&!(held.size&&/^Shift(Left|Right)$/.test(code)))return
+  if(move){
+   if(type==='keydown'){
+    if(repeat||e.defaultPrevented)return
+    held.add(code)
+   }else if(!held.delete(code))return
+   e.preventDefault()
+  }
+  port.postMessage({action:'moveKey',event:{type,code,key,repeat,shiftKey,altKey,ctrlKey,metaKey}})
+ }
+ document.addEventListener('keydown',movement)
+ document.addEventListener('keyup',movement)
+ window.addEventListener('blur',releaseKeys)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys()})
+ document.addEventListener('focusin',e=>{if(e.target.closest?.('dialog,input,textarea,select,[contenteditable]'))releaseKeys()})
  function flush(){
   if(!ready||!visible)return
   for(const [key,item]of pending){
@@ -17,6 +47,11 @@ export function cityViewer(message){
   flush()
  }
  function status(show){id('cityLoading').hidden=!show}
+ function focusViewer(){
+  if(visible&&ready&&document.hasFocus()&&!document.querySelector('dialog[open]')){
+   frame.contentWindow.focus()
+  }
+ }
  function fail(text){
   port?.close();port=null;frame?.remove();frame=null;ready=false
   if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
@@ -32,7 +67,7 @@ export function cityViewer(message){
    if(d.type==='failed')message(d.reason||'선택한 파일을 3D에서 열 수 없습니다.')
    if(d.type==='ready'){
     ready=true;status(false);id('city').dataset.ready='true'
-    port.postMessage({action:'active',show:visible});flush()
+    port.postMessage({action:'active',show:visible});flush();focusViewer()
    }
   }
   frame.contentWindow.postMessage('luux-connect','*',[wire.port2])
@@ -68,9 +103,10 @@ export function cityViewer(message){
   }catch(e){fail(e.message)}
  }
  function show(on){
+  if(!on)releaseKeys()
   visible=on
   if(visible&&!frame)return create()
-  if(ready){port.postMessage({action:'active',show:visible});flush()}
+  if(ready){port.postMessage({action:'active',show:visible});flush();focusViewer()}
  }
  return {show,update,get ready(){return ready},get visible(){return visible}}
 }

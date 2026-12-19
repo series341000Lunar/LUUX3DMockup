@@ -406,7 +406,7 @@ function bind(){
   if(key==='0')captureView(1)
   if(key==='+'||key==='=')$('larger').click()
   if(key==='-')$('smaller').click()
-  if(key==='s')exportFile('save')
+  if(key==='s'&&!e.repeat)exportFile('save')
   if(/^[1-6]$/.test(key))select(ids[+key-1])
   if(key==='arrowleft'||key==='arrowright'){
    e.preventDefault();select(ids[(ids.indexOf(selected)+(key==='arrowleft'?5:1))%6])

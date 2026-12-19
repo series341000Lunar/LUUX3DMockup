@@ -5,6 +5,7 @@ import {inferMapping} from './signage.js';
 const byId=id=>document.getElementById(id);
 const list=s=>Array.from(document.querySelectorAll(s));
 const icons={
+ tune:'<path d="M3 6h4m5 0h9M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="15.5" cy="12" r="2.4"/><circle cx="8.5" cy="18" r="2.4"/>',
  rig:'<path d="M2 9V4h5m10 0h5v5m0 6v5h-5M7 20H2v-5"/><circle cx="12" cy="12" r="4"/>',
  sunset:'<path d="M2 17h20M5 21h14M7 17a5 5 0 0 1 10 0M12 2v7m-3-3 3 3 3-3m-12 4 2 2m16-2-2 2"/>',
  play:'<path d="m6 4 13 8-13 8Z" fill="currentColor" />',
@@ -55,6 +56,7 @@ function toggle(next){
  if(tab)byId(tab).hidden=true;
  tab=next===tab?null:next;
  if(tab)byId(tab).hidden=false;
+ if(tab==='cameraSettings')syncCamera();
  if(tab==='media')boardTab(tabsFor(api.current))
  if(tab==='rigs')siteTab(tabsFor(api.current))
  for(const b of list('[data-tab]'))b.setAttribute('aria-expanded',String(b.dataset.tab===tab));
@@ -262,6 +264,28 @@ function changed({visible,night,outline,current,water,white,boards,moved,clock,r
  byId('white').checked=white;byId('boards').checked=boards;
  if(moved)byId('tips').classList.add('done')
 }
+function syncCamera(){
+ const rig=api.activeRig;
+ const update=(id,value,text)=>{
+  const input=byId(id);
+  input.value=value;
+  const outside=value<+input.min-1e-6||value>+input.max+1e-6;
+  const status=outside?(id==='verticalFov'?'원본 화각':'표면 거리')+' · 조절 범위 밖':'';
+  const limit=byId(id+'Limit');
+  if(limit&&limit.textContent!==status)limit.textContent=status;
+  input.toggleAttribute('data-outside',outside);
+  input.setAttribute('aria-valuetext',status?text+' · '+status:text);
+  byId(id+'Value').value=text
+ };
+ const d=api.controls.getDistance(),picked=Math.abs(d-api.settings.orbitDistance)>.001;
+ update('orbitDistance',d,Number(d.toFixed(1))+' m');
+ update('rotationSpeed',api.settings.rotationSpeed,api.settings.rotationSpeed.toFixed(1)+'×');
+ update('verticalFov',api.camera.fov,Number(api.camera.fov.toFixed(1))+'°');
+ byId('verticalFov').disabled=!!rig;
+ byId('freeCamera').hidden=!rig;
+ byId('cameraMode').textContent=rig?rig.label+' · 보정':api.moved?'자유 시점':VIEWS[api.current].label;
+ byId('cameraHelp').textContent=rig?'보정 구도와 PNG 출력을 유지하려면 이 시점에 머무르세요. 자유 시점에서 화각을 바꿀 수 있습니다.':picked?'선택한 표면을 중심으로 회전합니다. 확대하거나 축소하면 설정 거리 '+api.settings.orbitDistance+' m로 돌아갑니다.':'거리가 짧을수록 제자리에서 회전합니다. 표면을 더블클릭하면 그 지점을 중심으로 회전합니다.'
+}
 function connect(){
  const btn=id=>byId(id);
  for(const b of list('[data-view]'))b.onclick=()=>{
@@ -340,6 +364,25 @@ function connect(){
  btn('boards').onchange=e=>api.boards(e.target.checked);
  btn('water').onchange=e=>api.water(e.target.checked);
  btn('ring').onchange=e=>api.radius(e.target.checked);
+ for(const id of ['orbitDistance','rotationSpeed','verticalFov']){
+  const input=btn(id);
+  const apply=value=>{api[id](value);syncCamera()};
+  input.oninput=()=>apply(input.valueAsNumber);
+  // The native thumb can already be at the limit for a wider preset or a
+  // picked surface. Touching that same endpoint emits no input event.
+  input.onpointerdown=e=>{
+   if(input.disabled||e.button!==0||!input.hasAttribute('data-outside'))return;
+   apply(input.valueAsNumber);
+  };
+  input.onkeydown=e=>{
+   if(input.disabled||(e.key!=='Home'&&e.key!=='End'))return;
+   e.preventDefault();
+   apply(e.key==='Home'?+input.min:+input.max);
+  };
+ }
+ btn('resetCamera').onclick=()=>{api.resetCamera();syncCamera()};
+ btn('restoreView').onclick=()=>{api.view(api.current,false);syncCamera()};
+ btn('freeCamera').onclick=()=>{api.freeCamera();syncCamera()};
  btn('home').onclick=()=>api.view(api.current);
  btn('north').onclick=()=>api.north();
  btn('zoomin').onclick=()=>api.zoom(.74);
@@ -367,8 +410,14 @@ function connect(){
   finally{btn('save').disabled=false}
  };
  for(const id of Object.keys(SCREENS))mediaEvents(id);
+ document.addEventListener('keyup',e=>api.moveKey(e));
  document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('textarea,select,input[type=range],[contenteditable=true]'))return;
+  // Embedded viewers only own movement shortcuts when the canvas has focus.
+  if((!embed||e.target===api.renderer.domElement)&&api.moveKey(e)){
+   e.preventDefault();return
+  }
+  if(e.key==='Escape'&&tab==='cameraSettings'){toggle(null);btn('cameraToggle').focus();return}
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.isContentEditable||e.target.closest?.('textarea,select,input,[role="textbox"]'))return;
   const k=e.key.toLowerCase();
   if(k==='escape'){
    if(tab)toggle(null);else if(btn('interface').hidden)setMenu(true);
@@ -376,14 +425,14 @@ function connect(){
   }
   if(embed)return;
   if(k==='h'){setMenu(btn('interface').hidden);return}
-  if(k==='r'){api.view(api.current);return}
+  if(e.code==='KeyR'||k==='r'){api.view(api.current);return}
   if(k==='+'||k==='=')return api.zoom(.78);
   if(k==='-')return api.zoom(1.24);
-  if(k==='d')return api.setNight(!api.settings.night);
   if(k==='p')return btn('save').click();
   if(k==='f')return btn('fullscreen').click();
   if(/^[1-9]$/.test(k))return chooseView([...major,'lumi','koreana'][+k-1]);
   if(btn('interface').hidden)return;
+  if(k==='c')toggle('cameraSettings');
   if(k==='l')toggle('layers');
   if(k==='i')toggle('about');
   if(k==='m')toggle('media');
@@ -401,12 +450,14 @@ async function init(){
   sun:clockUpdate,framing,gate:frameGate,format:params.get('format'),guide:params.get('guide')==='1',
   error:problem,
   change:changed,
+  focus:d=>toast('회전 중심 변경 · '+d.toFixed(1)+' m'),
   progress:(f,name)=>{
    byId('meter').style.transform='scaleX('+f+')';
    byId('activity').textContent=f===1?'준비 완료':(layerNames[name]||name)+' 불러오는 중';
    byId('percent').textContent=Math.round(f*100)+'%';
   },
   camera:(cam,aim)=>{
+   if(tab==='cameraSettings'&&api)syncCamera();
    const angle=Math.atan2(cam.position.x-aim.x,cam.position.z-aim.z);
    compass.style.transform='rotate('+angle+'rad)';
   }

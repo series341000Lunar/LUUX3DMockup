@@ -187,14 +187,26 @@ export async function mount(container,options={}){
  lighting.light(settings.time);
  settings.night=lighting.clock.night>.53;
  const controls=new OrbitControls(camera,canvas);
- controls.enableDamping=true;controls.dampingFactor=.139;controls.rotateSpeed=.528;
- controls.minDistance=1.21;controls.maxDistance=1150;controls.minPolarAngle=.00001;controls.maxPolarAngle=PI*.951;
+ const defaultRadius=8,baseSpeed=.528;
+ settings.orbitDistance=defaultRadius;settings.rotationSpeed=1;
+ controls.enableDamping=true;controls.dampingFactor=.139;controls.rotateSpeed=baseSpeed;
+ controls.minDistance=.01;controls.maxDistance=2600;controls.minPolarAngle=.00001;controls.maxPolarAngle=PI*.951;
  controls.screenSpacePanning=true;controls.zoomToCursor=true;controls.zoomSpeed=1.087;
  const ring=radiusIndicator();
  scene.add(ring,materials.lights);
  let current=Object.hasOwn(VIEWS,options.view)?options.view:'front',motion=null,moved=false,online=false;
  const activeRig=()=>!moved&&!motion&&Object.hasOwn(rigs,current)?rigs[current]:null;
- let nativePrint=false;
+ let nativePrint=false,clipOrigin=null,settingPose=false;
+ const ahead=(eye,dir)=>dir.clone().setLength(settings.orbitDistance).add(eye);
+ function retarget(){
+  controls.target.copy(ahead(camera.position,camera.getWorldDirection(V())));
+ }
+ // Flush damping without consuming the remaining drag as a jump.
+ function stopInertia(){
+  const eye=camera.position.clone(),aim=controls.target.clone(),q=camera.quaternion.clone();
+  controls.enableDamping=false;controls.update();controls.enableDamping=true;
+  camera.position.copy(eye);controls.target.copy(aim);camera.quaternion.copy(q);
+ }
  function gateProjection(v){
   const aspect=v.gate[0]/v.gate[1],fov=v.fov;
   const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;
@@ -206,7 +218,8 @@ export async function mount(container,options={}){
  const state=key=>{
   if(Object.hasOwn(rigs,key)){
    const v=rigs[key],frustum=gateProjection(v);
-   return {eye:V(...v.eye),target:V(...v.target),fov:frustum.fov}
+   const eye=V(...v.eye),dir=V(0,0,-1).applyQuaternion(new T.Quaternion(...v.quaternion));
+   return {eye,target:ahead(eye,dir),fov:frustum.fov}
   }
   const v=VIEWS[key],adjust=Math.min(1.93,Math.max(1,v.fit/camera.aspect));
   const fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(T.MathUtils.degToRad(v.fov/2))*adjust));
@@ -221,11 +234,14 @@ export async function mount(container,options={}){
    if(key==='kFront'||key==='koreana'||key==='kPlaza')target.y+=5.7
    if(key==='tower'){eye.set(-42,42,82);target.set(8,47,1.3)}
   }
-  return {eye,target,fov:Math.min(98,fov)}
+  const near=clamp(eye.distanceTo(target)*.0078,.091,4.3);
+  return {eye,target:ahead(eye,target.sub(eye)),fov:Math.min(98,fov),near}
  };
  const setPose=p=>{
   camera.position.copy(p.eye);controls.target.copy(p.target);camera.fov=p.fov;camera.updateProjectionMatrix();
-  controls.update();
+  if(p.near)clipOrigin={eye:p.eye.clone(),near:p.near};
+  settingPose=true;
+  try{controls.update()}finally{settingPose=false}
  };
  const setStart=()=>setPose(state(current));
  setStart();
@@ -291,7 +307,11 @@ export async function mount(container,options={}){
   const r=activeRig(),frustum=r?gateProjection(r):null;
   const portrait=r&&r.gate[0]>100;
   const adjustEye=r&&!portrait&&settings.eyeLevel&&r.eye[1]<1;
-  const near=adjustEye?(current==='mockSweet'?10.66:11.85):r?r.near:T.MathUtils.clamp(camera.position.distanceTo(controls.target)*.0078,.091,4.3);
+  // Preserve the calibrated foreground cut on release, then ease it back
+  // as the eye moves away from the original station.
+  const freeNear=Math.max(.091,Math.min(4.3,camera.position.y*.0078),
+   clipOrigin?clipOrigin.near-camera.position.distanceTo(clipOrigin.eye)*(clipOrigin.rig?1:.0078):0);
+  const near=adjustEye?(current==='mockSweet'?10.66:11.85):r?r.near:freeNear;
   if(camera.near!==near||r){
    camera.near=near;
    if(r){
@@ -314,10 +334,68 @@ export async function mount(container,options={}){
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
    }
   }
+  if(r){
+   // Match the optical axis and roll before the first OrbitControls delta.
+   retarget();
+   const right=V(1,0,0).applyQuaternion(camera.quaternion);
+   camera.up.set(0,1,0).projectOnPlane(right).normalize();
+   clipOrigin={eye:camera.position.clone(),near,rig:true};
+  }
   if(!nativePrint)options.gate?.(frustum,r);
   lighting.height(camera.position.y);
   renderer.render(scene,camera);
   options.camera?.(camera,controls.target);
+ }
+ // Integrate at frame and key boundaries. Even a tap entirely between two
+ // frames moves the camera, without relying on the keyboard repeat rate.
+ const held=new Set();
+ let lastMove=0,startMove=0,fast=false;
+ function stopMoving(){
+  held.clear();fast=false
+ }
+ function walk(now){
+  if(!held.size)return;
+  const dt=clamp((now-lastMove)/1000,0,.25);
+  lastMove=now;
+  const forward=Number(held.has('KeyW'))-Number(held.has('KeyS'));
+  const right=Number(held.has('KeyD'))-Number(held.has('KeyA'));
+  const up=Number(held.has('KeyE'))-Number(held.has('KeyQ'));
+  if(!dt||(!forward&&!right&&!up))return;
+  const dir=camera.getWorldDirection(V());
+  const lateral=V(-dir.z,0,dir.x);
+  if(lateral.lengthSq()<1e-16)lateral.set(1,0,0);
+  const offset=dir.multiplyScalar(forward).addScaledVector(lateral.normalize(),right);
+  offset.y+=up;
+  // Limit diagonal speed without amplifying nearly opposite sightline and Y inputs.
+  if(offset.lengthSq()<1e-12)return;
+  offset.clampLength(0,1).multiplyScalar((fast?18:6)*dt);
+  camera.position.add(offset);controls.target.add(offset);
+  dirty=true
+ }
+ function moveKey(event){
+  const {code,type,target}=event;
+  if(ended||!online||document.hidden||event.metaKey||event.altKey||event.ctrlKey||
+    target?.isContentEditable||target?.closest?.('input,select,textarea,[role="textbox"]')){
+   stopMoving();return false
+  }
+  const now=performance.now();
+  if(code==='ShiftLeft'||code==='ShiftRight'){
+   walk(now);fast=event.shiftKey;return false
+  }
+  if(!/^Key[WASDQE]$/.test(code))return false;
+  if(type==='keyup'){
+   if(!held.has(code))return false;
+   walk(held.size===1?Math.max(now,startMove+1000/60):now);
+   held.delete(code);requestDraw();return true
+  }
+  if(type!=='keydown'||event.defaultPrevented)return false;
+  if(event.repeat||held.has(code))return held.has(code);
+  if(!held.size){
+   stopInertia();manual();
+   lastMove=startMove=now
+  }else walk(now);
+  fast=event.shiftKey;
+  held.add(code);requestDraw();return true
  }
  function draw(now){
   frame=0;
@@ -336,11 +414,18 @@ export async function mount(container,options={}){
    const {begin,end,lift}=motion;
    const eye=begin.eye.clone().lerp(end.eye,q);
    eye.y+=Math.sin(Math.PI*q)*lift;
-   const target=begin.target.clone().lerp(end.target,q);
-   setPose({eye,target,fov:T.MathUtils.lerp(begin.fov,end.fov,q)});
+   // Interpolate angles separately so the flight arc does not point
+   // the lens straight down when the pivot is nearby.
+   const from=new T.Spherical().setFromVector3(begin.target.clone().sub(begin.eye));
+   const to=new T.Spherical().setFromVector3(end.target.clone().sub(end.eye));
+   const delta=to.theta-from.theta;
+   const target=V().setFromSphericalCoords(T.MathUtils.lerp(from.radius,to.radius,q),
+    T.MathUtils.lerp(from.phi,to.phi,q),from.theta+Math.atan2(Math.sin(delta),Math.cos(delta))*q).add(eye);
+   setPose({eye,target,near:t>=1?end.near:null,fov:T.MathUtils.lerp(begin.fov,end.fov,q)});
    if(t>=1){motion=null;notify()}
    dirty=true
   }
+  walk(performance.now());
   const changed=activeRig()?false:controls.update();
   const streamVisible=settings.water&&settings.visible.Stream&&
     (current==='creek'||current==='bridge'||(camera.position.x>10&&camera.position.y<36&&Math.abs(camera.position.z-34)<54));
@@ -348,9 +433,10 @@ export async function mount(container,options={}){
    if(settings.water)materials.time.value=now*.001;
    render();dirty=false;lastStill=now
   }
-  if((timeline||motion||changed||playing||streamVisible)&&!frame)frame=requestAnimationFrame(draw)
+  if((held.size||timeline||motion||changed||playing||streamVisible)&&!frame)frame=requestAnimationFrame(draw)
  }
  function go(p,duration=910){
+  stopMoving();
   if(!online||duration===0||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    motion=null;setPose(p);requestDraw();return
   }
@@ -367,30 +453,46 @@ export async function mount(container,options={}){
   const wasRig=!!activeRig();
   if(key==='supports'){settings.boards=true;settings.panel=false;refreshFacades()}
   else if(current==='supports'){settings.panel=true;refreshFacades()}
+  stopInertia();camera.up.set(0,1,0);clipOrigin=null;
   current=key;moved=false;
   if(key==='mockNight')setTime(20.55);
-  controls.enableDamping=false;controls.update();controls.enableDamping=true;
   go(state(key),animate&&!wasRig&&!rigs[key]?882:0);notify()
  }
  function manual(){
-  const locked=activeRig();
-  if(locked){
-   // Release the cropped rig at a clear point in front of its near-clip plane.
-   const a=controls.target.clone().sub(camera.position).normalize();
-   camera.position.addScaledVector(a,locked.near+1.2);
-   camera.fov=Math.max(37,Math.min(camera.fov,72));
-   camera.updateProjectionMatrix();
-  }
   motion=null;
-  if(!moved)moved=true;
-  notify();requestDraw()
+  if(!moved){moved=true;notify()}
+  requestDraw()
+ }
+ function orbitDistance(value){
+  if(!Number.isFinite(value))return;
+  settings.orbitDistance=clamp(value,2,250);
+  if(motion)manual();
+  stopInertia();retarget();requestDraw()
+ }
+ function rotationSpeed(value){
+  if(!Number.isFinite(value))return;
+  settings.rotationSpeed=clamp(value,.1,2);
+  controls.rotateSpeed=baseSpeed*settings.rotationSpeed
+ }
+ function verticalFov(value){
+  if(activeRig()||!Number.isFinite(value))return;
+  manual();camera.fov=clamp(value,20,90);camera.updateProjectionMatrix()
+ }
+ function resetCamera(){
+  rotationSpeed(1);orbitDistance(defaultRadius);
+  if(!activeRig()){
+   camera.fov=state(current).fov;camera.updateProjectionMatrix()
+  }
  }
  function zoom(factor){
-  const target=controls.target.clone();
-  const eye=camera.position.clone().sub(target).multiplyScalar(factor).add(target);
-  manual();go({eye,target,fov:camera.fov},275)
+  manual();stopInertia();
+  retarget();
+  const shift=controls.target.clone().sub(camera.position).multiplyScalar(1-factor);
+  const eye=camera.position.clone().add(shift),target=controls.target.clone().add(shift);
+  go({eye,target,fov:camera.fov},275)
  }
  function north(){
+  stopInertia();
   const target=controls.target.clone(),dist=camera.position.distanceTo(target);
   const eye=target.clone().add(V(0,dist*.856,dist*.517));
   manual();go({eye,target,fov:camera.fov},635)
@@ -488,28 +590,43 @@ export async function mount(container,options={}){
   requestDraw();notify();
  }
  function water(on){settings.water=!!on;notify();requestDraw()}
- // Re-centre the orbit on the double-clicked surface, keeping the viewing direction.
+ // Turn toward a picked surface without moving the eye.
  const pickable=[];
- for(const id of ['Donga','Ilmin','Lumi','Koreana','Ground','City','Stream']){
+ for(const id of ['Donga','Ilmin','Lumi','Koreana','Ground','City','Stream','Streets','Traffic','People','Planting']){
   groups[id]?.traverse(o=>{if(o.isMesh&&!o.material.transparent)pickable.push(o)});
  }
  const ray=new T.Raycaster();
  function focus(event){
   const b=canvas.getBoundingClientRect();
   ray.setFromCamera(new T.Vector2((event.clientX-b.left)/b.width*2-1,1-(event.clientY-b.top)/b.height*2),camera);
+  ray.near=camera.near/ray.ray.direction.dot(camera.getWorldDirection(V()));
   const hit=ray.intersectObjects(pickable.filter(obj=>{
     for(let p=obj;p;p=p.parent)if(!p.visible)return false;
     return true;
   }),false)[0];
   if(!hit)return;
-  manual();
-  go({target:hit.point.clone(),eye:camera.position.clone().lerp(hit.point,.29),fov:camera.fov},481);
+  manual();stopInertia();
+  go({target:hit.point.clone(),eye:camera.position.clone(),fov:camera.fov},360);
+  options.focus?.(hit.distance);
  }
  canvas.addEventListener('dblclick',focus,{signal});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();options.error?.('그래픽 연결이 끊겼습니다. 화면을 다시 불러와 주세요.')},{signal});
- controls.addEventListener('start',manual);
- controls.addEventListener('change',requestDraw);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestDraw()},{signal});
+ let interacting=false,previousDistance=controls.getDistance();
+ controls.addEventListener('start',()=>{interacting=true;previousDistance=controls.getDistance()});
+ controls.addEventListener('end',()=>{interacting=false});
+ controls.addEventListener('change',()=>{
+  if(interacting&&!settingPose){
+   if(!moved||motion)manual();
+   // Dolly past the short pivot instead of getting stuck there.
+   if(Math.abs(controls.getDistance()-previousDistance)>1e-5)retarget();
+   previousDistance=controls.getDistance();
+  }
+  requestDraw()
+ });
+ window.addEventListener('blur',stopMoving,{signal});
+ window.addEventListener('pagehide',stopMoving,{signal});
+ document.addEventListener('focusin',e=>{if(e.target!==canvas)stopMoving()},{signal});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMoving();else requestDraw()},{signal});
  const observer=new ResizeObserver(()=>{
   resize();
   if(!motion&&!moved)setStart();
@@ -646,7 +763,7 @@ export async function mount(container,options={}){
   }
  }
  function dispose(){
-  ended=true;abort.abort();clearTimeout(queued);cancelAnimationFrame(frame);observer.disconnect();
+  stopMoving();ended=true;abort.abort();clearTimeout(queued);cancelAnimationFrame(frame);observer.disconnect();
   controls.dispose();for(const id of [...patterns.keys()])grid(id);for(const id of Object.keys(display))clearScreen(id);
   context.dispose();mapping.dispose();hotel.dispose();
   for(const [obj,m]of facadeMaterials)obj.material=m;
@@ -665,7 +782,7 @@ export async function mount(container,options={}){
  render();await next();
  online=true;options.progress?.(1,'Ready');notify();requestDraw();
  if(options.autoplay)play();
- return {renderer,scene,camera,controls,groups,screens,settings,view,zoom,north,show,radius,water,white,boards,setNight,setScreen,clearScreen,toggleMovie,png,dispose,requestDraw,
+ return {renderer,scene,camera,controls,groups,screens,settings,view,moveKey,stopMoving,zoom,north,orbitDistance,rotationSpeed,verticalFov,resetCamera,freeCamera:manual,show,radius,water,white,boards,setNight,setScreen,clearScreen,toggleMovie,png,dispose,requestDraw,
   setTime,play,pause,repeat,duration,monochrome,lowTrees,reflections,eyeLevel,face,format,guide,masterPNG,context,mapping,kMedia,housing,grid,hasGrid:id=>patterns.has(id),
   get solar(){return lighting.clock},get activeRig(){return activeRig()},get sun(){return lighting.sun},
   onChange(fn){listeners.add(fn);notify();return ()=>listeners.delete(fn)},

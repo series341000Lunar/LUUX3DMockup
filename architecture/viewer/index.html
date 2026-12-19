@@ -138,19 +138,40 @@
    <h3>둘러보기</h3>
    <dl class="details">
     <div><dt>회전</dt><dd>왼쪽 드래그 · 손가락 하나</dd></div>
-    <div><dt>이동</dt><dd>오른쪽 드래그 · 두 손가락</dd></div>
+    <div><dt>화면 이동</dt><dd>오른쪽 드래그 · 두 손가락</dd></div>
+    <div><dt>시선 방향 이동</dt><dd>W 전진 · S 후진</dd></div>
+    <div><dt>수평 이동</dt><dd>A 왼쪽 · D 오른쪽</dd></div>
+    <div><dt>높이 조절</dt><dd>Q 하강 · E 상승</dd></div>
+    <div><dt>이동 속도</dt><dd>초당 6 m · Shift로 3배 가속</dd></div>
     <div><dt>확대 / 축소</dt><dd>휠 · 두 손가락 벌리기</dd></div>
+    <div><dt>카메라 설정</dt><dd>C · 거리, 감도, 수직 화각</dd></div>
     <div><dt>중심 변경</dt><dd>대상을 더블클릭</dd></div>
     <div><dt>메뉴 숨기기 / 표시</dt><dd>H</dd></div>
    </dl>
    <div class="rule"></div>
    <p class="note">지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a><br><a id="dataLink" href="./district.json" download="district.json">가공 지도 데이터 받기</a> · <a id="creditsLink" href="./credits.txt" target="_blank">참고 자료와 라이선스</a></p>
   </aside>
+  <aside id="cameraSettings" class="panel pop" hidden aria-label="카메라 설정">
+   <div class="panelhead"><h2>카메라 설정</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+   <div class="camera-mode"><strong id="cameraMode"></strong><button id="freeCamera" hidden>자유 시점으로</button></div>
+   <label for="orbitDistance">회전 중심 거리<output id="orbitDistanceValue" for="orbitDistance"></output></label>
+   <input type="range" id="orbitDistance" min="2" max="250" step="1" value="8">
+   <div class="camera-scale"><span>2 m</span><strong id="orbitDistanceLimit"></strong><span>250 m</span></div>
+   <label for="rotationSpeed">회전 감도<output id="rotationSpeedValue" for="rotationSpeed"></output></label>
+   <input type="range" id="rotationSpeed" min="0.1" max="2" step="0.1" value="1">
+   <div class="camera-scale"><span>0.1×</span><span>2×</span></div>
+   <label for="verticalFov">수직 화각<output id="verticalFovValue" for="verticalFov"></output></label>
+   <input type="range" id="verticalFov" min="20" max="90" step="0.1">
+   <div class="camera-scale"><span>20°</span><strong id="verticalFovLimit"></strong><span>90°</span></div>
+   <p class="note" id="cameraHelp"></p>
+   <div class="split-actions"><button id="resetCamera">설정 초기화</button><button id="restoreView">원본 시점 복귀</button></div>
+  </aside>
   <nav class="orbit-tools" aria-label="시점 조작">
    <button id="north" class="compass panel" title="북쪽 정렬" aria-label="북쪽 정렬">
     <svg viewBox="0 0 44 44"><text x="22" y="9" font-weight="760" font-size="9" text-anchor="middle" fill="currentColor">N</text><path d="M22 11 28.3 25.3 22 23 15.7 25.3Z" fill="#eb4f42"/><path d="M22 39 15.7 25.3 22 27.6 28.3 25.3Z" fill="#385069"/></svg>
    </button>
    <div class="column panel">
+    <button id="cameraToggle" data-tab="cameraSettings" aria-controls="cameraSettings" aria-expanded="false" title="카메라 설정 (C)" aria-label="카메라 설정"><i data-icon="tune"></i></button>
     <button id="home" title="현재 시점 초기화 (R)" aria-label="현재 시점 초기화"><i data-icon="reset"></i></button>
     <div class="line"></div>
     <button id="zoomin" title="확대 (+)" aria-label="확대"><i data-icon="plus"></i></button>

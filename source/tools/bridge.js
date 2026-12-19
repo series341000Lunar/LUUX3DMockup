@@ -8,6 +8,7 @@
   if(!viewer||active===next)return
   active=next
   if(!next){
+   viewer.stopMoving()
    const s=viewer.settings
    run=s.running;water=s.water
    if(run)viewer.pause()
@@ -27,7 +28,6 @@
  let tail=Promise.resolve()
  async function request(packet){
   const v=viewer
-  if(packet.action==='active')return activate(!!packet.show)
   if(packet.action!=='file'||!['Donga','Ilmin'].includes(packet.id))return
   const {id,file,mode}=packet
   const clip=get('clip-'+id)
@@ -55,7 +55,16 @@
  window.addEventListener('message',e=>{
   if(port||e.source!==parent||e.data!=='luux-connect'||!e.ports[0])return
   port=e.ports[0]
-  port.onmessage=e=>{tail=tail.then(()=>request(e.data)).catch(err=>port.postMessage({type:'failed',reason:err.message}))}
+  port.onmessage=({data})=>{
+   // Releasing a key must never wait for a large image or video to load.
+   if(data.action==='stopMoving')return viewer?.stopMoving()
+   if(data.action==='moveKey'){
+    if(active&&viewer&&!document.hidden)viewer.moveKey(data.event)
+    return
+   }
+   if(data.action==='active')return activate(!!data.show)
+   tail=tail.then(()=>request(data)).catch(err=>port.postMessage({type:'failed',reason:err.message}))
+  }
   let last=''
   function wait(){
    if(!get('error')?.hidden){port.postMessage({type:'fail',reason:get('error-message')?.textContent});return}

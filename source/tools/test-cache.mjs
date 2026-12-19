@@ -8,7 +8,7 @@ const live=process.argv.includes('--live')
 const root=resolve('dist')
 const prefix='/LUUX3DMockup/'
 const sha=data=>createHash('sha256').update(data).digest('hex')
-const serverLog=[],workerLog=[]
+const serverLog=[],workerLog=[],pageErrors=[]
 let change=false,blocked=false
 const server=createServer((req,res)=>{
  const name=new URL(req.url,'http://localhost').pathname
@@ -36,7 +36,7 @@ ctx.on('request',r=>{if(r.serviceWorker())workerLog.push(r.url())})
 let p
 async function open(query=''){
  p=await ctx.newPage()
- p.on('pageerror',e=>console.log('ERROR',e.message))
+ p.on('pageerror',e=>pageErrors.push(e.message))
  p.on('console',m=>{if(m.type()==='error')console.log('console error',m.text().slice(0,150))})
  await p.goto(base+query,{waitUntil:'domcontentloaded',timeout:60000})
  await p.waitForFunction(()=>navigator.serviceWorker.controller&&(window.luuxStudio||location.pathname.includes('/3d/')),null,{timeout:25000})
@@ -134,6 +134,7 @@ try{
   assert.equal(await p.evaluate(async()=>(await (await fetch('./credits.txt')).text()).endsWith(' v2')),true)
   assert.equal((await report()).models,11)
  }
+ assert.deepEqual(pageErrors,[])
  console.log('PASS',base)
 } catch(e){
  console.error(e)

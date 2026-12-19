@@ -1,6 +1,10 @@
-# LUUX 3D Mockup · V4
+# LUUX 3D Mockup · V5.0
 
-[V5~V10 로드맵과 SignagePrevizMaster 통합 방침](docs/README.md) · [2026년 12월 기술 감사](docs/LUUX_Audit_20261214/README.md)
+[웹 개발 로드맵 · 전개도 호환성 · AE 미리보기](docs/README.md) · [2026년 12월 기술 감사](docs/LUUX_Audit_20261214/README.md)
+
+**3D 카메라**에서 `W / S`는 위아래 시선 각도를 따라 전후진하고, `A / D`는 수평 좌우, `Q / E`는 수직 하강·상승합니다. `Shift`는 3배 가속, `C`는 카메라 설정, `R`은 원본 시점 복귀입니다. 나침반 아래에서 회전 중심 거리(기본 8m), 감도와 화각을 조절합니다. 건물 충돌 판정은 없습니다.
+
+**커밋 전 검사**는 저장소 루트에서 `node tools/verify.mjs --full --staged`로 실행합니다. [설치, 검사 목록, 결과 보고서 및 검증 후 커밋](tools/README.md)
 
 [LUUX Signage Studio 열기](https://series341000lunar.github.io/LUUX3DMockup/) · [루미미디어 바로 보기](https://series341000lunar.github.io/LUUX3DMockup/?mode=3d&view=lumi) · [코리아나호텔 바로 보기](https://series341000lunar.github.io/LUUX3DMockup/?mode=3d&view=koreana)
 
@@ -36,6 +40,7 @@
 
 웹 빌드는 각 파일의 SHA-256을 기록한 `sw.js`를 자동 생성합니다. 배포할 때 `source/dist/`의 내용 전체를 루트에 반영하세요. 루트 배포 파일만 직접 변경했다면 커밋 전에 루트에서 `node source/tools/cache-build.mjs .`을 실행하세요. 캐시 로직은 `source/tools/cache-*.js`를 편집한 후 다시 빌드합니다. HTTPS 또는 localhost에서 `source` 폴더의 `node tools/test-cache.mjs`로 첫 방문, 재방문, 오프라인, 변경 파일 갱신을 검증할 수 있습니다.
 
+- [V4 · LUMI와 K-VISION 추가](https://github.com/series341000Lunar/LUUX3DMockup/tree/9acbd9927e600d02d322e541905ebe35a84f205e25dd79aef32f3ca259aac698)
 - [V3 · 기존 레거시와 3D, 자동 캐시](https://github.com/series341000Lunar/LUUX3DMockup/tree/e794c8ac5620f678e714d14626edbee5bcca437e53c62cbb66ae803474474bbf)
 - [V1 소스와 웹 배포본](https://github.com/series341000Lunar/LUUX3DMockup/tree/118a10466a93a05af479d69c7836337836ecaa8342b1b681604d8b2d29635ce7)
 - [V2 소스와 웹 배포본](https://github.com/series341000Lunar/LUUX3DMockup/tree/13b75cf22bd297c026cdcb8ad76ca9aa11db6e88fe7cfb983de003c95c13f2e8)
