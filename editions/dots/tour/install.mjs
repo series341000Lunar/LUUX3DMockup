@@ -1,0 +1,145 @@
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+
+// All changes apply to the edition builder's isolated copy. Fail a build
+// instead of silently losing a hook when the common editor changes.
+export function installTour(dst){
+ const viewer='architecture/viewer/src/'
+ function patch(name,edits){
+  const file=join(dst,name)
+  let js=fs.readFileSync(file,'utf8')
+  for(const [pattern,value] of edits){
+   assert.equal(js.split(pattern).length,2,'Check tour hook '+name+' '+pattern)
+   js=js.replace(pattern,()=>value)
+  }
+  fs.writeFileSync(file,js)
+ }
+ for(const file of ['tour-player.js','tour-player.css','tour-scene.js','Seoul-Dots.json','tour-host.js']){
+  fs.copyFileSync(new URL(file,import.meta.url),join(dst,file==='tour-host.js'?'source/src/':viewer,file))
+ }
+ patch('source/src/main.js',[
+  ["import {movie}", "import {installTourHost} from './tour-host.js'\nimport {movie}"],
+  ['display().catch(e=>','installTourHost(window.luuxStudio,toast)\ndisplay().catch(e=>']
+ ])
+ patch('source/tools/bridge.js',[
+  ['active=next;', 'if(!next)viewer.director?.leaveTour()\n  active=next;']
+ ])
+ patch(viewer+'camera-track.js',[
+  ['return {start,heights,take:{mode,name:',`const cue=s.cue
+  if(cue!==undefined&&!['city','wall','flight','posted','finale'].includes(cue))fail('전광판 연출을 확인하세요.')
+  const safeWidth=s.safeWidth===undefined?0:number(s.safeWidth,0,1.8,'세로 구도')
+  return {start,heights,take:{...(cue?{cue}:{}),...(safeWidth?{safeWidth}:{}),mode,name:`],
+  ['return {project,total,segments,at,hourAt,trafficAt,seconds:total/hz(data.fps)}',`function sample(frame){
+  const pose=at(frame),cue=segments[pose.index].take.cue
+  if(cue)pose.show={effect:cue,safeWidth:segments[pose.index].take.safeWidth||0,time:(segments[pose.index].start+pose.local)/hz(data.fps),local:pose.local/hz(data.fps)}
+  return pose
+ }
+ return {project,total,segments,at:sample,hourAt,trafficAt,seconds:total/hz(data.fps)}`]
+ ])
+ patch(viewer+'director.js',[
+  ["import {compile,", "import {mountTour} from './tour-player.js'\nimport {compile,"],
+  ['const el=panel(),ctl=api.shotControl','let tour,previewTotal=0\n const el=panel(),ctl=api.shotControl'],
+  ['function change(data,next=frame,apply=true,remember=true){',`function change(data,next=frame,apply=true,remember=true){
+  if(tour?.active())throw Error('자동 시연을 종료하거나 연출에서 열어 주세요.')`],
+  ["$('ctPlay').innerHTML=playIcon","$('ctPlay').innerHTML=playIcon;tour?.sync()"],
+  ['function update(){',`function update(){
+  tour?.sync()
+  if($('ctSceneCue'))$('ctSceneCue').value=track.project.takes[current()]?.cue||''`],
+  ['const commands={',`function preview(data){
+  busy()
+  const next=compile(data,ctl.getTerrain)
+  const previous={track,frame,open:!el.hidden,layout:layout.active(),folded:el.classList.contains('folded'),playing}
+  previewTotal=track.total
+  const restoreScene=ctl.checkpoint()
+  toggle(false)
+  track=next;frame=0;redraw()
+  return ()=>{
+   pause()
+   track=previous.track;frame=previous.frame;previewTotal=0
+   redraw()
+   if(previous.open){
+    toggle(true)
+    if(!previous.layout)layout.show(false)
+    if(previous.folded)fold(true)
+   }
+   restoreScene()
+   if(previous.playing&&previous.open)play()
+  }
+ }
+ const commands={
+  visit:id=>tour.visit(id),leaveTour:()=>tour.finish(),tourProject:()=>tour.project(),`],
+  ['const director={...commands',`tour=mountTour(api,{...commands,preview,hadProject:()=>previewTotal>0,
+  setCue:value=>safe(()=>edit(t=>{if(value)t.cue=value;else delete t.cue}))
+ },toast)
+ const director={...commands`],
+  ['if(playing&&!el.contains(e.target))pause()', 'if(playing&&!tour.active()&&!el.contains(e.target))pause()']
+ ])
+ patch(viewer+'seoul.js',[
+  ["import {makeHover}", "import {tourScene} from './tour-scene.js'\nimport {makeHover}"],
+  ["const shotControl={",`let staging
+ const shotControl={
+  checkpoint(){
+   const state={current,moved,tracked,foot:foot&&{...foot},backup,clipOrigin,beforeNight,
+    disabled:LAYERS.filter(id=>groups[id]&&!settings.visible[id]),outline:settings.outline,
+    contextWhite:settings.contextWhite,
+    facade:{white:settings.white,boards:settings.boards,shell:settings.shell,panel:settings.panel},
+    eye:camera.position.clone(),target:controls.target.clone(),up:camera.up.clone(),q:camera.quaternion.clone(),
+    near:camera.near,fov:camera.fov,enabled:controls.enabled,hour:settings.time,sun:!!timeline,selectedHour,
+    traffic:traffic.state(),walkPreset:settings.walkPreset}
+   pause()
+   const oldPause=pausedAt
+   beforeNight=null;stopMoving()
+   prizes.dismiss();memo?.close()
+   if(state.disabled.length)show(state.disabled,true)
+   if(state.outline)radius(false)
+   if(state.contextWhite)monochrome(false,false)
+   Object.assign(settings,{white:false,boards:true,shell:false,panel:true})
+   refreshFacades()
+   if(document.pointerLockElement===canvas)document.exitPointerLock()
+   return ()=>{
+    stopMoving();motion=null
+    current=state.current;moved=state.moved;tracked=state.tracked;foot=state.foot;backup=state.backup
+    clipOrigin=state.clipOrigin;beforeNight=state.beforeNight
+    settings.walking=!!foot;settings.walkPreset=state.walkPreset
+    camera.position.copy(state.eye);camera.up.copy(state.up);camera.quaternion.copy(state.q)
+    controls.enabled=state.enabled;controls.target.copy(state.target)
+    camera.fov=state.fov;camera.near=state.near;camera.updateProjectionMatrix()
+    if(tracked)projectShot(camera,tracked)
+    setTime(state.hour);selectedHour=state.selectedHour;pausedAt=oldPause
+    if(state.sun)play()
+    if(state.disabled.length)show(state.disabled,false)
+    if(state.contextWhite)monochrome(true,false)
+    if(state.outline)ring.visible=settings.outline=true
+    Object.assign(settings,state.facade)
+    refreshFacades()
+    traffic.sample(state.traffic.seconds,true);traffic.cue(state.traffic.cued?state.traffic:null)
+    onAir.restore();hover.restore();popScene?.restore()
+    notify();requestDraw()
+   }
+  },`],
+  ['if(options.simple)monochrome(true);',`staging=tourScene({groups,screens,mapping,onAir,hover,popScene,materials})
+ if(options.simple)monochrome(true);`],
+  ['c.fov=pose.fov;c.near=pose.near;c.updateProjectionMatrix()',`c.fov=pose.fov;c.near=pose.near;c.updateProjectionMatrix()
+  if(pose.show?.safeWidth>c.aspect){
+   const zoom=Math.max(c.aspect/pose.show.safeWidth,Math.tan(Math.PI*pose.fov/360)/Math.tan(Math.PI*108/360))
+   c.projectionMatrix.elements[0]*=zoom
+   c.projectionMatrix.elements[5]*=zoom
+  }`],
+  ['function render(clean=false){',`function render(clean=false){
+  if(tracked?.show&&staging)return staging.render(tracked.show,()=>renderView(clean))
+  return renderView(clean)
+ }
+ function renderView(clean=false){`],
+  ['if(performing)onAir.live(now);if(hover.active){hover.live(now);popScene?.live(now)}',`if(!tracked?.show){
+    if(performing)onAir.live(now);if(hover.active){hover.live(now);popScene?.live(now)}
+   }`],
+  ['if(session.sequence){','let showCue=tracked?.show\n    if(session.sequence){'],
+  ['const pose=session.sequence(time),eye=session.eye','const pose=session.sequence(time),eye=session.eye;showCue=pose.show'],
+  ['projectShot(eye,pose)','eye.aspect=showCue?w/h:camera.aspect;projectShot(eye,pose)'],
+  ['eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(session.x,session.y,1))','if(!showCue)eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(session.x,session.y,1))'],
+  ['previews.update(session.eye)', 'staging.render(showCue,()=>{\n    previews.update(session.eye)'],
+  ['else renderer.render(scene,session.eye)','else renderer.render(scene,session.eye)\n    })'],
+  ['pedestrians.dispose();','staging?.dispose();pedestrians.dispose();']
+ ])
+}

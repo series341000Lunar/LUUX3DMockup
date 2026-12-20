@@ -1,0 +1,55 @@
+html[data-localized] body{letter-spacing:0}
+html[data-localized] #memo-dialog .mn-head h2{font-size:20px}
+html[data-localized] #memo-dialog .mn-head p{font-size:12px}
+html[data-localized] #memo-dialog .mn-config select{min-width:0;text-overflow:ellipsis}
+html[data-localized] #memo-dialog .mn-config label>span{font-size:12px;min-width:52px}
+html[data-localized] #memo-dialog .mn-sub button{font-size:12px;padding-inline:6px}
+html[data-localized] #memo-dialog .mn-row button{white-space:normal}
+html[data-localized] #memo-air button{font-size:12px;padding-inline:7px}
+html[data-localized] #dot-reward .dc-tip{font-size:13px}
+html[data-localized] #about p{word-break:normal}
+html[data-localized] #timeline button{font-size:12px}
+@media(max-width:720px){
+ html[data-localized] #memo-dialog .mn-head h2{font-size:17px}
+ html[data-localized] #memo-dialog .mn-head p{line-height:1.22}
+ html[data-localized] #memo-dialog .mn-tabs button{font-size:12px}
+ html[data-localized] #memo-dialog .mn-head .mn-dots{display:none}
+ html[data-localized] #memo-dialog .mn-status{line-height:1.25;font-size:11px}
+ html[data-localized] #memo-air button{font-size:11px;padding-inline:4px}
+ html[data-localized] #memo-air:has([data-do=photo]:not([hidden])){max-width:calc(100vw - 56px)}
+ html[data-localized] #timeline:not(.mini) .calendar:before{content:"Jul 15"}
+ html[lang=zh-CN] #timeline:not(.mini) .calendar:before{content:"7月15日"}
+}
+@media(pointer:coarse),(max-width:740px){
+ html[data-localized] .walking #walkHint:before{content:"Pad to move · Drag to look"}
+ html[lang=zh-CN] .walking #walkHint:before{content:"摇杆移动 · 拖动环视"}
+}html[data-localized] .thumb span{white-space:normal;line-height:1.15;padding-inline:3px;text-wrap:balance}
+html[data-localized] #liveRoad{gap:3px}
+html[data-localized] #trafficPhase{gap:4px;font-size:9px}
+html[data-localized] #trafficSpeed{width:50px}
+html[data-localized] #timeline #trafficPlay{font-size:10.5px}
+html[data-localized] #ctPhase{gap:6px;margin-right:5px}
+html[data-localized] #ctPhase span{font-size:10px;gap:3px}
+@media(max-width:740px){
+ html[data-localized] .site .name{font-size:14px;letter-spacing:-.05em;line-height:1.2}
+ html[data-localized] .site .where{font-size:9px}
+ html[data-localized] #timeline.mini .calendar{display:none}
+ html[data-localized] #timeline.mini{width:146px}
+ html[data-localized] #timeline.mini #minimize{margin-left:auto}
+ html[data-localized] #timeline #minimize{flex-shrink:0}
+}
+@media(max-width:386px){
+ html[data-localized] .site .where{display:none}
+ html[data-localized] .site .name{font-size:13px}
+}
+
+/* Keep complete thumbnail columns in the mobile scroller. */
+@media(max-width:620px) and (orientation:portrait){
+ html[data-localized] .viewstrip{min-width:0;flex:1;gap:6px}
+ html[data-localized] .viewstrip .thumb{flex:0 0 calc((100% - 12px) / 3);scroll-snap-align:center}
+ html[data-localized] .viewstrip .thumb span{font-size:11px;letter-spacing:-.018em;overflow-wrap:anywhere}
+ html[data-localized] #trafficSpeed{width:62px;max-width:62px}
+}
+@media(max-width:348px) and (orientation:portrait){
+ html[data-localized] .viewstrip .thumb{flex-basis:calc((100% - 6px) / 2);scroll-snap-align:start}
+}

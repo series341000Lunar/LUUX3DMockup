@@ -86,8 +86,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  <link rel="icon" href="./assets/mark.svg">
  <title>청계천로 1 · 전광판 시점과 서울의 하루</title>
  <style>.map-credits{left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;align-items:center;gap:8px;display:flex;position:fixed}.map-credits .attribution{pointer-events:auto;position:static}.luux-credit{color:#e0e7f4;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;background:#101622ee;border:1px solid #97acc84d;border-radius:7px;align-items:center;gap:8px;padding:6px 10px;font:600 10px/1.1 Arial,sans-serif;display:inline-flex}.luux-credit:before{content:"";background:#9fbaff;border-radius:50%;width:10px;height:10px;-webkit-mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%);mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%)}body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}@media (width<=760px){.luux-credit{letter-spacing:.04em;gap:5px;padding:5px 8px;font-size:9px}.map-credits{right:5px;left:max(6px,env(safe-area-inset-left));gap:5px}.map-credits .attribution{text-align:center;white-space:normal;font-size:9px;line-height:1.1}body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}}@media (width<=365px){.luux-credit{letter-spacing:0;word-spacing:0;padding:5px;font-size:8px}}</style>
-  <script type="module">await window.luuxOfflineReady;await import("./assets/index-DrWtSWhO.js")</script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DPJE7JGn.css">
+  <script type="module">await window.luuxOfflineReady;await import("./assets/index-IlQnVkM2.js")</script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Qmh3bDde.css">
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -310,6 +310,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  function activate(next){
   if(!viewer||active===next)return
+  if(!next)viewer.director?.leaveTour()
   active=next;viewer.setHoverActive(next);viewer.onAir.setActive(next)
   viewer.traffic?.visible(next)
   if(!next){
@@ -363,9 +364,24 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('message',e=>{
   if(port||e.source!==parent||e.data!=='luux-connect'||!e.ports[0])return
   port=e.ports[0]
+  if(window.dotsLost){port.postMessage({type:'fail',reason:'3D 그래픽 연결이 끊겼습니다.'});return}
+  window.addEventListener('dots:lost',()=>port.postMessage({type:'fail',reason:'3D 그래픽 연결이 끊겼습니다.'}))
+  let lastInput=-1000
+  if(new URLSearchParams(location.protocol==='blob:'?location.hash.slice(1):location.search).get('kiosk')==='1'){
+   for(const name of ['pointerdown','pointermove','wheel','keydown','input'])window.addEventListener(name,()=>{
+    if(performance.now()-lastInput>400){lastInput=performance.now();port.postMessage({type:'dots:activity'})}
+   },{capture:true,passive:true})
+  }
+  window.addEventListener('dots:keepsake',({detail})=>{
+   port.postMessage({type:'dots:keepsake',packet:detail},detail?[detail.bitmap]:[])
+  })
   window.addEventListener('dots:save',e=>port.postMessage({type:'dots:save',counts:e.detail}))
   window.addEventListener('dots:note-request',e=>port.postMessage({type:'dots:note-request',command:e.detail}))
   port.onmessage=({data})=>{
+   if(data.action==='dots:lang'){
+    window.dispatchEvent(new CustomEvent('dots:language',{detail:data.lang}))
+    return
+   }
    if(data.action==='dots:note-reply'){
     window.dispatchEvent(new CustomEvent('dots:note-reply',{detail:data.reply}))
     return
@@ -375,6 +391,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     return
    }
    // Releasing a key must never wait for a large image or video to load.
+   if(data.action==='dots:quality')return viewer?.dotsQuality(data.lite)
    if(data.action==='stopMoving')return viewer?.stopMoving()
    if(data.action==='moveKey'){
     if(active&&viewer&&!document.hidden)viewer.moveKey(data.event)

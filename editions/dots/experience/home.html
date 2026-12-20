@@ -1,0 +1,34 @@
+<main id="home">
+ <section class="dh-gate" aria-labelledby="dh-title">
+  <div class="dh-copy">
+   <div class="dh-loc"><i data-i="pin"></i> 서울 청계광장 <span>DOTS POP-UP</span><b>(비공식)</b></div>
+   <h1 id="dh-title">닷생본부</h1>
+   <p>닷츠와 함께 청계광장을 거닐고<br>나만의 메모로 서울을 밝혀 보세요.</p>
+   <div class="dh-actions">
+    <button data-event-go="entrance" title="닷생본부 입구로 이동">체험하기 <i data-i="arrow"></i></button>
+    <button data-event-go="demo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2a1 1 0 0 1 1.5-.85l9.5 6a1 1 0 0 1 0 1.7l-9.5 6A1 1 0 0 1 3 14Z"/></svg>자동 시연 <small>약 40초</small></button>
+   </div>
+  </div>
+  <div class="dh-scene">
+   <img class="dh-view" src="@gate@" alt="청계광장의 닷생본부 팝업 입구와 체험 부스" fetchpriority="high">
+   <img class="dh-blue" src="@Felipe@" alt=""><img class="dh-green" src="@Todd@" alt=""><img class="dh-gold" src="@Alfred@" alt="">
+  </div>
+ </section>
+ <section class="dh-trips" aria-label="바로 체험하기">
+  <button data-event-go="memo">
+   <svg viewBox="0 0 128 100" aria-hidden="true"><g transform="rotate(-13 60 50)">
+    <path fill="#79a0ff" d="M25 29Q30 9 50 14Q71 -1 80 20Q103 21 98 44Q113 65 89 72Q79 94 57 84Q36 95 28 75Q3 68 16 48Q9 35 25 29"/>
+    <path fill="#ffdd4a" d="M61 85C27 62 19 39 33 25Q47 12 65 32Q89 10 102 34C112 53 90 70 72 85Q67 90 61 85"/>
+    <path fill="none" stroke="#182345" stroke-width="4" stroke-linecap="round" d="M55 41v5m20-5v5M53 54Q65 71 79 54"/></g></svg>
+   <span>내 메모를 전광판에<small>작심삼일 반품센터</small></span><i data-i="arrow"></i>
+  </button>
+  <button data-event-go="keycaps"><img src="@key@" alt=""><span>키링 뽑기<small>나만의 닷츠 키링을 모아 보세요</small></span><i data-i="arrow"></i></button>
+ </section>
+ <section class="dh-desk" aria-label="사이니지 스튜디오">
+  <h2>사이니지 스튜디오</h2>
+  <button class="choice" data-go="legacy" aria-label="레거시 열기"><img alt="" data-src="art/photo.webp"><strong>레거시<small>사진 합성</small></strong></button>
+  <button class="choice" data-go="city" aria-label="3D 열기"><img alt="" data-src="art/city.webp"><strong>3D<small>도시 탐색</small></strong></button>
+  <div id="event-access"></div>
+ </section>
+ <footer class="place"><span>비공식 시뮬레이션 · 메모와 키링은 이 브라우저에만 보관되며 실물 경품은 제공되지 않습니다.</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+</main>

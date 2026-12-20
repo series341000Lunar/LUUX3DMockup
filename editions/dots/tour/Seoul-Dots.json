@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "fps": 30,
+  "sunEnabled": true,
+  "trafficEnabled": true,
+  "sun": [
+    {
+      "frame": 0,
+      "hour": 14.5
+    },
+    {
+      "frame": 290,
+      "hour": 15.9
+    },
+    {
+      "frame": 500,
+      "hour": 17.25
+    },
+    {
+      "frame": 680,
+      "hour": 18.5
+    },
+    {
+      "frame": 795,
+      "hour": 19.37
+    },
+    {
+      "frame": 939,
+      "hour": 20.02
+    },
+    {
+      "frame": 1060,
+      "hour": 20.95
+    },
+    {
+      "frame": 1199,
+      "hour": 21.5
+    }
+  ],
+  "traffic": [
+    {
+      "frame": 0,
+      "speed": 4
+    },
+    {
+      "frame": 150,
+      "speed": 1
+    },
+    {
+      "frame": 465,
+      "speed": 2
+    },
+    {
+      "frame": 600,
+      "speed": 1
+    },
+    {
+      "frame": 795,
+      "speed": 2
+    },
+    {
+      "frame": 945,
+      "speed": 16
+    },
+    {
+      "frame": 1065,
+      "speed": 1
+    }
+  ],
+  "takes": [
+    {
+      "name": "서울 · 청계천로 1",
+      "frames": 150,
+      "mode": "fly",
+      "cue": "city",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -154,
+            134,
+            188
+          ],
+          "lookAt": [
+            -4,
+            20,
+            -6
+          ],
+          "fov": 49,
+          "ease": "smooth"
+        },
+        {
+          "frame": 149,
+          "eye": [
+            -88,
+            84,
+            134
+          ],
+          "lookAt": [
+            -4,
+            46,
+            -5
+          ],
+          "fov": 49
+        }
+      ],
+      "safeWidth": 0.69
+    },
+    {
+      "name": "옥상 위 여섯 친구",
+      "frames": 120,
+      "mode": "fly",
+      "cue": "city",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -16,
+            112,
+            48
+          ],
+          "lookAt": [
+            5,
+            104,
+            4
+          ],
+          "fov": 45,
+          "ease": "smooth"
+        },
+        {
+          "frame": 119,
+          "eye": [
+            18,
+            105,
+            53
+          ],
+          "lookAt": [
+            17,
+            104,
+            4
+          ],
+          "fov": 45
+        }
+      ],
+      "safeWidth": 1.53
+    },
+    {
+      "name": "스마일 이즈 굿",
+      "frames": 96,
+      "mode": "fly",
+      "cue": "city",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -24,
+            3.15,
+            -2.6
+          ],
+          "lookAt": [
+            -16.7,
+            1.7,
+            -11.6
+          ],
+          "fov": 47,
+          "ease": "smooth"
+        },
+        {
+          "frame": 95,
+          "eye": [
+            -25,
+            4.3,
+            6.2
+          ],
+          "lookAt": [
+            -15.9,
+            1.75,
+            -7.4
+          ],
+          "fov": 43
+        }
+      ],
+      "safeWidth": 0.93
+    },
+    {
+      "name": "유리 너머 인사",
+      "frames": 99,
+      "mode": "fly",
+      "cue": "city",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -13.98,
+            1.99,
+            -1.02
+          ],
+          "lookAt": [
+            -12.06,
+            1.86,
+            -2.626
+          ],
+          "fov": 49,
+          "ease": "smooth"
+        },
+        {
+          "frame": 98,
+          "eye": [
+            -13.6,
+            1.94,
+            -1.36
+          ],
+          "lookAt": [
+            -12.06,
+            1.86,
+            -2.626
+          ],
+          "fov": 43
+        }
+      ],
+      "safeWidth": 1.03
+    },
+    {
+      "name": "청계광장 · 닷생본부",
+      "frames": 135,
+      "mode": "fly",
+      "cue": "city",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            57,
+            31,
+            58
+          ],
+          "lookAt": [
+            32,
+            1.6,
+            30
+          ],
+          "fov": 48,
+          "ease": "smooth"
+        },
+        {
+          "frame": 134,
+          "eye": [
+            51,
+            13.5,
+            48
+          ],
+          "lookAt": [
+            36,
+            1.5,
+            31.8
+          ],
+          "fov": 51
+        }
+      ],
+      "safeWidth": 0.98
+    },
+    {
+      "name": "무지개 문을 지나",
+      "frames": 96,
+      "mode": "walk",
+      "cue": "city",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            58.831415,
+            1.821,
+            33.576727
+          ],
+          "lookAt": [
+            47.37,
+            4.435,
+            31.25
+          ],
+          "fov": 74,
+          "ease": "smooth"
+        },
+        {
+          "frame": 95,
+          "eye": [
+            54.05,
+            1.821,
+            33.035
+          ],
+          "lookAt": [
+            43.12,
+            2.45,
+            30.15
+          ],
+          "fov": 68
+        }
+      ],
+      "safeWidth": 0.85
+    },
+    {
+      "name": "오늘의 다짐",
+      "frames": 99,
+      "mode": "fly",
+      "cue": "wall",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            41.6,
+            2.8,
+            35.6
+          ],
+          "lookAt": [
+            39.84,
+            1.85,
+            27.66
+          ],
+          "fov": 45,
+          "ease": "smooth"
+        },
+        {
+          "frame": 98,
+          "eye": [
+            39.65,
+            1.99,
+            32.48
+          ],
+          "lookAt": [
+            39.86,
+            1.94,
+            27.72
+          ],
+          "fov": 38
+        }
+      ],
+      "safeWidth": 1.28
+    },
+    {
+      "name": "서울에 띄우는 메모",
+      "frames": 150,
+      "mode": "fly",
+      "cue": "flight",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -62,
+            38,
+            91
+          ],
+          "lookAt": [
+            0.8,
+            53,
+            1
+          ],
+          "fov": 45,
+          "ease": "smooth"
+        },
+        {
+          "frame": 149,
+          "eye": [
+            -43,
+            52,
+            84
+          ],
+          "lookAt": [
+            0.8,
+            54,
+            1
+          ],
+          "fov": 49
+        }
+      ],
+      "safeWidth": 0.62
+    },
+    {
+      "name": "도시의 저녁",
+      "frames": 120,
+      "mode": "fly",
+      "cue": "posted",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -64,
+            86,
+            -36
+          ],
+          "lookAt": [
+            -58,
+            0,
+            -79
+          ],
+          "fov": 56,
+          "ease": "smooth"
+        },
+        {
+          "frame": 119,
+          "eye": [
+            -73,
+            69,
+            -28
+          ],
+          "lookAt": [
+            -57,
+            1,
+            -81
+          ],
+          "fov": 55
+        }
+      ],
+      "safeWidth": 0.72
+    },
+    {
+      "name": "스윗스팟 · 서울의 밤",
+      "frames": 135,
+      "mode": "fly",
+      "cue": "finale",
+      "targeted": true,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -86,
+            13,
+            113
+          ],
+          "lookAt": [
+            1.2,
+            51,
+            1
+          ],
+          "fov": 51,
+          "ease": "smooth"
+        },
+        {
+          "frame": 134,
+          "eye": [
+            -84.25,
+            1.836,
+            110
+          ],
+          "lookAt": [
+            0.65,
+            54.1,
+            -4.06
+          ],
+          "fov": 49.2
+        }
+      ],
+      "safeWidth": 0.65
+    }
+  ]
+}

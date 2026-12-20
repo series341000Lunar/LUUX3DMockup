@@ -1,0 +1,13 @@
+#memo-air [data-do=photo]{gap:5px;background:#ffdf63;color:#141e35}
+#memo-air [data-do=photo]:hover{background:#ffef9e}
+#memo-air [data-do=photo][hidden]{display:none}
+@media(max-width:450px){
+ #memo-air:has([data-do=photo]:not([hidden])){left:calc(50% - 23px);max-width:calc(100vw - 62px);flex-wrap:wrap;width:max-content}
+ #memo-air [data-do=photo] svg{display:none}
+ #memo-air output{margin:0 2px}
+}
+@media(max-width:367px){
+ #memo-air [data-do=photo] span{display:none}
+ #memo-air [data-do=photo] svg{display:block}
+}
+@media(max-width:390px){#memo-air:has([data-do=photo]:not([hidden])) button{padding-inline:4px;min-width:26px}}

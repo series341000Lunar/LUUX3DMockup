@@ -1,0 +1,74 @@
+import * as T from 'three'
+import {surface,displays,drawFlight,layoutDisplay,drawWall} from './memo-paint.js'
+
+// Display-only props. These never enter the saved note list or alter an upload.
+const line=(p,ink=0,w=17)=>({p,ink,w})
+const text=(label,y=260,w=63)=>({text:label,p:[360,y],w,ink:0,max:437})
+const arc=(x,y,r,a,b)=>Array.from({length:33},(_,i)=>{
+ const t=a+(b-a)*i/32
+ return [x+r*Math.cos(t),y+r*Math.sin(t)]
+}).flat()
+const notes=[
+ {id:'tour-01',paper:1,ops:[text('오늘도 웃자!',226),line([300,326,300,364]),line([416,326,416,364]),line(arc(358,351,126,.35,2.79)),line([242,379,212,400],1),line([471,379,501,400],1)]},
+ {id:'tour-02',paper:0,ops:[text('한 걸음씩',283),line([213,439,296,357,354,402,471,304],3,25),line([415,304,474,302,472,369],3,22)]},
+ {id:'tour-03',paper:3,ops:[text('좋아해, 서울',290,56),line(arc(324,401,38,Math.PI,.06).concat(arc(399,401,38,Math.PI,6.28),[360,482,286,402]),1,19)]},
+ {id:'tour-04',paper:2,ops:[text('다시 시작!',315),line([269,427,343,489,450,380],3,26)]}
+]
+function texture(canvas,flipY){
+ const m=new T.CanvasTexture(canvas)
+ m.colorSpace=T.SRGBColorSpace;m.flipY=flipY;m.anisotropy=4
+ return m
+}
+export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials}){
+ const wall=groups.People?.getObjectByName('Plaza_MemoWall')
+ let bg,ink,wallMap,led,layout,previous
+ function prepare(){
+  if(led)return
+  const board=surface(1600,656)
+  drawWall(board.getContext('2d'),notes)
+  wallMap=texture(board,true)
+  bg=surface(...displays.Donga.size).getContext('2d')
+  ink=surface(...displays.Donga.size).getContext('2d')
+  led=texture(ink.canvas,false)
+ }
+ function paint(effect,local){
+  if(effect==='city'||effect==='wall')return screens.Donga.original
+  const page=effect==='finale'?1:0
+  if(previous!==page){
+   previous=page
+   layout=layoutDisplay(bg,'Donga',page?notes.slice(0,1):notes,page,2)
+  }
+  const t=effect==='posted'?layout.end:Math.min(layout.end,Math.max(0,(local-.32)*1000))
+  if(t!==layout.drawn){
+   drawFlight(ink,layout,t)
+   layout.drawn=t;led.needsUpdate=true
+  }
+  return led
+ }
+ function render(cue,draw){
+  if(!cue)return draw()
+  prepare()
+  const {effect,time,local}=cue
+  onAir.movie(time);hover.movie(time);popScene?.movie(time)
+  const board=screens.Donga,g=board.mesh.geometry
+  const maps=Object.values(screens).map(s=>[s,s.material.map])
+  const uv=g.attributes.uv,water=materials.time.value
+  const shown=wall?.visible,old=wall?.material.map,emission=wall?.material.emissiveMap
+  try{
+   materials.time.value=time
+   if(wall){
+    wall.visible=true
+    wall.material.map=wall.material.emissiveMap=wallMap
+   }
+   g.setAttribute('uv',mapping.uvSet.flat)
+   for(const [s] of maps)s.material.map=s.original
+   board.material.map=paint(effect,local)
+   return draw()
+  }finally{
+   if(wall){wall.visible=shown;wall.material.map=old;wall.material.emissiveMap=emission}
+   for(const [s,map] of maps)s.material.map=map
+   g.setAttribute('uv',uv);materials.time.value=water
+  }
+ }
+ return {render,dispose(){wallMap?.dispose();led?.dispose()}}
+}

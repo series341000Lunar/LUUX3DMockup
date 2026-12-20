@@ -1,0 +1,14 @@
+#event-access,#cityLoading>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#event-access{font-size:13px;line-height:1.5;margin:12px auto}
+#event-access span{opacity:.78}
+#event-access select,#event-access button,#cityLoading button,#dots-idle button,#dots-boot button{background:#242a37;color:#fafaff;border:1px solid #657088;border-radius:12px;padding:8px 12px;min-height:42px;cursor:pointer;font:inherit}
+#event-access select:focus-visible,#event-access button:focus-visible,#cityLoading button:focus-visible{outline:3px solid #80dcff}
+#cityLoading,#dots-boot{pointer-events:auto;flex-direction:column;text-align:center;padding:20px;overflow:auto;overflow-wrap:anywhere;background:#10131c}
+#cityLoading.broken .spinner{display:none}
+#cityLoading [role=status]{color:#bac6db;line-height:1.6}
+#cityLoading button:nth-child(2),#dots-idle button:first-of-type{background:#c1edff;color:#10131c}
+#dots-boot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;gap:15px;color:white}
+#dots-idle{margin:auto;max-width:min(90vw,390px);padding:24px;background:#161c28;color:white;border:1px solid #606879;border-radius:18px}
+#dots-idle p{margin:15px 0;line-height:1.5}
+#dots-idle::backdrop{background:#060910cf}
+@media(pointer:coarse){#event-access select,#event-access button,#cityLoading button{min-height:44px;font-size:16px}}

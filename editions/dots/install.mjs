@@ -3,6 +3,10 @@ import fs from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
+import {installLocale} from './locale/install.mjs'
+import {installTour} from './tour/install.mjs'
+import {installHome} from './experience/install.mjs'
+import {installAccess} from './access/install.mjs'
 
 export function installDots(dst){
  const assets=fileURLToPath(new URL('.',import.meta.url))
@@ -108,4 +112,8 @@ export function installDots(dst){
   ["if(d.type==='ready'){",`if(d.type==='ready'){
     if(embedded)try{port.postMessage({action:'dots:restore',counts:JSON.parse(localStorage.getItem(souvenir))})}catch{}`]
  ])
+ installHome(dst)
+ installAccess(dst)
+ installTour(dst)
+ installLocale(dst)
 }
