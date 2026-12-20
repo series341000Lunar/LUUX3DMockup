@@ -104,7 +104,7 @@ function test(){
   run('--integration studio',['walk','led','video','open-studio'])
   run('--integration traffic',['traffic-flow','traffic-timeline','crosswalk','director'])
   run('--integration legacy',['legacy','night','offline'])
-  run('--integration signage',['legacy','night','led','anamorphic'])
+  run('--integration signage',['legacy','night','led','anamorphic','signage-sync','offline-sync'])
   run('--integration delivery',['mobile','offline','offline-flight','cache'])
   for(const failed of [['orbit','mobile'],['assets']]){
     const checks=all.checks.map(row=>failed.includes(row.id)?{...row,status:'FAIL'}:row)

@@ -14,6 +14,7 @@ export function installDots(dst){
  stats.People=JSON.parse(fs.readFileSync(join(assets,'stats.json')))
  fs.writeFileSync(file,JSON.stringify(stats))
  fs.copyFileSync(join(assets,'People.glb.gz'),join(dst,'source/public/3d/models/People.glb.gz'))
+ fs.cpSync(join(assets,'walk-views'),join(dst,'source/public/3d/assets/views'),{recursive:true})
  function patch(file,edits){
   const path=join(dst,file)
   let s=fs.readFileSync(path,'utf8')
@@ -26,8 +27,8 @@ export function installDots(dst){
  patch('architecture/viewer/src/seoul.js',[
   ["import * as T from 'three';","import * as T from 'three';\nimport {makeHover} from './hover.js';\nimport {makePopup} from './popup.js';\nimport {rewardBooth} from './rewards.js';\nimport {makeNotes} from './memo.js';"],
   ['const context=contextStyle(', 'const popScene=await makePopup(groups.People,lighting.night);\n let memo=null;\n const prizes=rewardBooth({camera,canvas,signal,stopMoving});\n const hover=makeHover(groups.People,lighting.night);\n const context=contextStyle('],
-  ['plaza:[-24,26,-6,41,0]','popup:[60.1,33.115,47.37,4.435,31.25],memo:[39.3428,33.8988,39.8728,2.47,27.7516],keycaps:[46.40,34.366,47.37,1.97,29.876],creator:[53.4725,33.8121,52.2964,.831,32.9017],plaza:[-24,26,-6,41,0]'],
-  ['camera.fov=64;camera.updateProjectionMatrix();',"camera.fov=id==='popup'?74:id==='creator'?49:id==='memo'?72:64;camera.updateProjectionMatrix();"],
+  ['gallery:[-85,-51,-22,30,-44]','memo:[39.3428,33.8988,39.8728,2.47,27.7516],keycaps:[46.40,34.366,47.37,1.97,29.876],creator:[53.4725,33.8121,52.2964,.831,32.9017],gallery:[-85,-51,-22,30,-44]'],
+  ['camera.fov=shot?.fov??64',"camera.fov=shot?.fov??(id==='creator'?49:id==='memo'?72:64)"],
   ['if(options.simple)monochrome(true);',`memo=makeNotes({groups,screens,settings,mapping,hotel,patterns,show,refreshFacades,requestDraw,notify,signal,canvas,camera,controls,manual,stopMoving,view,walking,walkTo,night:lighting.night});
  if(options.simple)monochrome(true);`],
   ["function format(key,frame=false){","function format(key,frame=false){memo?.restore('Donga');"],
@@ -37,24 +38,19 @@ export function installDots(dst){
   ["function clearScreen(id){","function clearScreen(id){memo?.restore(id);"],
   ["async function toggleMovie(id){","async function toggleMovie(id){memo?.restore(id);"],
   ["session={eye,sequence,x,y","memo?.begin();session={eye,sequence,x,y"],
-  ['walk(performance.now());','walk(performance.now());prizes.update(!!foot&&!!groups.People?.visible&&!session&&!ratio&&!memo?.open);memo?.update(!!foot,!!(session||ratio||prizes.open));if(memo?.live(now))dirty=true;'],
+  ['walk(performance.now());','walk(performance.now());prizes.update(!!foot&&!!groups.People?.visible&&!session&&!ratio&&!memo?.open);memo?.update(!!foot,!!(session||prizes.open));if(memo?.live(now))dirty=true;'],
   ['if(session)return false;','if(session||prizes.open||memo?.open)return false;'],
   ["if(action==='begin'){","if(action==='begin'){prizes.update(false);"],
   ['const performing=onAir.active;', 'const performing=onAir.active||hover.active||memo?.playing;'],
   ['if(performing)onAir.live(now);','if(performing)onAir.live(now);if(hover.active){hover.live(now);popScene?.live(now)}'],
   ['onAir.movie(time);','onAir.movie(time);hover.movie(time);popScene?.movie(time);memo?.movie(time);'],
   ['onAir.restore();','onAir.restore();hover.restore();popScene?.restore();memo?.end();'],
-  ['return {onAir,walking,walkTo,stick','return {setHoverActive(on){hover.setActive(on);if(on)requestDraw();else memo?.close()},onAir,walking,walkTo,stick']
+  ['return {onAir,walking,walkTo,stick','return {memo,setHoverActive(on){hover.setActive(on);memo?.setVisible(on);if(on)requestDraw();else memo?.close()},onAir,walking,walkTo,stick']
  ])
  patch('architecture/viewer/index.html',[
-  ['<option value="plaza">','<option value="popup">닷생본부 팝업</option><option value="memo">작심삼일 반품센터</option><option value="keycaps">닷츠 키링 뽑기</option><option value="creator">제작자 입간판</option><option value="plaza">']
+  ['<option value="gallery">','<option hidden value="popup">닷생본부 팝업</option><option value="memo">작심삼일 반품센터</option><option value="keycaps">닷츠 키링 뽑기</option><option value="creator">제작자 입간판</option><option value="gallery">']
  ])
  patch('architecture/viewer/src/main.js',[
-  ["byId('walkToggle').onclick=()=>{toggle(null);api.walking(!api.settings.walking)};",`let enterPlaza=params.get('studio')==='popup'
- byId('walkToggle').onclick=()=>{
-   toggle(null);api.walking(!api.settings.walking)
-   if(enterPlaza&&api.settings.walking){enterPlaza=false;api.walkTo('popup')}
- };`],
   ["openStudioView(api,params.get('studio'));",`openStudioView(api,params.get('studio'));
  if(['keycaps','creator','entrance','memo'].includes(params.get('studio'))){api.walking(true);api.walkTo(params.get('studio')==='entrance'?'popup':params.get('studio'))}\n if(params.get('studio')==='popup'){
   api.freeCamera();api.camera.up.set(0,1,0);api.camera.position.set(60.347,39.1,51.16)

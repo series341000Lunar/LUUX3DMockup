@@ -2,6 +2,7 @@ import {studioResolve} from './studio-resolve.js';
 import {viewfinders} from './viewfinders.js';
 import {makeOnAir} from './on-air.js';
 import {buildWalkMap} from './walk-map.js';
+import {walkingShots} from './walk-presets.js'
 import {trafficSystem} from './traffic.js';
 import {makePedestrians} from './pedestrians.js';
 import * as T from 'three';
@@ -324,7 +325,12 @@ export async function mount(container,options={}){
   // as the eye moves away from the original station.
   const freeNear=Math.max(.091,Math.min(4.3,camera.position.y*.0078),
    clipOrigin?clipOrigin.near-camera.position.distanceTo(clipOrigin.eye)*(clipOrigin.rig?1:.0078):0);
-  const near=tracked?tracked.near:adjustEye?(current==='mockSweet'?10.66:11.85):r?r.near:freeNear;
+  let near=tracked?tracked.near:adjustEye?(current==='mockSweet'?10.66:11.85):r?r.near:freeNear;
+  if(foot&&!tracked&&clipOrigin?.walkDirection){
+   const facing=camera.getWorldDirection(V()).dot(clipOrigin.walkDirection)
+   const weight=saturate((facing-.86)/.13)*saturate(1-camera.position.distanceTo(clipOrigin.eye)/3)
+   near=.091+(near-.091)*weight
+  }
   if(camera.near!==near||r){
    camera.near=near;
    if(r){
@@ -416,6 +422,14 @@ export async function mount(container,options={}){
    requestDraw()
   }
  }
+ const walkPresets=walkingShots(rigs,AVENUE,!!groups.People?.getObjectByName('Dotsaeng Plaza'))
+ const startShot=walkPresets.find(s=>s.id==='start')
+ let beforeNight=null
+ function leaveNight(){
+  const hour=beforeNight
+  beforeNight=null
+  if(hour!=null&&!timeline&&settings.time===20.55)setTime(hour)
+ }
  function walking(on){
   if(session||!!foot===on)return;
   releaseShot()
@@ -423,8 +437,8 @@ export async function mount(container,options={}){
   if(on){
    terrain??=buildWalkMap(groups);
    // Start on the red cycle lane just past the lamp, keeping the Sweet Spot target.
-   const sweet=rigs.mockSweet;
-   foot=terrain.spawn({x:-84.25,y:0,z:110});
+   const sweet=startShot;
+   foot=terrain.spawn({x:sweet.at[0],y:0,z:sweet.at[1]});
    if(!foot)return;
    const dir=V(...sweet.target);
    backup={eye:camera.position.clone(),q:camera.quaternion.clone(),up:camera.up.clone(),target:controls.target.clone(),
@@ -435,8 +449,11 @@ export async function mount(container,options={}){
    dir.sub(camera.position).normalize();
    camera.rotation.set(Math.asin(clamp(dir.y,-.65,.65)),Math.atan2(-dir.x,-dir.z),0,'YXZ');retarget();
    if(backup.hidden.length)show(backup.hidden,true);
+   settings.walkPreset='start'
    canvas.focus()
   }else{
+   leaveNight()
+   settings.walkPreset=null
    if(document.pointerLockElement===canvas)document.exitPointerLock();
    foot=null;controls.enabled=true;
    camera.up.copy(backup.up);camera.position.copy(backup.eye);camera.quaternion.copy(backup.q);
@@ -448,21 +465,30 @@ export async function mount(container,options={}){
  }
  function walkTo(id){
   if(!foot||session)return;
-  releaseShot()
+  const shot=walkPresets.find(s=>s.id===(id==='popup'?'plaza':id))
   const points={
-   studio:[-16.197547,.937934,-12.072,1.884,-2.605],
-   plaza:[-24,26,-6,41,0],gallery:[-85,-51,-22,30,-44],
-   lumi:[-80,-105,-124,20,-125],hotel:[-39,72,-98,40,110],
-   bridge:[122,38,99,0,36],creek:[108,29.9,128,-1,31,-2],
+   gallery:[-85,-51,-22,30,-44],hotel:[-39,72,-98,40,110],
+   creek:[108,29.9,128,-1,31,-2],
    ramp:[15.8,39.58,66,-2,42.5],stairs:[72.54,26.62,86,-3,27.43]
   };
-  if(!Object.hasOwn(points,id))return;
-  const [x,z,tx,ty,tz,y=2]=points[id],next=terrain.spawn({x,y,z});
-  if(!next)return;
-  stopMoving();foot=next;
+  if(!shot&&!Object.hasOwn(points,id))return;
+  const [x,z,tx,ty,tz,y=2]=shot?[...shot.at,...shot.target]:points[id]
+  const next=shot?{x,z,h:terrain.sample(x,z,0)}:terrain.spawn({x,y,z})
+  if(next?.h==null)return false
+  releaseShot();stopMoving();foot=next;clipOrigin=null
+  settings.walkPreset=shot?.id||id
+  if(shot?.hour!=null){
+   if(beforeNight==null)beforeNight=settings.time
+   setTime(shot.hour)
+  }else leaveNight()
   camera.position.set(foot.x,foot.h+1.65,foot.z);
-  camera.fov=64;camera.updateProjectionMatrix();
-  camera.lookAt(tx,ty,tz);retarget();canvas.focus();requestDraw()
+  camera.fov=shot?.fov??64
+  camera.lookAt(tx,ty,tz)
+  // Back Night uses the photo rig's eye-level foreground cut at the station.
+  if(id==='backNight')clipOrigin={eye:camera.position.clone(),near:11.85,rig:true,walkDirection:camera.getWorldDirection(V())}
+  camera.near=clipOrigin?.near??.091
+  camera.updateProjectionMatrix();retarget();canvas.focus();requestDraw();notify()
+  return true
  }
  function stick(x,y){
   if(!foot||session)return;
@@ -871,6 +897,7 @@ export async function mount(container,options={}){
     await movie.play();
     entry.texture=new T.VideoTexture(movie);
     movie.onplay=movie.onpause=mediaState;
+    movie.onseeked=requestDraw;
    }else{
     const img=new Image();
     img.src=url;await img.decode();
@@ -1060,7 +1087,7 @@ export async function mount(container,options={}){
  online=true;options.progress?.(1,'Ready');notify();requestDraw();
  if(options.autoplay)play();
  return {onAir,walking,walkTo,stick,get terrain(){return terrain},film,renderer,scene,camera,controls,groups,screens,settings,view,moveKey,stopMoving,zoom,north,orbitDistance,rotationSpeed,verticalFov,resetCamera,freeCamera:manual,show,radius,water,white,boards,setNight,setScreen,clearScreen,toggleMovie,png,dispose,requestDraw,
-  traffic,shotControl,setTime,play,pause,repeat,duration,monochrome,lowTrees,reflections,eyeLevel,face,format,guide,masterPNG,context,mapping,kMedia,housing,grid,hasGrid:id=>patterns.has(id),
+  walkPresets,sourceFor:id=>display[id],traffic,shotControl,setTime,play,pause,repeat,duration,monochrome,lowTrees,reflections,eyeLevel,face,format,guide,masterPNG,context,mapping,kMedia,housing,grid,hasGrid:id=>patterns.has(id),
   get solar(){return lighting.clock},get activeRig(){return activeRig()},get sun(){return lighting.sun},
   onChange(fn){listeners.add(fn);notify();return ()=>listeners.delete(fn)},
   get current(){return current},get moved(){return moved},get count(){return Object.keys(groups).reduce((n,k)=>n+stats[k].drawnTriangles,0)}

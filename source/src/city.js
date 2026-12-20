@@ -5,6 +5,7 @@ const id=n=>document.getElementById(n)
 export function cityViewer(message){
  let frame=null,port=null,ready=false,visible=false,objectURL=null
  const pending=new Map()
+ let resume=[],dirty=false
  // Key events in the studio header do not bubble into the viewer iframe.
  // Use the private channel, including for the blob in the offline edition.
  const held=new Set()
@@ -40,10 +41,11 @@ export function cityViewer(message){
   for(const [key,item]of pending){
    port.postMessage(item);pending.delete(key)
   }
+  if(resume.length){port.postMessage({action:'playback',items:resume});resume=[]}
  }
  function update(slot){
   const key=slot.i?'Ilmin':'Donga'
-  pending.set(key,{action:'file',id:key,frames:slot.media?.frames,file:slot.media?.file||null,mode:chooseMode(slot.i,slot.media,slot.settings)})
+  pending.set(key,{action:'file',id:key,key:slot.sourceKey,frames:slot.media?.frames,file:slot.media?.file||null,mode:chooseMode(slot.i,slot.media,slot.settings)})
   flush()
  }
  function status(show){id('cityLoading').hidden=!show}
@@ -118,11 +120,21 @@ export function cityViewer(message){
    id('cityFrame').replaceChildren(frame)
   }catch(e){fail(e.message)}
  }
- function show(on){
+ function show(on,slots){
   if(!on)releaseKeys()
+  if(on){
+   dirty=true
+   resume=slots.flatMap(s=>s.media?.video?[{id:s.i?'Ilmin':'Donga',time:s.media.video.currentTime,playing:s.resume}]:[])
+  }
   visible=on
   if(visible&&!frame)return create()
   if(ready){port.postMessage({action:'active',show:visible});flush();focusViewer()}
  }
- return {film,show,update,get ready(){return ready},get visible(){return visible}}
+ async function read(slots){
+  if(!ready||!dirty)return
+  const entries=await film('sources',{known:slots.map(s=>s.sourceKey)})
+  if(!visible)dirty=false
+  return entries
+ }
+ return {film,show,update,read,get ready(){return ready},get visible(){return visible}}
 }

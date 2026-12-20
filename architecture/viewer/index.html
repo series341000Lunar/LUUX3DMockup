@@ -172,7 +172,7 @@
   </aside>
   <div id="walkBar">
    <button id="walkToggle" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-4 5-1 4 5h4m-8-5-2 7 5 2 1 5m-6-7-4 7"/></svg><span>1인칭 보행</span></button>
-   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><option value="plaza">동아 · 청계광장</option><option value="studio">채널A 오픈스튜디오</option><option value="gallery">일민미술관</option><option value="lumi">광화문 · LUMI</option><option value="hotel">호텔 · K-VISION</option><option value="bridge">모전교 위</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></select>
+   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><optgroup id="walkQuick" label="빠른 이동"></optgroup><optgroup label="다른 위치"><option value="gallery">일민미술관</option><option value="hotel">호텔 · K-VISION</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></optgroup></select>
    <span id="walkHint">WASD 이동 · Shift 가속 · 드래그 시선 · L 마우스 잠금 · Esc 종료</span>
    <button id="walkStick" aria-label="끌어서 걷기"></button>
   </div>
@@ -189,6 +189,9 @@
    </div>
   </nav>
   <div id="tips" class="tips"><i data-icon="drag"></i>드래그로 회전<span></span>휠로 확대<span></span>우클릭으로 이동</div>
+  <nav id="walkCameras" class="cameras" aria-label="1인칭 빠른 이동">
+   <div id="walkViews" class="viewstrip"></div>
+  </nav>
   <nav class="cameras" aria-label="카메라 위치">
    <div id="views" class="viewstrip"></div>
    <button id="moreViews" class="more" data-tab="extra" aria-controls="extra" aria-label="상세 시점" title="상세 시점" aria-expanded="false"><i data-icon="grid"></i><span>상세 시점</span></button>

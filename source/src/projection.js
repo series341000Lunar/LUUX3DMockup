@@ -82,7 +82,7 @@ function sampleSource(entry,media,maxDim){
  const W=Math.max(1,Math.round(width*ratio)),H=Math.max(1,Math.round(height*ratio))
  let texture=entry.texture
  if(texture?.owner===media&&texture.w===W&&texture.h===H){
-  if(!video||texture.time===video.currentTime)return texture
+  if(video?texture.time===video.currentTime:texture.image===img)return texture
  }else{
   if(texture)texture.canvas.width=0
   const canvas=make(W,H)
@@ -96,6 +96,7 @@ function sampleSource(entry,media,maxDim){
  ctx.drawImage(video||img,0,0,W,H)
  texture.texels=ctx.getImageData(0,0,W,H).data
  texture.time=video?.currentTime
+ texture.image=img
  return texture
 }
 function shade(cache,map,board,slot,media,settings,view,o){

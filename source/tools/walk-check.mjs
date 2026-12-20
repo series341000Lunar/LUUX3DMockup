@@ -23,6 +23,31 @@ async function verify(mode){
    return c.fov===49.2&&c.getWorldDirection(c.position.clone()).dot(c.position.clone().set(6.667,47.251,7.631).sub(c.position).normalize())>.99999
   }))
   await shot('walk-sweet')
+  const event=process.env.LUUX_EDITION==='event'
+  const buttons=await run(()=>Array.from(document.querySelectorAll('#walkViews button'),b=>b.dataset.walkView))
+  assert.deepEqual(buttons,event?['plaza','start','backNight','studio','lumi','kVision','bridge']:['start','backNight','studio','lumi','kVision','plaza','bridge'])
+  const locations=out.presets={}
+  for(const [i,id] of buttons.entries()){
+   const button=f.locator('[data-walk-view="'+id+'"]')
+   if(mode.includes('mobile'))await button.tap()
+   else if(mode.includes('offline'))await p.keyboard.press(String(i+1))
+   else await button.click()
+   await wait(200)
+   const actual=locations[id]=await run(()=>{
+    const a=seoul200,c=a.camera,preset=a.walkPresets.find(q=>q.id===a.settings.walkPreset)
+    const v=c.position.clone().fromArray(preset.target).project(c)
+    return {id:preset.id,eye:c.position.toArray(),h:c.position.y-a.terrain.sample(c.position.x,c.position.z),
+     center:Math.hypot(v.x,v.y),hour:a.settings.time,walking:a.settings.walking}
+   })
+   assert.ok(actual.id===id&&actual.walking&&actual.center<1e-5&&Math.abs(actual.h-1.65)<1e-5,JSON.stringify(actual))
+   assert.equal(await button.getAttribute('aria-current'),'true')
+  }
+  assert.deepEqual(locations.start.eye,sweet.eye)
+  assert.deepEqual(locations.lumi.eye,locations.kVision.eye)
+  assert.equal(locations.backNight.hour,20.55)
+  assert.equal(locations.studio.hour,locations.start.hour)
+  assert.ok(distance(locations.plaza.eye,[58.831415,1.821,33.576727])<.001)
+  assert.ok(await run(()=>[...document.querySelectorAll('#walkViews img')].every(i=>i.naturalWidth===300)))
   await f.selectOption('#walkTo','plaza')
   await wait(210)
   const start=await state()
@@ -56,7 +81,12 @@ async function verify(mode){
     assert(Math.abs(to.eye[1]-from.eye[1])<.025)
     return distance(from.eye,to.eye)
    }
-   out.walk=await keys('w');out.fast=await keys('Shift','s')
+   // At the new entrance the creek boundary is directly behind the walker.
+   // Walk into the plaza before measuring the full reverse sprint.
+   out.walk=await keys('w')
+   assert(await keys('w')>1.55)
+   assert(await keys('w')>1.55)
+   out.fast=await keys('Shift','s')
    assert(out.walk>1.55&&out.walk<2.3&&out.fast>3.15&&out.fast<4.6&&out.fast>out.walk*1.4)
    out.diagonal=await keys('a','w')
    assert(out.diagonal>.2&&out.diagonal<out.walk*1.6)

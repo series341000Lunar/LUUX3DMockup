@@ -95,7 +95,7 @@ async function runCity(){
  await vf.locator('[data-day=day]').click();await wait(1300);await shot('city')
  await click('#modes [data-go=legacy]');await wait(420)
  assert.equal(await run(()=>luuxStudio.mode),'legacy')
- assert.deepEqual(await run(()=>luuxStudio.slots.map(s=>s.media.width)),[788,1240])
+ assert.deepEqual(await run(()=>luuxStudio.slots.map(s=>[s.media.sample,s.media.width])),[[true,1576],[true,1860]])
  await click('#homeLink');await wait(200)
  assert.equal(await run(()=>luuxStudio.mode),'home')
  await click('.choice[data-go=city]');await wait(680)

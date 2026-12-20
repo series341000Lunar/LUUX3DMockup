@@ -9,7 +9,7 @@ const clock=s=>Number.isFinite(s)?two(Math.floor(s/60))+':'+two(Math.floor(s%60)
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
 const button=(role,text)=>'<button type="button" data-action="'+role+'">'+text+'</button>'
 const number=(i,id,label,min,max)=>'<input aria-label="'+titles[i]+' '+label+'" data-field="'+id+'" type="number" min="'+min+'" max="'+max+'" step="0.01">'
-export function setupSlots(host,draw,message,changed){
+export function setupSlots(host,draw,message,changed,memoControl){
  const slots=[0,1].map(i=>{
   const section=document.createElement('section')
   const code=i?'ILMIN':'LUUX'
@@ -29,6 +29,12 @@ export function setupSlots(host,draw,message,changed){
     <input type="range" class="seek" min="0" max="1000" step="1" aria-label="${titles[i]} 영상 탐색">
     <span class="timer"></span>
    </div>
+   <div class="media-controls memo-controls" hidden>
+    <button data-memo="back" aria-label="이전 메모">이전</button>
+    <button data-memo="pause"></button>
+    <button data-memo="next" aria-label="다음 메모">다음</button>
+    <span></span>
+   </div>
    <div class="slotactions"><span class="hint">${dims}</span>
     <span>
      <button class="textButton remove" hidden>해제</button>
@@ -47,9 +53,10 @@ export function setupSlots(host,draw,message,changed){
   host.appendChild(section)
   applyIcons(section)
   const q=s=>section.querySelector(s),settings=defaults()
-  const slot={settings,media:null,code,i,request:0,section,resume:false}
+  const slot={settings,media:null,memo:null,sourceKey:'default',code,i,request:0,section,resume:false}
   const fileInput=q('input[type=file]'),seek=q('.seek'),eye=q('.eye')
   function transport(){
+   if(slot.memo)return
    const video=slot.media?.video
    if(!video)return
    const tick=video.currentTime,duration=video.duration
@@ -64,7 +71,7 @@ export function setupSlots(host,draw,message,changed){
    section.classList.toggle('off',!settings.enabled)
    eye.innerHTML=icon(settings.enabled?'eye':'hidden')
    eye.setAttribute('aria-pressed',String(settings.enabled))
-   q('.hint').textContent=(media?.sample||!media)&&settings.mode==='auto'?dims:modes[mode]
+   q('.hint').textContent=slot.memo?'닷생본부 메모':(media?.sample||!media)&&settings.mode==='auto'?dims:modes[mode]
    q('output').textContent=settings.exposure.toFixed(2)
    for(const input of section.querySelectorAll('[data-field]')){
     if(input.type==='checkbox')input.checked=!!settings[input.dataset.field]
@@ -75,9 +82,12 @@ export function setupSlots(host,draw,message,changed){
    q('[data-action=quarter]').setAttribute('aria-pressed',String(!!settings.quarter))
   }
   function syncMedia(){
-   const s=slot.media,swatch=q('.swatch')
+   const s=slot.memo||slot.media,swatch=q('.swatch')
    swatch.replaceChildren()
-   if(s?.video){
+   if(slot.memo){
+    const c=document.createElement('canvas');c.width=100;c.height=100
+    c.getContext('2d').drawImage(s.img,0,0,100,100);swatch.appendChild(c)
+   }else if(s?.video){
     const c=document.createElement('canvas');c.width=128;c.height=128;c.getContext('2d').drawImage(s.video,0,0,128,128);swatch.appendChild(c)
    }else if(s?.img){
     const thumb=new Image();thumb.alt='';thumb.src=s.url;swatch.appendChild(thumb)
@@ -86,8 +96,21 @@ export function setupSlots(host,draw,message,changed){
    q('.drop small').textContent=s?.file?s.width+' × '+s.height+' · 교체':s?'기본 예시 · 파일 놓기':'이미지 또는 영상 놓기'
    q('.drop').title=s?.file?s.name:'클릭하거나 이곳에 파일을 놓으세요'
    q('.remove').hidden=!s
-   q('.remove').textContent=s?.sample?'원본':'해제'
+   q('.remove').textContent=slot.memo?'화면 복원':s?.sample?'원본':'초기화'
    q('.media-controls').hidden=!s?.video
+   q('.memo-controls').hidden=!slot.memo
+   q('.adjust').disabled=!!slot.memo
+   if(slot.memo){
+    q('.settings').hidden=true;q('.adjust').setAttribute('aria-expanded','false')
+    q('.drop b').textContent='포스트잇 애니메이션'
+    q('.drop small').textContent='3D와 공유 중 · 파일로 교체'
+    q('.drop').title='메모를 다른 파일로 교체'
+    q('.memo-controls span').textContent=(s.page+1)+' / '+s.pages
+    for(const dir of ['back','next'])q('[data-memo='+dir+']').hidden=s.pages<2
+    const toggle=q('[data-memo=pause]')
+    toggle.innerHTML=icon(s.running?'pause':'play')
+    toggle.setAttribute('aria-label',s.running?'메모 일시정지':'메모 재생')
+   }
    if(s?.video){
     const v=s.video
     const show=()=>{if(v===slot.media?.video){q('.playBtn').innerHTML=icon(v.paused?'play':'pause');draw();transport()}}
@@ -95,7 +118,25 @@ export function setupSlots(host,draw,message,changed){
    }
    sync()
   }
-  async function replace(file=null,kind='file',send=true){
+  function setMemo(packet){
+   const old=slot.memo
+   if(!packet&&!old)return
+   const changed=!old||!packet||old.page!==packet.page||old.running!==packet.running
+   old?.img.close()
+   if(packet){
+    const {bitmap:img,page,pages,running}=packet
+    if(!old){slot.media?.video?.pause();settings.enabled=true}
+    slot.memo=Object.assign(old||{},{img,width:img.width,height:img.height,page,pages,running})
+    if(!changed){
+     const thumb=q('.swatch canvas')
+     thumb?.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height)
+    }
+   }else slot.memo=null
+   if(changed)syncMedia()
+   draw()
+  }
+  for(const b of section.querySelectorAll('[data-memo]'))b.onclick=()=>memoControl(slot,b.dataset.memo)
+  async function replace(file=null,kind='file',send=true,sourceKey=null){
    const serial=++slot.request
    q('.drop').disabled=true
    try{
@@ -104,11 +145,13 @@ export function setupSlots(host,draw,message,changed){
     const media=kind==='sample'?await sample(i):file?await fromFile(file):null
     if(frames){media.frames=frames;media.name+=' · '+frames.length+'장 (첫 장 미리보기)'}
     if(serial!==slot.request){free(media);return}
+    setMemo(null)
     free(slot.media);slot.media=media
+    slot.sourceKey=sourceKey||(file?'legacy-'+i+'-'+serial:'default')
     if(!file)Object.assign(settings,defaults())
     else settings.enabled=true
     slot.resume=false;syncMedia()
-    if(media?.video)await media.video.play().catch(()=>{})
+    if(send&&media?.video)await media.video.play().catch(()=>{})
     if(send)changed(slot)
     draw()
    }catch(e){message(e.message)}
@@ -116,7 +159,7 @@ export function setupSlots(host,draw,message,changed){
   }
   q('.drop').onclick=()=>fileInput.click()
   fileInput.onchange=()=>{const f=fileInput.files?.[0];if(f)replace([...fileInput.files]);fileInput.value=''}
-  q('.remove').onclick=()=>replace()
+  q('.remove').onclick=()=>slot.memo?memoControl(slot,'restore'):replace(null,slot.media?.file?'sample':'file')
   q('.playBtn').onclick=()=>{const v=slot.media?.video;if(v)v.paused?v.play().catch(()=>message('영상을 재생할 수 없습니다.')):v.pause()}
   seek.oninput=()=>{const v=slot.media?.video;if(v&&Number.isFinite(v.duration)){v.pause();v.currentTime=v.duration*(+seek.value/1000)}}
   eye.onclick=()=>{settings.enabled=!settings.enabled;sync();draw()}
@@ -149,7 +192,7 @@ export function setupSlots(host,draw,message,changed){
   section.ondragover=e=>{e.preventDefault();section.classList.add('over');e.dataTransfer.dropEffect='copy'}
   section.ondragleave=e=>{if(!section.contains(e.relatedTarget))section.classList.remove('over')}
   section.ondrop=e=>{e.preventDefault();section.classList.remove('over');const f=e.dataTransfer.files[0];if(f)replace([...e.dataTransfer.files])}
-  Object.assign(slot,{replace,transport,sync,syncMedia})
+  Object.assign(slot,{replace,transport,sync,syncMedia,setMemo})
   sync()
   return slot
  })

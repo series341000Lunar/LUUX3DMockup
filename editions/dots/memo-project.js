@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {surface,displays,drawDisplay,drawWall} from './memo-paint.js'
+import {surface,displays,layoutDisplay,drawFlight,drawWall} from './memo-paint.js'
 
 function sheet(canvas,front=false){
  const map=new T.CanvasTexture(canvas)
@@ -26,66 +26,107 @@ export function memoProjector(env,onChange){
   }
   requestDraw()
  }
- function paint(page,force=false){
-  if(!air)return
+ // Live preview and exported frames both sample this absolute timeline.
+ // Only two reusable surfaces are touched during motion. The settled pages
+ // stay immutable so that seeking or looping cannot overwrite their pixels.
+ function sample(ms,force=false){
   const a=air
-  const number=((page%a.pages)+a.pages)%a.pages
-  if(!force&&number===a.page)return
-  a.page=number
-  // Reuse a small fixed set of rendered sheets. Keep the first sheet
-  // for the loop boundary, and redraw other pages only on a miss.
-  if(force)a.cache.clear()
-  let sheetCanvas=a.cache.get(number)
-  if(!sheetCanvas){
-   sheetCanvas=surface(...displays[a.id].size)
-   const ctx=sheetCanvas.getContext('2d',{willReadFrequently:true})
-   drawDisplay(ctx,a.id,a.notes.slice(number*a.per,(number+1)*a.per),number,a.pages)
-   if(a.cache.size>=2)a.cache.delete([...a.cache.keys()].find(k=>k!==0))
-   a.cache.set(number,sheetCanvas)
+  const step=a.pages===1?0:Math.floor(ms/a.hold)
+  const number=(a.origin+step)%a.pages
+  const local=ms-step*a.hold
+  const changed=force||a.page!==number
+  if(changed){
+   a.page=number
+   a.layout=layoutDisplay(a.background,a.id,a.notes.slice(number*a.per,(number+1)*a.per),number,a.pages)
+   a.last=-1
   }
-  a.texture.image=sheetCanvas
-  a.texture.needsUpdate=true;onChange(a)
+  const t=Math.min(local,a.layout.end)
+  if(t===a.last)return false
+  a.last=t
+  const done=t===a.layout.end
+  let frame=done&&a.cache.get(number)
+  if(!frame){
+   const ctx=done?surface(...displays[a.id].size).getContext('2d',{willReadFrequently:true}):a.work
+   drawFlight(ctx,a.layout,t)
+   frame=ctx.canvas
+   if(done){
+    if(a.cache.size>=2)a.cache.delete([...a.cache.keys()].find(k=>k!==0))
+    a.cache.set(number,frame)
+   }
+  }
+  a.texture.image=frame
+  a.texture.needsUpdate=true
+  if(changed)onChange(a)
+  return true
+ }
+ function restart(page){
+  const a=air
+  a.origin=page
+  a.elapsed=a.play?0:a.hold-1
+  a.since=performance.now()-a.elapsed
+  a.stamp=-Infinity
+  sample(a.elapsed,true)
+  requestDraw()
  }
  function setList(notes,focusId){
   if(!air)return
   if(!notes.length){restore();return}
   air.notes=notes.slice()
   air.pages=Math.ceil(air.notes.length/air.per)
-  air.since=performance.now()
+  air.cache.clear()
   const page=focusId?Math.max(0,Math.floor(notes.findIndex(n=>n.id===focusId)/air.per)):Math.min(air.page,air.pages-1)
-  paint(page,true)
+  restart(page)
  }
  function move(step){
   if(!air)return
-  paint(air.page+step)
-  air.since=performance.now();requestDraw()
+  restart((air.page+air.pages+step)%air.pages)
  }
  function pause(){
   if(!air)return
-  air.play=!air.play;air.since=performance.now()
+  air.play=!air.play
+  air.since=performance.now()-air.elapsed
   onChange(air);requestDraw()
  }
+ function running(){
+  return !!air?.play&&(air.pages>1||air.last<air.layout.end)
+ }
  function live(now){
-  if(air?.play&&air.pages>1&&now-air.since>=air.hold){
-   const steps=Math.floor((now-air.since)/air.hold)
-   air.since+=steps*air.hold
-   paint(air.page+steps)
-   return true
-  }
-  return false
+  if(!running()||now-air.stamp<31)return false
+  air.stamp=now
+  air.elapsed=Math.max(0,now-air.since)
+  return sample(air.elapsed)
  }
  function begin(){
   if(!air)return
-  air.resume=air.page
-  air.frameStart=air.page
+  air.resume=air.elapsed
  }
  function movie(seconds){
-  if(air?.play)paint(air.frameStart+Math.floor(seconds*1000/air.hold))
+  // Frame zero always starts on the page selected by Send or the arrows.
+  // Paused signage remains a still, including during an export.
+  if(air?.play)sample(Math.max(0,seconds*1000))
  }
  function end(){
   if(air&&air.resume!=null){
-   paint(air.resume);air.resume=null;air.since=performance.now()
+   sample(air.resume)
+   air.elapsed=air.resume;air.resume=null
+   air.since=performance.now()-air.elapsed
   }
+ }
+ // Legacy requests the same pixels as the live LED texture. A hidden frame
+ // may have no RAF, so preview time is sampled here, on demand.
+ async function legacy(op,time){
+  if(!air||!['Donga','Ilmin'].includes(air.id))return null
+  if(op==='restore'){restore();return null}
+  if(op==='begin'){begin();return null}
+  if(op==='end'){end();return null}
+  if(op==='frame')movie(time)
+  else if(op==='back'||op==='next')move(op==='back'?-1:1)
+  else if(op==='pause'){
+   if(air.pages===1&&air.last===air.layout.end){air.play=true;restart(0)}
+   else pause()
+  }else if(!live(performance.now())&&op==='tick')return null
+  const {id,page,pages,texture}=air
+  return {id,page,pages,running:running(),bitmap:await createImageBitmap(texture.image)}
  }
  function restore(only){
   if(!air||only&&only!==air.id)return
@@ -109,7 +150,8 @@ export function memoProjector(env,onChange){
   const texture=sheet(surface(1))
   const screen=screens[id],m=screen.material
   const per=mode==='all'?(id==='Ilmin'?3:id==='Koreana'?2:4):1
-  air={id,notes,cache:new Map(),texture,per,mode,hold,play:true,page:0,original:id==='Donga'?mapping.source:m.map,fmt:mapping.mode,test:mapping.test}
+  const layer=()=>surface(...displays[id].size).getContext('2d',{willReadFrequently:true})
+  air={id,notes,cache:new Map(),background:layer(),work:layer(),texture,per,mode,hold,play:true,page:0,original:id==='Donga'?mapping.source:m.map,fmt:mapping.mode,test:mapping.test}
   setList(notes,mode==='all'?notes[0].id:focusId)
   if(id==='Donga'){
    mapping.content(texture);mapping.set('flat')
@@ -135,5 +177,5 @@ export function memoProjector(env,onChange){
   notify();requestDraw()
  }
  function dispose(){restore();wallMap.dispose();wall.geometry.dispose();wallMaterial.dispose();site.remove(wall)}
- return {get active(){return air},updateWall,send,restore,move,pause,setList,live,begin,movie,end,dispose}
+ return {get active(){return air},get running(){return running()},legacy,updateWall,send,restore,move,pause,setList,live,begin,movie,end,dispose}
 }

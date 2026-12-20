@@ -261,8 +261,27 @@ function frameGate(dimensions,rig){
  byId('frameInfo').textContent=rig.label+'    /    '+(rig.gate[0]>100?rig.gate.join(' × '):'3 : 2')+'    /    '+rig.fov+'°';
  byId('frameInfo').hidden=embed||byId('interface').hidden
 }
-function changed({walking,visible,night,outline,current,water,white,boards,moved,clock,running,seconds,repeat,format,guide,panel,contextWhite,lowTrees,reflections,eyeLevel,shell,kMedia}){
+let foldedForWalk=false
+function changed({walking,walkPreset,visible,night,outline,current,water,white,boards,moved,clock,running,seconds,repeat,format,guide,panel,contextWhite,lowTrees,reflections,eyeLevel,shell,kMedia}){
+ const entering=walking&&!document.body.classList.contains('walking')
  document.body.classList.toggle('walking',!!walking);
+ if(entering&&innerWidth<650&&!byId('timeline').classList.contains('mini')){
+  byId('minimize').click()
+  foldedForWalk=true
+ }else if(!walking&&foldedForWalk){
+  foldedForWalk=false
+  if(byId('timeline').classList.contains('mini'))byId('minimize').click()
+ }
+ const strip=byId('walkViews')
+ if(entering)strip.scrollLeft=0
+ if(strip.dataset.current!==(walking&&walkPreset||'')){
+  strip.dataset.current=walking&&walkPreset||''
+  for(const button of strip.children){
+   const selected=button.dataset.walkView===strip.dataset.current
+   button.setAttribute('aria-current',String(selected))
+   if(selected&&!entering)button.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
+ }
  byId('walkToggle').setAttribute('aria-pressed',String(!!walking));
  byId('walkToggle').querySelector('span').textContent=walking?'보행 종료':'1인칭 보행';
  document.body.classList.toggle('night',night);
@@ -312,9 +331,28 @@ function syncCamera(){
  byId('cameraMode').textContent=api.settings.walking?'1인칭 보행 · 1.65 m':rig?rig.label+' · 보정':api.moved?'자유 시점':VIEWS[api.current].label;
  byId('cameraHelp').textContent=rig?'보정 구도와 PNG 출력을 유지하려면 이 시점에 머무르세요. 자유 시점에서 화각을 바꿀 수 있습니다.':picked?'선택한 표면을 중심으로 회전합니다. 확대하거나 축소하면 설정 거리 '+api.settings.orbitDistance+' m로 돌아갑니다.':'거리가 짧을수록 제자리에서 회전합니다. 표면을 더블클릭하면 그 지점을 중심으로 회전합니다.'
 }
+function jumpWalk(id){
+ toggle(null)
+ if(api.walkTo(id)===false)toast('현재 보행할 수 없는 위치입니다.')
+}
 function connect(){
  const pad=byId('walkStick');
- byId('walkTo').onchange=e=>{api.walkTo(e.target.value);e.target.value=''};
+ for(const [i,shot] of api.walkPresets.entries()){
+  const key=i+1
+  const title=shot.id==='plaza'&&api.memo?'청계광장 · 닷생본부 입구':
+   shot.id==='kVision'?'루미미디어 앞 · K-VISION':shot.id==='studio'?'채널A 오픈스튜디오':shot.label
+  byId('walkQuick').append(new Option(title,shot.id))
+  const button=document.createElement('button')
+  button.className='thumb';button.dataset.walkView=shot.id
+  button.title=title+' ('+key+')'
+  button.setAttribute('aria-label',title)
+  button.setAttribute('aria-keyshortcuts',String(key))
+  button.innerHTML='<img alt=""><kbd>'+key+'</kbd><span>'+shot.label+'</span>'
+  button.querySelector('img').src=asset('assets/views/walk-'+shot.id+'.webp')
+  button.onclick=()=>jumpWalk(shot.id)
+  byId('walkViews').append(button)
+ }
+ byId('walkTo').onchange=e=>{jumpWalk(e.target.value);e.target.value=''};
  byId('walkToggle').onclick=()=>{toggle(null);api.walking(!api.settings.walking)};
  pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);pad.onpointermove(e)};
  pad.onpointermove=e=>{
@@ -341,6 +379,7 @@ function connect(){
  btn('sunRepeat').onclick=()=>api.repeat(!api.settings.repeat);
  for(const [id,h]of [['sunrise',EVENTS.rise],['noon',EVENTS.noon],['sunset',EVENTS.set],['endDay',23]])btn(id).onclick=()=>api.setTime(h);
  btn('minimize').onclick=()=>{
+  foldedForWalk=false
   const closed=btn('timeline').classList.toggle('mini');
   btn('minimize').setAttribute('aria-expanded',String(!closed));
   btn('minimize').innerHTML=icon(closed?'plus':'minus');
@@ -464,6 +503,11 @@ function connect(){
    return
   }
   if(embed)return;
+  if(api.settings.walking&&/^[1-9]$/.test(k)){
+   const shot=api.walkPresets[Number(k)-1]
+   if(shot&&!e.repeat)jumpWalk(shot.id)
+   return
+  }
   if(k==='h'){setMenu(btn('interface').hidden);return}
   if(e.code==='KeyR'||k==='r'){api.view(api.current);return}
   if(k==='+'||k==='=')return api.zoom(.78);

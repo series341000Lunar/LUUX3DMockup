@@ -47,7 +47,7 @@ node tools/verify.mjs --failed .work/verify/run-ABC123/summary.json
 | `studio` | open-studio, walk, led, video | 10 |
 | `camera` | camera-41, orbit, flight, walk, anamorphic, mobile, offline-flight | 13 |
 | `legacy` | legacy, night, offline | 9 |
-| `signage` | legacy, night, led, anamorphic | 10 |
+| `signage` | legacy, night, led, anamorphic, signage-sync, offline-sync | 12 |
 | `video` | video | 7 |
 | `delivery` | mobile, offline, offline-flight, cache | 10 |
 

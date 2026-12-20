@@ -376,6 +376,9 @@ export function makeNotes(env){
   library.lastElementChild.textContent=notes.length+'장 →'
   status()
  })
- return {get open(){return dialog.open},get count(){return notes.length},get playing(){return !!source.active?.play&&source.active.pages>1},
-  update,begin,end,live:source.live,movie:source.movie,restore:source.restore,close}
+ let visible=true
+ return {get open(){return dialog.open},get count(){return notes.length},get playing(){return visible&&source.running},
+  get board(){return source.active?.id},get originalFormat(){return source.active?.id==='Donga'?source.active.fmt:null},
+  legacy:source.legacy,setVisible(on){visible=on},
+  update,begin,end,live:now=>visible&&source.live(now),movie:source.movie,restore:source.restore,close}
 }

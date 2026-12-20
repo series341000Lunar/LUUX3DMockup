@@ -80,7 +80,54 @@ export const displays={
  Lumi:{name:'세광빌딩 · LUMI',size:[1096,1488],view:'lumiFace'},
  Koreana:{name:'코리아나호텔 · K-VISION',size:[864,2544],view:'kFront'}
 }
-export function drawDisplay(ctx,key,items,page,pages){
+
+// The saved ID, not frame rate or visit order, selects each note's landing.
+function rolls(id){
+ let seed=2166136261
+ for(let i=0;i<id.length;i++)seed=Math.imul(seed^id.charCodeAt(i),16777619)
+ return ()=>{
+  seed=(seed+0x6d2b79f5)|0
+  let a=Math.imul(seed^(seed>>>15),seed|1)
+  a^=a+Math.imul(a^(a>>>7),a|61)
+  return ((a^(a>>>14))>>>0)/4294967296
+ }
+}
+const shadows=new Map()
+function paperShadow(note){
+ if(shadows.has(note.paper))return shadows.get(note.paper)
+ const c=surface(288),ctx=c.getContext('2d')
+ // The source lies outside the canvas. Only its blurred silhouette remains.
+ ctx.shadowColor='#111829';ctx.shadowBlur=10;ctx.shadowOffsetX=288
+ ctx.drawImage(paint(note),-264,24,240,240)
+ shadows.set(note.paper,c)
+ return c
+}
+function fly(ctx,item,ms){
+ const u=Math.min(1,(ms-item.delay)/item.duration)
+ if(u<=0)return
+ const flight=Math.min(1,u/.74),rest=1-flight
+ const ease=rest*rest*(1+.42*flight)
+ const press=u<.74?0:Math.sin((u-.74)/.26*Math.PI*1.55)*Math.pow((1-u)/.26,1.5)
+ const {x,y,size,angle,dx,dy,spin,bend,note}=item
+ const scale=1-.29*ease
+ ctx.save()
+ ctx.translate(x+dx*ease,y+dy*ease-size*(bend*Math.sin(Math.PI*flight)*rest-.033*press))
+ ctx.rotate(angle+spin*ease-.022*press)
+ ctx.scale(scale*(1+.055*press),scale*(1-.094*press))
+ const shadowScale=size*(1.2+.11*rest)
+ ctx.globalAlpha=.2+.12*rest
+ ctx.drawImage(paperShadow(note),-shadowScale/2+size*.045*rest,-shadowScale/2+size*(.019+.097*rest),shadowScale,shadowScale)
+ ctx.globalAlpha=1
+ ctx.drawImage(paint(note),-size/2,-size/2,size,size)
+ ctx.restore()
+}
+
+export function drawFlight(ctx,layout,ms){
+ ctx.drawImage(layout.background,0,0)
+ for(const item of layout.cards)fly(ctx,item,ms)
+}
+
+export function layoutDisplay(ctx,key,items,page,pages){
  const {width:w,height:h}=ctx.canvas
  const wide=key==='Ilmin',tall=key==='Koreana'
  const g=ctx.createLinearGradient(0,0,w*.79,h)
@@ -128,8 +175,23 @@ export function drawDisplay(ctx,key,items,page,pages){
  }
  const cols=wide?num:num===1?1:tall&&num===2?1:2,rows=Math.ceil(num/cols)
  const step=Math.min(spanW/cols,spanH/rows)
+ const cards=[]
+ let delay=0
  for(let j=0;j<num;j++){
-  const r=Math.floor(j/cols),n=Math.min(cols,num-r*cols)
-  card(ctx,items[j],cx+(j%cols-(n-1)*.5)*step,cy+(r-(rows-1)*.5)*step,step*(num===1?.996:.986),num===1?-.019:(j%2===0?-.036:.035))
+  const r=Math.floor(j/cols),n=Math.min(cols,num-r*cols),col=j%cols
+  const note=items[j],rand=rolls(note.id),side=n===1?(rand()<.5?-1:1):Math.sign(col-(n-1)*.5)
+  const x=cx+(col-(n-1)*.5+(rand()-.5)*.058)*step
+  const y=cy+(r-(rows-1)*.5+(rand()-.5)*.056)*step
+  const size=step*(num===1?.966:.925)
+  const angle=(rand()-.5)*Math.PI/18
+  // Enter from the outside of the cell row to avoid crossing settled notes.
+  const vertical=wide||!side||tall
+  const dx=vertical?(rand()-.5)*.38*size:(side<0?-size*.59-x:w+size*.59-x)
+  const dy=vertical?(r===0?-size*.61-y:h+size*.61-y):size*(r===0?-.31:.22)*(1+rand())
+  const spin=(side||1)*(.19+rand()*.23)
+  const duration=465+rand()*166
+  cards.push({note,x,y,size,angle,dx,dy,spin,delay,duration,bend:.18+rand()*.16})
+  delay+=225+rand()*102
  }
+ return {background:ctx.canvas,cards,end:Math.max(...cards.map(c=>c.delay+c.duration))}
 }

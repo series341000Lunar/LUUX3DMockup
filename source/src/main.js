@@ -6,6 +6,7 @@ import {compose,newCache,release,defaultView} from './projection.js'
 import sizes from './dimensions.json'
 import {setupSlots} from './slots.js'
 import {cityViewer} from './city.js'
+import {sharedSignage} from './shared-signage.js'
 const $=id=>document.getElementById(id)
 const all=sel=>Array.from(document.querySelectorAll(sel))
 const frame=$('viewport'),canvas=$('proof')
@@ -34,16 +35,18 @@ let route='',initialized=null,scene=null,serial=0,anim=0,view=defaultView()
 let selected=Object.hasOwn(shots,params.get('view'))?params.get('view'):'front'
 let original=false,saving=false,stop=false,lastURL=null,drag=null
 let grade=1,priorGrade=1
-const gradeFor=key=>key==='sweetNight'&&!custom.has(key)&&slots[0].media&&slots[0].settings.enabled?grade:0
+const gradeFor=key=>key==='sweetNight'&&!custom.has(key)&&(slots[0].memo||slots[0].media)&&slots[0].settings.enabled?grade:0
 function gradeControls(){
- $('gradeControls').hidden=selected!=='sweetNight'||custom.has(selected)||$('transparent').checked||!slots[0].media||!slots[0].settings.enabled
+ $('gradeControls').hidden=selected!=='sweetNight'||custom.has(selected)||$('transparent').checked||!(slots[0].memo||slots[0].media)||!slots[0].settings.enabled
  $('nightGrade').value=Math.round(grade*100)
  $('gradeValue').textContent=Math.round(grade*100)+'%'
  $('gradeToggle').textContent=grade>0?'보정 전':'보정 켜기'
  $('gradeToggle').setAttribute('aria-pressed',String(grade===0))
  $('nightGrade').setAttribute('aria-valuetext',Math.round(grade*100)+'퍼센트')
 }
-const slots=setupSlots($('slots'),draw,toast,city.update)
+const slots=setupSlots($('slots'),draw,toast,city.update,(s,op)=>shared.control(s,op))
+let syncing=false
+const shared=sharedSignage(city,slots,toast,()=>route==='legacy'&&!saving&&!syncing)
 function showDetails(){
  gradeControls()
  const adjusted=custom.get(selected)
@@ -88,26 +91,29 @@ async function display(){
  for(const el of all('#modes [data-go]'))el.setAttribute('aria-pressed',String(el.dataset.go===page))
  document.title=page==='home'?'LUUX · Signage Studio':page==='legacy'?'LUUX · 레거시':'LUUX · 3D'
  if(page!=='legacy'&&was==='legacy'){
-  for(const s of slots){
-   const v=s.media?.video
-   s.resume=!!v&&!v.paused
-   if(s.resume)v.pause()
-  }
+  shared.leave()
   cancelAnimationFrame(anim);anim=0
  }
  if(page!=='home')window.scrollTo(0,0)
- city.show(page==='city')
+ city.show(page==='city',slots)
  if(page!=='legacy')return
  if(!embedded&&location.protocol==='file:'){
   $('loading').textContent='오프라인용 LUUX_Studio.html을 열어 주세요.';return
  }
- if(!initialized){
-  initialized=Promise.all(slots.map(s=>s.replace(null,'sample',false)))
+ syncing=true
+ $('loading').hidden=false
+ setEnabled(false)
+ try{
+  initialized??=Promise.all(slots.map(s=>s.replace(null,'sample',false)))
   await initialized
- }
+  if(route!=='legacy')return
+  if(await shared.read())compare(false)
+ }catch(e){toast(e.message)}
+ finally{syncing=false}
+ if(route!=='legacy')return
  if(!scene||scene.id!==selected)await select(selected)
  else{
-  for(const s of slots)if(s.resume&&s.media?.video)s.media.video.play().catch(()=>{})
+  $('loading').hidden=true;setEnabled(true)
   fitCanvas();draw()
  }
 }
@@ -150,10 +156,11 @@ function fitCanvas(){
 }
 function plate(key,fallback){return custom.get(key)?.img||fallback}
 function paint(){
- if(route!=='legacy'||!scene||!canvas.width)return
+ if(route!=='legacy'||!scene||!canvas.width||syncing)return
  if(selected==='sweetNight')gradeControls()
  const pic=plate(scene.id,scene.photo)
- compose(canvas,pic,scene.map,slots,view,{cache:caches,original,transparent:!original&&$('transparent').checked,grade:gradeFor(scene.id)})
+ compose(canvas,pic,scene.map,shared.layers(),view,{cache:caches,original,transparent:!original&&$('transparent').checked,grade:gradeFor(scene.id)})
+ if(!original)shared.tick()
  frame.classList.toggle('alpha',!original&&$('transparent').checked)
  canvas.classList.toggle('canpan',view.zoom>1.0001)
  $('zoomText').textContent=Math.round(100*view.zoom)+'%'
@@ -237,7 +244,7 @@ async function renderImage(key,{scale='3000',format='png',transparent=false,fram
    geometry(key)
   ])
   photo=bg
-  compose(out,photo,map,slots,framing,{transparent,original:raw,output:true,grade:gradeFor(key)})
+  compose(out,photo,map,shared.layers(),framing,{transparent,original:raw,output:true,grade:gradeFor(key)})
   const mime=format==='jpg'?'image/jpeg':'image/png'
   const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(Error('이미지 저장에 실패했습니다. 출력 크기를 줄여 주세요.')),mime,.97))
   const name='LUUX_'+shots[key][3]+(transparent?'_LED':'')+'_'+w+'x'+h+'.'+format
@@ -262,7 +269,7 @@ async function exportFile(kind){
  if(saving||!scene||selected!==scene.id)return
  const many=kind==='batch',transparent=$('transparent').checked
  const format=transparent?'png':$('format').value,scale=$('resolution').value
- const ready=slots.some(s=>s.settings.enabled&&s.media)
+ const ready=shared.layers().some(s=>s.settings.enabled&&s.media)
  if(transparent&&!ready){toast('표시할 전광판을 하나 이상 켜 주세요.');return}
  const active=slots.map(s=>s.media?.video).filter(v=>v&&!v.paused)
  for(const v of active)v.pause()
@@ -500,7 +507,7 @@ $('filmStart').onclick=async()=>{
  if(saving)return
  const config=options(),{w,h}=config,isCity=route==='city'
  const cache=newCache(),resume=[],key=scene?.id
- let started=false,high=false,photo
+ let started=false,memoStarted=false,high=false,photo
  job=new AbortController()
  saving=panel.querySelector('fieldset').disabled=$('filmClose').disabled=true
  $('filmCancel').hidden=false
@@ -525,7 +532,9 @@ $('filmStart').onclick=async()=>{
    if(!scene||!$('loading').hidden||document.querySelector('.drop:disabled'))throw Error('사진과 파일 준비 후 다시 시도하세요.')
    if(original||$('transparent').checked)throw Error('원본 비교와 투명 배경을 끄고 합성 화면에서 시작하세요.')
    const framing={...view},grade=gradeFor(key),map=scene.map
-   const layers=slots.map(({settings,media})=>({settings:{...settings},media}))
+   const layers=shared.layers().map(({settings,media})=>({settings:{...settings},media}))
+   const memoIndex=slots.findIndex(s=>s.memo&&s.settings.enabled)
+   if(memoIndex!==-1){await city.film('memo',{op:'begin'});memoStarted=true}
    inputs=[]
    for(const [id,{settings,media}] of layers.entries()){
     if(media?.video&&!media.video.paused){resume.push(media.video);media.video.pause()}
@@ -533,9 +542,18 @@ $('filmStart').onclick=async()=>{
    }
    high=!custom.has(key)&&Math.max(w,h*1.5)*framing.zoom>2376
    photo=high?await fullPhoto(key):plate(key,scene.photo)
-   paintFrame=(out,images)=>{
+   paintFrame=async(out,images,time)=>{
     for(const [id,img] of images)layers[id].media={img,width:img.width,height:img.height}
-    compose(out,photo,map,layers,framing,{cache,crop:true,grade})
+    let bitmap
+    try{
+     if(memoStarted){
+      const frame=await city.film('memo',{op:'frame',time})
+      if(!frame)throw Error('메모 송출이 종료되었습니다.')
+      bitmap=frame.bitmap
+      layers[memoIndex].media={img:bitmap,width:bitmap.width,height:bitmap.height}
+     }
+     compose(out,photo,map,layers,framing,{cache,crop:true,grade})
+    }finally{bitmap?.close()}
    }
   }
   const result=await movie(config,inputs,paintFrame,await location,(i,total,fps)=>{
@@ -547,6 +565,7 @@ $('filmStart').onclick=async()=>{
   status.textContent=(e.name==='AbortError'?'취소됨':'오류 · '+e.message+(config.format==='mp4'?' · JPG/PNG 시퀀스도 시도해 보세요.':''))+' · 미완료 폴더가 남을 수 있습니다.'
  }finally{
   if(started)await city.film('end').catch(()=>toast('3D 복원 실패'))
+  if(memoStarted)await city.film('memo',{op:'end'}).catch(()=>toast('메모 재생 위치 복원 실패'))
   release(cache)
   if(high){photo?.removeAttribute('src');dropFull(key)}
   for(const v of resume)v.play().catch(()=>{})

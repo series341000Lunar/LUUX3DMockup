@@ -8,8 +8,8 @@
  <link rel="icon" href="./assets/mark.svg">
  <title>청계천로 1 · 전광판 시점과 서울의 하루</title>
  <style>.map-credits{left:max(10px,env(safe-area-inset-left));bottom:calc(5px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;align-items:center;gap:8px;display:flex;position:fixed}.map-credits .attribution{pointer-events:auto;position:static}.luux-credit{color:#e0e7f4;letter-spacing:.085em;word-spacing:1px;white-space:nowrap;background:#101622ee;border:1px solid #97acc84d;border-radius:7px;align-items:center;gap:8px;padding:6px 10px;font:600 10px/1.1 Arial,sans-serif;display:inline-flex}.luux-credit:before{content:"";background:#9fbaff;border-radius:50%;width:10px;height:10px;-webkit-mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%);mask:radial-gradient(circle at 73% 31%,#0000 43%,#000 47%)}body #interface .cameras{bottom:calc(35px + env(safe-area-inset-bottom))}@media (width<=760px){.luux-credit{letter-spacing:.04em;gap:5px;padding:5px 8px;font-size:9px}.map-credits{right:5px;left:max(6px,env(safe-area-inset-left));gap:5px}.map-credits .attribution{text-align:center;white-space:normal;font-size:9px;line-height:1.1}body #interface .cameras{bottom:calc(32px + env(safe-area-inset-bottom))}}@media (width<=365px){.luux-credit{letter-spacing:0;word-spacing:0;padding:5px;font-size:8px}}</style>
-  <script type="module" crossorigin src="./assets/index-8hIsD3Nr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CknJmoIW.css">
+  <script type="module" crossorigin src="./assets/index-CjWTwshy.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BU-nM_En.css">
 </head>
 <body>
  <main id="scene" aria-label="서울 종로구 청계천로 1"></main>
@@ -161,7 +161,7 @@
   </aside>
   <div id="walkBar">
    <button id="walkToggle" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-4 5-1 4 5h4m-8-5-2 7 5 2 1 5m-6-7-4 7"/></svg><span>1인칭 보행</span></button>
-   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><option value="plaza">동아 · 청계광장</option><option value="studio">채널A 오픈스튜디오</option><option value="gallery">일민미술관</option><option value="lumi">광화문 · LUMI</option><option value="hotel">호텔 · K-VISION</option><option value="bridge">모전교 위</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></select>
+   <select id="walkTo" aria-label="보행 위치"><option value="">위치 이동</option><optgroup id="walkQuick" label="빠른 이동"></optgroup><optgroup label="다른 위치"><option value="gallery">일민미술관</option><option value="hotel">호텔 · K-VISION</option><option value="creek">하부 산책로</option><option value="ramp">남쪽 경사로</option><option value="stairs">북쪽 계단</option></optgroup></select>
    <span id="walkHint">WASD 이동 · Shift 가속 · 드래그 시선 · L 마우스 잠금 · Esc 종료</span>
    <button id="walkStick" aria-label="끌어서 걷기"></button>
   </div>
@@ -178,6 +178,9 @@
    </div>
   </nav>
   <div id="tips" class="tips"><i data-icon="drag"></i>드래그로 회전<span></span>휠로 확대<span></span>우클릭으로 이동</div>
+  <nav id="walkCameras" class="cameras" aria-label="1인칭 빠른 이동">
+   <div id="walkViews" class="viewstrip"></div>
+  </nav>
   <nav class="cameras" aria-label="카메라 위치">
    <div id="views" class="viewstrip"></div>
    <button id="moreViews" class="more" data-tab="extra" aria-controls="extra" aria-label="상세 시점" title="상세 시점" aria-expanded="false"><i data-icon="grid"></i><span>상세 시점</span></button>

@@ -275,6 +275,11 @@ async function visuals(dims) {
     assert(lib.VIEWS[id])
     expected.set('3d/assets/views/'+id+'.webp',null)
   }
+  for(const key of ['start','backNight','studio','lumi','kVision','plaza','bridge']){
+    expected.set('3d/assets/views/walk-'+key+'.webp',[300,180])
+    const tile=await sharp(join(root,'editions/dots/walk-views','walk-'+key+'.webp')).raw().toBuffer({resolveWithObject:true})
+    assert.deepEqual([tile.info.width,tile.info.height],[300,180])
+  }
   const guides='3d/assets/guides/'
   for (const s of Object.values(lib.SCREENS)) if (s.grid) expected.set(guides+s.grid+'-grid.png',s.size)
   for (const [name,id] of [['Front75F','front75f'],['Back','back75f']]) {
