@@ -1,6 +1,6 @@
 body[data-page=home]{--ink:#151e35;--paper:#faf9f4;--edge-home:#d9dadd;--wide:min(1190px,91vw);background:var(--paper);color:var(--ink)}
 body[data-page=home] .mast{width:var(--wide);padding:0;height:clamp(62px,9vh,86px);margin:auto}
-body[data-page=home] .wordmark span,body[data-page=home] #help{color:#44506a;border-color:#ccd1d8}
+body[data-page=home] #help{color:#44506a;border-color:#ccd1d8}
 body[data-page=home] #help:hover{background:white}
 body[data-page=home] #home{width:var(--wide);min-height:0;padding:clamp(6px,3vh,42px) 0 18px;gap:clamp(14px,2.4vh,27px)}
 body[data-page=home] .luux-credit{position:relative;left:calc((100% - var(--wide)) / 2);bottom:auto;margin-bottom:14px;color:#576078;border:none;padding:0;background:none}

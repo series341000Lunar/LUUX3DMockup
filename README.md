@@ -1,4 +1,4 @@
-# LUUX 3D Mockup · V6.0
+# Signage Studio · V6.0
 
 **[닷츠 이벤트판 열기](https://series341000lunar.github.io/LUUX3DMockup/)** · [정규판 열기](https://series341000lunar.github.io/LUUX3DMockup/regular/) · [이벤트판 3D 바로가기](https://series341000lunar.github.io/LUUX3DMockup/?mode=3d) · [정규판 3D 바로가기](https://series341000lunar.github.io/LUUX3DMockup/regular/?mode=3d)
 

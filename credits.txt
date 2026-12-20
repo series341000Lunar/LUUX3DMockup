@@ -1,4 +1,4 @@
-LUUX SIGNAGE STUDIO · 4.0
+SIGNAGE STUDIO · 4.0
 
 사진 합성의 기준
 의뢰인 제공 LUUX 현장 사진, 전광판 형상 및 UV 보정 데이터.

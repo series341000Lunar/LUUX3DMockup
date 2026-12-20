@@ -88,7 +88,8 @@
             -6
           ],
           "fov": 49,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 7
         },
         {
           "frame": 149,
@@ -102,7 +103,8 @@
             46,
             -5
           ],
-          "fov": 49
+          "fov": 49,
+          "near": 0.85
         }
       ],
       "safeWidth": 0.69
@@ -127,7 +129,8 @@
             4
           ],
           "fov": 45,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 12
         },
         {
           "frame": 119,
@@ -141,7 +144,8 @@
             104,
             4
           ],
-          "fov": 45
+          "fov": 45,
+          "near": 12
         }
       ],
       "safeWidth": 1.53
@@ -166,7 +170,8 @@
             -11.6
           ],
           "fov": 47,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 1.25
         },
         {
           "frame": 95,
@@ -180,7 +185,8 @@
             1.75,
             -7.4
           ],
-          "fov": 43
+          "fov": 43,
+          "near": 1.25
         }
       ],
       "safeWidth": 0.93
@@ -205,7 +211,8 @@
             -2.626
           ],
           "fov": 49,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 0.22
         },
         {
           "frame": 98,
@@ -219,7 +226,8 @@
             1.86,
             -2.626
           ],
-          "fov": 43
+          "fov": 43,
+          "near": 0.22
         }
       ],
       "safeWidth": 1.03
@@ -244,7 +252,8 @@
             30
           ],
           "fov": 48,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 3.5
         },
         {
           "frame": 134,
@@ -258,7 +267,8 @@
             1.5,
             31.8
           ],
-          "fov": 51
+          "fov": 51,
+          "near": 3.5
         }
       ],
       "safeWidth": 0.98
@@ -283,7 +293,8 @@
             31.25
           ],
           "fov": 74,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 0.48
         },
         {
           "frame": 95,
@@ -297,7 +308,8 @@
             2.45,
             30.15
           ],
-          "fov": 68
+          "fov": 68,
+          "near": 0.48
         }
       ],
       "safeWidth": 0.85
@@ -322,7 +334,8 @@
             27.66
           ],
           "fov": 45,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 0.5
         },
         {
           "frame": 98,
@@ -336,7 +349,8 @@
             1.94,
             27.72
           ],
-          "fov": 38
+          "fov": 38,
+          "near": 0.5
         }
       ],
       "safeWidth": 1.28
@@ -361,7 +375,8 @@
             1
           ],
           "fov": 45,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 12
         },
         {
           "frame": 149,
@@ -375,7 +390,8 @@
             54,
             1
           ],
-          "fov": 49
+          "fov": 49,
+          "near": 12
         }
       ],
       "safeWidth": 0.62
@@ -400,7 +416,8 @@
             -79
           ],
           "fov": 56,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 12
         },
         {
           "frame": 119,
@@ -414,7 +431,8 @@
             1,
             -81
           ],
-          "fov": 55
+          "fov": 55,
+          "near": 12
         }
       ],
       "safeWidth": 0.72
@@ -439,7 +457,8 @@
             1
           ],
           "fov": 51,
-          "ease": "smooth"
+          "ease": "smooth",
+          "near": 1.45
         },
         {
           "frame": 134,
@@ -453,7 +472,8 @@
             54.1,
             -4.06
           ],
-          "fov": 49.2
+          "fov": 49.2,
+          "near": 0.35
         }
       ],
       "safeWidth": 0.65

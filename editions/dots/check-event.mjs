@@ -42,7 +42,18 @@ try{
   const st=await call('info')
   assert.equal(st.take,i);assert.equal(st.frame,n)
   assert.equal(await run(()=>!!seoul200.settings.walking),i===5)
+  const near=await run(()=>seoul200.camera.near)
+  assert.equal(near,tour.takes[i].keys[0].near,`Preview near plane at frame ${n}`)
+  // Preserve facade depth precision in long shots and foreground in close-ups.
+  if([0,150,795,945].includes(n))assert.ok(near>=5,`Distant windows at frame ${n}`)
+  if([366,600,696].includes(n))assert.ok(near<.6,`Close foreground at frame ${n}`)
  }
+ for(const [n,min,max] of [[75,3,5],[149,.6,1.3],[1199,.2,.6]]){
+  await call('seek',n)
+  const near=await run(()=>seoul200.camera.near)
+  assert.ok(near>=min&&near<=max,`Approach at frame ${n}, near=${near}`)
+ }
+ pass('tour near planes for distant windows and close approaches')
  pass('10 editable takes with walking, daylight and traffic')
  const before=await call('sample',840)
  await call('seek',80);await call('seek',840)

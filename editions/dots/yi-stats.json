@@ -1,0 +1,27 @@
+{
+  "source": {
+    "fixed": "1a3c707feaf0f500dd3dc4383402e971bc17bae7d3640e7253359c8a2772e7de",
+    "rig": "e33ae5586e9c5d6c3efc3e19dcab102b16a27176fcafcc7989449b91974be3cf"
+  },
+  "base": [
+    -74.69,
+    10.673500061035156,
+    -165.41
+  ],
+  "scale": 6.648189371126745,
+  "height": 6.5065,
+  "regular": {
+    "triangles": 401444,
+    "drawnTriangles": 401444,
+    "bytes": 12684256,
+    "compressed": 6914431,
+    "sha256": "119d9ebc968bda8a04b0a8575cde3448a9a616a678bf9ac55067cc925d83332e"
+  },
+  "event": {
+    "triangles": 401444,
+    "drawnTriangles": 401444,
+    "bytes": 12683872,
+    "compressed": 6914557,
+    "sha256": "8115a2c493ca5a4f37f436e9208319e105e839efac94d673e95653e8c132a626"
+  }
+}

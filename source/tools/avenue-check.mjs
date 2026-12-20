@@ -43,7 +43,7 @@ async function sampleAt(key,u,v){
 try{
  info.start=await run(()=>({layers:Object.keys(seoul200.groups),views:new Set([...document.querySelectorAll('[data-view]')].map(b=>b.dataset.view)).size,slots:Object.keys(seoul200.screens).sort(),n:seoul200.count,marks:document.querySelector('.luux-credit')?.textContent}))
  assert.equal(info.start.layers.length,11)
- assert.equal(info.start.n,process.env.LUUX_EDITION==='event'?18303003:17781979);assert.equal(info.start.views,41)
+ assert.equal(info.start.n,process.env.LUUX_EDITION==='event'?18207120:17826572);assert.equal(info.start.views,41)
  info.crowd=await run(async()=>{
   const a=seoul200,group=a.groups.People,meshes=group.children.filter(n=>n.isInstancedMesh)
   const actors=meshes.filter(m=>!m.name.startsWith('Dot_')&&!m.name.startsWith('Phone_'))

@@ -63,7 +63,7 @@ async function city(){
  if(await p.evaluate(()=>luuxStudio.mode!=='city'))await p.click('button[data-go=city]:visible')
  await p.waitForFunction(()=>luuxStudio.cityReady,null,{timeout:120000})
  const f=p.frames()[1]
- assert.equal(await f.evaluate(()=>seoul200.count),process.env.LUUX_EDITION==='event'?18303003:17781979)
+ assert.equal(await f.evaluate(()=>seoul200.count),process.env.LUUX_EDITION==='event'?18207120:17826572)
  await credit(f)
  await f.locator('[data-day=night]').click()
  assert.ok(await f.evaluate(()=>seoul200.settings.night))

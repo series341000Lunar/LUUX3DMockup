@@ -89,7 +89,7 @@ async function display(){
  $('modes').hidden=$('goHome').hidden=page==='home'
  $('full').hidden=page==='home'||!document.fullscreenEnabled
  for(const el of all('#modes [data-go]'))el.setAttribute('aria-pressed',String(el.dataset.go===page))
- document.title=page==='home'?'LUUX · Signage Studio':page==='legacy'?'LUUX · 레거시':'LUUX · 3D'
+ document.title=page==='home'?'Signage Studio':page==='legacy'?'Signage Studio · 레거시':'Signage Studio · 3D'
  if(page!=='legacy'&&was==='legacy'){
   shared.leave()
   cancelAnimationFrame(anim);anim=0

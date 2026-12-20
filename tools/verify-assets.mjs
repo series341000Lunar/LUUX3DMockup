@@ -113,7 +113,87 @@ function luux(g) {
   }
 }
 
-async function model(id, stats, override) {
+let regularBuilding
+function checkBuilding(doc,accessors,event){
+  const hash=createHash('sha256')
+  let triangles=0
+  // Reference ranges in the full model: preserve only the edge bands,
+  // ventilation hardware and control boxes in the mixed service batches.
+  const ranges={
+    D11_LUUX_Perimeter:{beamGrey:[0,9240],zinc:[0,0]},
+    D11_LUUX_Service:{zincEdge:[0,0],beamGrey:[0,0],alu:[11256,96],steel:[3120,6960],zinc:[0,96]}
+  }
+  for (const mesh of doc.meshes){
+    for(const p of mesh.primitives){
+      const material=doc.materials[p.material].name
+      if(mesh.name==='D11_LUUX_Bracing'){
+        if(event)assert.notEqual(material,'zinc','Unexpected diagonal brace')
+        triangles+=accessors[p.indices].count/3
+        continue
+      }
+      let first=0,last=accessors[p.attributes.POSITION].count
+      let indices=accessors[p.indices].array
+      const range=ranges[mesh.name]?.[material]
+      if(range){
+        const [start,count]=range
+        if(event)assert.equal(indices.length,3*count,mesh.name+' '+material)
+        else{
+          if(!count)continue
+          indices=indices.slice(3*start,3*(start+count))
+          first=indices.reduce((a,b)=>Math.min(a,b))
+          last=indices.reduce((a,b)=>Math.max(a,b))+1
+          indices=indices.map(n=>n-first)
+        }
+        // Meshopt can change the first vertex of a triangle after trimming
+        // the batch. Canonicalize the cycle without reversing its winding.
+        indices=indices.slice()
+        for(let j=0;j<indices.length;j+=3){
+          const a=indices[j],b=indices[j+1],c=indices[j+2]
+          if(b<a&&b<c)indices.set([b,c,a],j)
+          else if(c<a&&c<b)indices.set([c,a,b],j)
+        }
+      }
+      hash.update(JSON.stringify([mesh.name,material]))
+      for(const [name,index] of Object.entries({...p.attributes,indices:p.indices})){
+        const attr=accessors[index]
+        const arr=name==='indices'?indices:attr.array.subarray(first*attr.itemSize,last*attr.itemSize)
+        hash.update(name).update(Buffer.from(arr.buffer,arr.byteOffset,arr.byteLength))
+      }
+    }
+  }
+  assert.equal(triangles,event?19452:138624,'Unexpected internal frame geometry')
+  const digest=hash.digest('hex')
+  if(event) assert.equal(digest,regularBuilding,'An event mesh outside the intended LUUX frame edits changed')
+  else regularBuilding=digest
+}
+let regularStreet
+function checkMonument(doc,accessors,event) {
+  const mounts=doc.nodes.filter(n=>n.name==='Yi_Monument')
+  assert.equal(mounts.length,1)
+  assert.equal(mounts[0].extras.pose,event?'welcome':'standing')
+  assert.equal(mounts[0].children.length,2)
+  const unchanged=createHash('sha256'),body=createHash('sha256'),parts={}
+  for(const mesh of doc.meshes) for(const p of mesh.primitives) {
+    const name=doc.materials[p.material].name
+    assert.notEqual(name,'statueBronze','Old figure still present')
+    if(name==='statueTrim'||name.startsWith('Yi_'))parts[name]=(parts[name]||0)+accessors[p.indices].count/3
+    unchanged.update(mesh.name+':'+name)
+    for(const [key,i] of Object.entries({indices:p.indices,...p.attributes})){
+      const posed=name==='Yi_Patina'&&(key==='POSITION'||key==='NORMAL')
+      const a=accessors[i]
+      const hash=posed?body:unchanged
+      hash.update(key)
+      hash.update(a.isInterleavedBufferAttribute?a.data.array:a.array)
+    }
+  }
+  assert.deepEqual(parts,{statueTrim:12,Yi_Patina:23029,Yi_Scabbard:908,Yi_ChasedHilt:28620})
+  const stable=unchanged.digest('hex'),pose=body.digest('hex')
+  if(event){
+    assert.equal(stable,regularStreet.stable,'Street, sword or UVs differ between editions')
+    assert.notEqual(pose,regularStreet.pose,'Missing Dots pose')
+  }else regularStreet={stable,pose}
+}
+async function model(id, stats, override, screensSeen=seen) {
   context = stats ? '3d/models/'+id+'.glb.gz' : 'input/Merged_Full_Format_v2.glb'
   const raw = stats ? gunzipSync(readFileSync(override||join(pub,context))) : readFileSync(join(source,context))
   if (stats) assert.equal(raw.length,stats.bytes)
@@ -147,6 +227,8 @@ async function model(id, stats, override) {
   await parser.getDependencies('texture')
   assert.equal(textures-before,doc.images?.length??0,'embedded image failed to decode or unused')
   const accessors = await parser.getDependencies('accessor')
+  if(id==='Donga')checkBuilding(doc,accessors,!!override)
+  if(id==='Streets')checkMonument(doc,accessors,!!override)
   for (const [i,a] of accessors.entries()) {
     assert(a.count > 0 && a.count === doc.accessors[i].count)
     if (a.array instanceof Float32Array) finite(a.array,'accessor '+i)
@@ -171,7 +253,7 @@ async function model(id, stats, override) {
     instances+=g.index.count/3*(o.isInstancedMesh?o.count:1)
     if (!mat.userData.screen) return
     const key=Object.keys(screens).find(k=>screens[k]===mat.name)
-    assert(key && !seen.has(key) && a.uv, 'unexpected or duplicate screen '+mat.name)
+    assert(key && !screensSeen.has(key) && a.uv, 'unexpected or duplicate screen '+mat.name)
     assert.equal(lib.SCREENS[key].layer??key,id)
     for (const component of ['getX','getY']) {
       let min=Infinity,max=-Infinity
@@ -181,7 +263,7 @@ async function model(id, stats, override) {
       }
       assert(max-min>1e-5,mat.name+' collapsed UVs')
     }
-    seen.add(key)
+    screensSeen.add(key)
     if (key==='Donga') luux(g)
   })
   assert(base>0)
@@ -348,14 +430,22 @@ async function main() {
   assert.deepEqual([...seen].sort(),Object.keys(screens).sort())
   const dots=join(root,'editions/dots')
   const people=json(join(dots,'stats.json'))
+  const building=json(join(dots,'donga-stats.json'))
   const regularCount=drawn
+  const regularTriangles=triangles
   await model('People',people,join(dots,'People.glb.gz'))
-  assert.equal(regularCount,17781979)
-  assert.equal(regularCount-stats.People.drawnTriangles+people.drawnTriangles,18303003)
-  console.log('[assets] PASS regular and Dots crowd meshes')
+  const eventScreens=new Set()
+  await model('Donga',building.stats,join(dots,'Donga.glb.gz'),eventScreens)
+  assert.deepEqual([...eventScreens],['Donga'])
+  const yi=json(join(dots,'yi-stats.json'))
+  await model('Streets',yi.event,join(dots,'Streets.glb.gz'),eventScreens)
+  assert.equal(regularCount,17826572)
+  assert.equal(drawn-stats.People.drawnTriangles-stats.Donga.drawnTriangles-stats.Streets.drawnTriangles,18207120)
+  console.log('[assets] PASS Yi standing and welcome poses, same plinth, street geometry and sword')
+  console.log('[assets] PASS regular and Dots crowds, simplified bracing, unchanged remaining building geometry and UVs')
   const dims=legacy()
   await visuals(dims)
-  console.log('[assets] PASS '+layers.length+' layers, '+blocks+' Meshopt blocks, '+(triangles-people.triangles)+' regular triangles ('+regularCount+' instanced), '+seen.size+' screens, '+Object.keys(lib.VIEWS).length+' cameras')
+  console.log('[assets] PASS '+layers.length+' layers, '+blocks+' Meshopt blocks, '+regularTriangles+' regular triangles ('+regularCount+' instanced), '+seen.size+' screens, '+Object.keys(lib.VIEWS).length+' cameras')
   console.log('[assets] PASS input GLB, Baker UVs, '+plates.length+' legacy photo/map sets, '+images+' images, '+textures+' embedded textures')
 }
 main().catch(error=>{

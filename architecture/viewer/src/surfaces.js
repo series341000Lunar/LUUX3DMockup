@@ -130,6 +130,18 @@ const groundLight=`
  }
  outgoingLight+=late*vec3(.066,.151,.165)*smoothstep(.25,.87,-geoPosition.y)*.425;
 `;
+// Local floodlight response on the bronze and plinth only. Use the same
+// street-light fade as nearby facades without an extra scene light or pass.
+const admiral=`
+ vec3 yiN=normalize((vec4(normal,0.)*viewMatrix).xyz);
+ vec3 yiL=normalize(vec3(-78.,10.6,-160.)-geoPosition);
+ vec3 yiR=normalize(vec3(-70.,15.,-168.)-geoPosition);
+ float yiKey=max(0.,dot(yiN,yiL));
+ float yiRim=max(0.,dot(yiN,yiR));
+ float yiPool=1.-smoothstep(3.,6.,length(geoPosition.xz-vec2(-74.69,-165.41)));
+ outgoingLight+=diffuseColor.rgb*streetOn*yiPool*(
+  vec3(1.,.78,.54)*(.22+yiKey*1.28)+vec3(.52,.68,1.)*(.09+yiRim*.81));
+`;
 const museum=`
  float h=geoPosition.y,z=geoPosition.z;
  float rhythm=pow(.5+.5*cos((z+58.79)*1.544),2.3);
@@ -261,6 +273,8 @@ export function finish(renderer,lighting){
     patch(m,'spray',falling,uniforms);
    }else if(s.leaf){
     patch(m,'canopy',foliage,uniforms);
+   }else if(root.name==='Streets'&&(m.name.startsWith('Yi_')||['statueTrim','pedestal','brass','darkStone'].includes(m.name))){
+    patch(m,'yiMonument',admiral,uniforms);
    }else if(root.name==='Ilmin'){
     patch(m,'gallery',museum,uniforms);
    }else if(root.name==='Donga'){

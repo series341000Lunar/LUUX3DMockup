@@ -107,15 +107,29 @@ function linkSpot(parts,spot,night){
   m.needsUpdate=true
  }
 }
+// Metres from the plinth top, then width, yaw and pitch in degrees.
+// Left hand, sword side, helmet and outer arm respectively.
+const admiralSites=[
+ ['Felipe',2.59,5.93,1.20,1.44,-54,11],
+ ['Todd',-3.15,4.49,1.40,1.48,35,-9],
+ ['Alfred',-1.36,6.36,.46,1.26,39,17],
+ ['Headphones',3.62,3.67,1.05,1.34,-37,-15]
+]
 function landmarkDots(people,batches){
  const group=new Group()
  group.name='Donga guests'
+ const plaza=new Group()
+ plaza.name='Admiral guests'
+ const streets=people.parent.getObjectByName('Streets')
+ const monument=streets?.getObjectByName('Yi_Monument')
  const c=Math.cos(.0875),s=Math.sin(.0875),sweet=new Vector3(...rigs.mockSweet.eye)
- for(const [level,sites] of [studioSites,roofSites].entries()){
+ for(const [level,sites] of [studioSites,roofSites,admiralSites].entries()){
+  const admiral=level===2,roof=level===1
+  if(admiral&&!monument)continue
   for(const [i,[id,x,y,z,width,turn,dip]] of sites.entries()){
    const name='Dot_'+id,source=people.getObjectByName(name)
    if(!source)continue
-   const prefix=(level?'Rooftop_':'OpenStudio_')+id
+   const prefix=(admiral?'Admiral_':roof?'Rooftop_':'OpenStudio_')+id
    function instance(suffix){
     const src=people.getObjectByName(name+suffix)
     if(!src)return null
@@ -123,18 +137,20 @@ function landmarkDots(people,batches){
     mesh.name=prefix+suffix
     mesh.receiveShadow=src.receiveShadow
     mesh.castShadow=false
-    group.add(mesh)
+    const parent=admiral?plaza:group
+    parent.add(mesh)
     return mesh
    }
    const body=instance(''),eyes=instance('_eyes'),tint=instance('_tint')
    const parts=[body,eyes,tint].filter(Boolean)
-   const pos=new Vector3(-7.19+x*c-z*s,y+.16,-5.62+x*s+z*c)
+   const pos=admiral?new Vector3(x,y,z).applyQuaternion(monument.quaternion).add(monument.position)
+    :new Vector3(-7.19+x*c-z*s,y+.16,-5.62+x*s+z*c)
    // Local targets measured on D24_Smile and D28_ChannelA_Floral.
    const [tx,ty,tz]=i<3?[-10.53,2.40,-5.48]:[.30,2.08,8.01]
    const focus=new Vector3(-7.19+tx*c-tz*s,ty+.16,-5.62+tx*s+tz*c)
    const toward=(level?sweet:focus).clone().sub(pos)
-   const yaw=Math.atan2(toward.x,toward.z)+(level?turn*Math.PI/180:0)
-   const pitch=level?Math.atan2(-toward.y,Math.hypot(toward.x,toward.z))+dip*Math.PI/180:-.06
+   const yaw=admiral?turn*Math.PI/180+monument.rotation.y:Math.atan2(toward.x,toward.z)+(roof?turn*Math.PI/180:0)
+   const pitch=admiral?dip*Math.PI/180:roof?Math.atan2(-toward.y,Math.hypot(toward.x,toward.z))+dip*Math.PI/180:-.06
    const q=new Quaternion().setFromEuler(new Euler(pitch,yaw,0,'YXZ'))
    const attr=body.geometry.attributes.position,v=new Vector3()
    let left=Infinity,right=-Infinity,low=Infinity
@@ -144,14 +160,14 @@ function landmarkDots(people,batches){
     low=Math.min(low,v.applyQuaternion(q).y)
    }
    const size=width/(right-left)
-   if(level)pos.y-=low*size
-   const spot=level?mountSpot(group,id,i,width,pos,parts):null
+   if(roof)pos.y-=low*size
+   const spot=roof?mountSpot(group,id,i,width,pos,parts):null
    const matrix=new Matrix4().compose(pos,q,new Vector3(size,size,size))
    for(const part of parts){
     part.setMatrixAt(0,matrix)
     part.instanceMatrix.setUsage(DynamicDrawUsage)
     part.computeBoundingSphere()
-    part.boundingSphere.radius+=.12
+    part.boundingSphere.radius+=admiral?.24:.12
    }
    const bounds=eyes.geometry.boundingBox
    const m=profile([1000+level*10+i,3])
@@ -170,14 +186,14 @@ function landmarkDots(people,batches){
      out.compose(offset,q.setFromEuler(angles),scale)
     }
    }
-   m.roll=0
-   m.amplitude=level?0:.042+.022*sample(m.id,12)
+   if(!admiral)m.roll=0
+   m.amplitude=roof?0:admiral?.085+.06*sample(m.id,12):.042+.022*sample(m.id,12)
    batches.push({spot,body,eyes,tint,parts,eyeY:(bounds.min.y+bounds.max.y)/2,
-    rest:body.instanceMatrix.array.slice(),motion:[m],roof:!!level})
+    rest:body.instanceMatrix.array.slice(),motion:[m],roof})
   }
  }
- people.add(group)
- return group
+ people.add(group,plaza)
+ return {group,plaza,streets}
 }
 // Base self-emission for all Dots, independent of the linked rooftop spots.
 // Night strength in linear colour, gated by the scene night uniform.
@@ -224,7 +240,10 @@ export function makeHover(people,night={value:0}){
  for(const batch of batches)if(batch.spot)linkSpot(batch.parts,batch.spot,night)
  const current=new Matrix4(),roll=new Matrix4()
  function apply(time){
-  if(guests)guests.visible=building.visible
+  if(guests){
+   guests.group.visible=building.visible
+   guests.plaza.visible=!!guests.streets?.visible
+  }
   for(const {motion,parts,rest,body,eyes,tint,eyeY,roof} of batches){
    for(let i=0;i<motion.length;i++){
     const m=motion[i],dy=m.bias+m.amplitude*Math.sin(m.phase+time*m.omega)

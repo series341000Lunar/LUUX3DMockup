@@ -1,0 +1,17 @@
+{
+  "original": "30352aca5611b164c92ee71398e7898c8e22df36020eb248a0cc8fd9cba7a52e",
+  "stats": {
+    "triangles": 1094146,
+    "drawnTriangles": 1094146,
+    "bytes": 31354200
+  },
+  "frame": {
+    "oldTriangles": 138624,
+    "triangles": 19452,
+    "oldVertices": 259608,
+    "vertices": 38904,
+    "bays": 0,
+    "removedTriangles": 21304,
+    "removedVertices": 30244
+  }
+}

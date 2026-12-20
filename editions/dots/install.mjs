@@ -1,5 +1,6 @@
 // Applied to an isolated copy of the standard build. Match each hook exactly once.
 import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
@@ -16,6 +17,20 @@ export function installDots(dst){
  const file=join(viewer,'stats.json')
  const stats=JSON.parse(fs.readFileSync(file))
  stats.People=JSON.parse(fs.readFileSync(join(assets,'stats.json')))
+ const building=join(dst,'source/public/3d/models/Donga.glb.gz')
+ const event=JSON.parse(fs.readFileSync(join(assets,'donga-stats.json')))
+ assert.equal(createHash('sha256').update(fs.readFileSync(building)).digest('hex'),event.original,
+  'Regular Donga changed. Rebuild the Dots frame with architecture/tools/event-frame.mjs.')
+ const street=join(dst,'source/public/3d/models/Streets.glb.gz')
+ const yi=JSON.parse(fs.readFileSync(join(assets,'yi-stats.json')))
+ const variant=fs.readFileSync(join(assets,'Streets.glb.gz'))
+ assert.equal(createHash('sha256').update(fs.readFileSync(street)).digest('hex'),yi.regular.sha256,'Rebuild Yi from current Streets')
+ assert.equal(createHash('sha256').update(variant).digest('hex'),yi.event.sha256,'Stale event Streets')
+ const {triangles,drawnTriangles,bytes}=yi.event
+ stats.Streets={triangles,drawnTriangles,bytes}
+ fs.writeFileSync(street,variant)
+ stats.Donga=event.stats
+ fs.copyFileSync(join(assets,'Donga.glb.gz'),building)
  fs.writeFileSync(file,JSON.stringify(stats))
  fs.copyFileSync(join(assets,'People.glb.gz'),join(dst,'source/public/3d/models/People.glb.gz'))
  fs.cpSync(join(assets,'walk-views'),join(dst,'source/public/3d/assets/views'),{recursive:true})
