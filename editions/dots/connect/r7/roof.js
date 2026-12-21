@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {ease} from '../routes.js'
+import {headers,poseHeader} from '../r9/heading.js'
 import {makeLetters} from '../r5/roof.js'
 
 export const hits=[1417,1432,1447,1462,1477,1492]
@@ -54,7 +55,7 @@ function icon(i){
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
  return tex
 }
-export function makeRooftop(people,batches,fill){
+export function makeRooftop(people,batches,fill,bounce=false){
  const beacon=people.getObjectByName('Connect · Beacon')
  const group=new T.Group();group.name='R7 · Rooftop reactions';people.add(group)
  const letters=makeLetters(people)
@@ -70,11 +71,14 @@ export function makeRooftop(people,batches,fill){
   })
   return {b,pos,base,hit,scale,map,sprites}
  })
+ const heading=bounce?headers(actors):null
+ if(heading)group.userData.crowns=heading.crests.map(v=>v.toArray())
  const points=[[-14,67,4],[-13.85,89.3,3.9],[-13.6,100.2,3.6],[-12.2,107.15,2.8],
  [-5.4,107.6,3.9],[1.65,105.45,6.35],[10.4,105.95,8.1],[21.85,105.85,9.35],[33.1,106.1,10.15],[46,112,10]]
  const curve=new T.CatmullRomCurve3(points.map(a=>V(...a)))
  const beats=[1399,1407,1411,...hits,1505]
  function flight(n,p){
+  if(heading)return heading.sample(n,p)
   const i=Math.max(0,Math.min(beats.length-2,beats.findLastIndex(f=>n>=f)))
   let u=T.MathUtils.clamp((n-beats[i])/(beats[i+1]-beats[i]),0,1)
   if(i>=3)u=.5*u+.5*ease(u,0,1)
@@ -98,9 +102,10 @@ export function makeRooftop(people,batches,fill){
    p.copy(pos);p.y=base+(p.y-base)*sy+jump*(2.28+.34*(i%3))
    s.copy(scale);s.y*=sy;s.x/=Math.sqrt(sy);s.z/=Math.sqrt(sy)
    m.compose(p,q,s)
+   const closed=bounce?poseHeader(m,actors[i],i,n):0
    for(const part of b.parts){
     if(part===b.eyes){
-     const squint=.95*(bump(d,-1.4,.82)+bump(d,10.8,.94))
+     const squint=bounce?closed:.95*(bump(d,-1.4,.82)+bump(d,10.8,.94))
      const v=blink.copy(m).elements
      for(let k=0;k<3;k++){v[k+12]+=v[k+4]*b.eyeY*squint;v[k+4]*=1-squint}
      part.setMatrixAt(0,blink)
@@ -123,6 +128,10 @@ export function makeRooftop(people,batches,fill){
     p.copy(anchor)
     p.x+=h*(.37*Math.sin(a)+.63*a/1.32)*(.019+.135*travel)
     p.y+=h*(.046+(.062+rise*Math.cos(a))*travel-.073*x*x)
+    if(bounce){
+     p.x-=h*.043*travel
+     p.y+=h*.023*travel
+    }
     p.y=Math.min(p.y,h*.451)
     o.position.copy(p.applyMatrix4(camera.matrixWorld))
     o.scale.setScalar(h*(.053+.012*Math.sin(j*5+i))*ease(x,0,.21)*(1-.39*ease(x,.65,1)))
@@ -134,14 +143,14 @@ export function makeRooftop(people,batches,fill){
   const pulse=Math.max(...hits.map(hit=>bump(n,hit,1.9)))
   for(const [i,o]of stars.entries()){
    const u=i/180,r=(i*17%43)/43,a=i*2.39996
-   flight(n-u*8,o.position)
+   flight(n-u*(bounce?5.3:8),o.position)
    o.visible=true
    if(i){
     const w=.035+.56*r*u
     o.position.x+=w*Math.cos(a);o.position.y+=w*Math.sin(a);o.position.z+=w*Math.cos(.89*a)
    }
    o.material.opacity=ease(n,1406,1408)*(1-u)
-   o.scale.setScalar(i?.15+.58*r*r:3.18+1.28*pulse)
+   o.scale.setScalar(i?.15+.58*r*r:bounce?3.42+1.74*pulse:3.18+1.28*pulse)
   }
   fill.position.copy(stars[0].position).add(p.set(0,3.2,8))
   fill.intensity=285+185*pulse

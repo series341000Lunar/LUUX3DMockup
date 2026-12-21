@@ -11,9 +11,11 @@ const req=createRequire(new URL('../../source/package.json',import.meta.url))
 const sharp=req('sharp')
 const {build}=await import(pathToFileURL(req.resolve('vite')).href)
 const [folder,dst,mode='video',preset='connect',from='0',through]=process.argv.slice(2)
-assert(folder&&dst,'node editions/dots/connect-film.mjs <stage-source> <out> [video|jpg] [first|complete|birth|connect|ignition|montage|story|landmarks|mainfilm|climax|film45|finale|film50|revision|landing|r3|r4|r5|r6|r7|r8]')
+assert(folder&&dst,'node editions/dots/connect-film.mjs <stage-source> <out> [video|jpg] [first|complete|birth|connect|ignition|montage|story|landmarks|mainfilm|climax|film45|finale|film50|revision|landing|r3|r4|r5|r6|r7|r8|r9|r9b]')
 const [start,total,focus,picks]=({
  finale:[1350,150,112,[0,9,19,20,28,35,41,48,54,60,66,72,80,87,94,102,114,121,134,140,149]],
+ r9b:[0,2244,956,[0,29,60,90,134,270,516,635,785,835,900,910,920,928,929,944,959,974,988,989,992,996,999,1000,1019,1159,1206,1308,1339,1512,1531,1546,1561,1576,1591,1606,1650,1829,1919,1964,2030,2093,2123,2136,2148,2172,2190,2243]],
+ r9:[0,2244,2089,[0,29,37,60,89,91,224,516,835,945,947,952,962,972,977,980,1000,1090,1308,1513,1525,1530,1532,1540,1546,1552,1561,1568,1576,1584,1591,1598,1606,1612,1619,1650,1829,1919,1964,2010,2030,2054,2072,2093,2094,2106,2114,2118,2123,2125,2129,2132,2136,2141,2144,2148,2151,2154,2156,2161,2172,2183,2190,2243]],
  r8:[0,2130,1970,[0,68,134,251,545,695,745,842,885,925,981,1045,1092,1225,1407,1452,1506,1557,1738,1849,1857,1877,1894,1901,1908,1916,1923,1930,1938,1946,1950,1955,1959,1970,1979,1980,1984,1988,1992,1996,2000,2004,2007,2009,2011,2014,2018,2022,2025,2026,2027,2028,2037,2039,2040,2042,2048,2056,2064,2072,2076,2099,2129]],
  r7:[0,1980,1452,[0,68,134,251,545,695,745,842,855,870,884,886,899,913,943,975,981,991,1005,1024,1045,1067,1082,1092,1107,1194,1307,1399,1407,1413,1417,1420,1423,1428,1432,1437,1441,1447,1452,1462,1467,1473,1477,1482,1488,1492,1497,1502,1505,1506,1512,1517,1523,1527,1531,1536,1540,1545,1549,1553,1554,1555,1557,1584,1640,1685,1715,1759,1779,1796,1815,1835,1849,1851,1864,1909,1923,1950]],
  r6:[0,1920,1497,[0,44,68,104,134,141,153,170,180,195,208,225,251,264,300,426,475,543,545,575,628,678,695,703,722,740,744,745,780,831,842,855,865,880,885,886,899,913,925,943,975,976,981,991,1004,1027,1083,1087,1092,1099,1107,1155,1172,1194,1225,1238,1306,1307,1388,1396,1398,1399,1400,1407,1419,1423,1428,1445,1446,1454,1458,1464,1476,1487,1492,1497,1501,1517,1547,1575,1605,1625,1655,1677,1699,1700,1722,1745,1789,1790,1810,1840,1849,1856,1863,1872,1882,1890,1919]],
@@ -39,7 +41,7 @@ const src=resolve(folder),out=resolve(dst)
 const pop=JSON.parse(readFileSync(new URL('./hover-population.json',import.meta.url)))
 const actors=Object.entries(pop).flatMap(([name,kinds])=>kinds.map(([id],index)=>({name,index,id})))
 assert.equal(new Set(actors.map(a=>a.id)).size,192)
-if(['landmarks','mainfilm','climax','film45','finale','film50','revision','r3','r4','r5','r6','r7','r8'].includes(preset)){
+if(['landmarks','mainfilm','climax','film45','finale','film50','revision','r3','r4','r5','r6','r7','r8','r9','r9b'].includes(preset)){
  const sites=[
   ['OpenStudio','Todd','Felipe','Iggy','Headphones','Alfred','Shades'],
   ['Rooftop','Felipe','Todd','Iggy','Alfred','Headphones','Shades'],
@@ -63,7 +65,7 @@ try{
  await f.click('#tourEdit');await wait(2600)
  const project=await p.evaluate(()=>luuxStudio.camera('project'))
  assert.equal(project.takes.reduce((n,t)=>n+t.frames,0),total)
- assert(project.takes.every(t=>t.cue===(preset==='r8'?'r8':preset==='r7'?'r7':preset==='r6'?'r6':preset==='r5'?'r5':preset==='r4'?'r4':preset==='r3'?'r3':preset==='revision'||preset==='landing'?'revision':'connect')))
+ assert(project.takes.every(t=>t.cue===(preset==='r9b'?'r9b':preset==='r9'?'r9':preset==='r8'?'r8':preset==='r7'?'r7':preset==='r6'?'r6':preset==='r5'?'r5':preset==='r4'?'r4':preset==='r3'?'r3':preset==='revision'||preset==='landing'?'revision':'connect')))
  if(mode==='jpg'){
   const dir=dest('Fusion_4K')
   mkdirSync(dir,{recursive:true})
@@ -103,7 +105,8 @@ try{
     if(!body||!eyes||index>=body.count||index>=eyes.count)throw Error('Missing actor '+key)
     return [body,eyes,index]
    })
-   const seventh=preset==='r7'||preset==='r8',sixth=seventh||preset==='r6'
+   const ninth=preset==='r9'||preset==='r9b'
+   const seventh=ninth||preset==='r7'||preset==='r8',sixth=seventh||preset==='r6'
    const roof=sixth?refs.filter((_,i)=>actors[i].id>=1010&&actors[i].id<=1015):[]
    const sign=(sixth||preset==='r5')?a.scene.getObjectByName('D06_South_DongA')?.children.find(o=>o.material?.name==='opalCI'):null
    if((sixth||preset==='r5')&&!sign)throw Error('Missing R5 lettering')
@@ -125,8 +128,9 @@ try{
     const glyph=a.groups.People.getObjectsByProperty('name','R7 · Particle knot')
      .find(o=>o.visible&&o.parent.visible)
     const pos=bronze.geometry.attributes.position
-    return {jump:show?wave.userData.action:-1,icons:show?wave.children.filter(o=>o.visible).length:0,
-      bronze:bronze.geometry!==bronzeRest,arm:n>=1506&&n<1560?[pos.getX(13929),pos.getY(13929),pos.getZ(13929)]:undefined,
+    const stamps=ninth?{trafficSeconds:a.traffic.state().seconds,...(show?{crowns:wave.userData.crowns}:{})}:{}
+    return {...stamps,jump:show?wave.userData.action:-1,icons:show?wave.children.filter(o=>o.visible).length:0,
+      bronze:bronze.geometry!==bronzeRest,arm:n>=(ninth?1620:1506)&&n<(ninth?1674:1560)?[pos.getX(13929),pos.getY(13929),pos.getZ(13929)]:undefined,
       knot:!!(glyph?.parent.visible&&glyph.visible),
       roofLight:show?capturePoint(a.groups.People.getObjectByName('Connect · Beacon').children[0]):hidden}
    }
@@ -142,7 +146,7 @@ try{
         ...(sixth?{offset:c.projectionMatrix.elements.slice(8,10)}:{})},
       ...(seventh?recordSeventh(frames3D.length):{}),
       ...(sixth?{roof:roof.map(([o])=>o.visible),
-        hand:frames3D.length>=(seventh?1506:1446)?capturePoint(a.groups.People.getObjectByName('Connect · Beacon')?.children[0]):hidden,
+        hand:frames3D.length>=(ninth?1620:seventh?1506:1446)?capturePoint(a.groups.People.getObjectByName('Connect · Beacon')?.children[0]):hidden,
         returnLight:capturePoint(a.groups.People.getObjectByName('Ilmin → LUUX')?.emitter),
         heart:capturePoint('Connect R6 · cheek heart'),
         dust:!!a.groups.People.getObjectByName('Connect R6 · flight dust')?.visible}:{}),

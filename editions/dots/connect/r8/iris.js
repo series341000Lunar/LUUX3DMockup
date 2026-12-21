@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {ease} from '../routes.js'
+import {escape} from '../r9/escape.js'
 import {makeSignature} from './signature.js'
 
 const V=()=>new T.Vector2()
@@ -8,11 +9,11 @@ const bell=(x,c,w)=>Math.exp(-(((x-c)/w)**2))
 
 // Work in screen heights, not NDC, so neither the iris nor a round spark
 // changes shape in a narrow viewport. The emblem and eyelids remain in 3D.
-export function makeIris(texture){
+export function makeIris(texture,carry=false){
  const view=new T.OrthographicCamera(0,1,1,0,.01,10)
  view.position.z=2
  const scene=new T.Scene(),size=V(),origin=V(),middle=V(),eye=V(),end=V(),tmp=new T.Vector3()
- const signature=makeSignature()
+ const signature=makeSignature(carry)
  const uniforms={centre:{value:V()},ratio:{value:1},radius:{value:0},soft:{value:0}}
  const mask=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms,transparent:true,depthWrite:false,depthTest:false,toneMapped:false,
@@ -32,6 +33,7 @@ export function makeIris(texture){
  })
  const p=V(),tip=V()
  function path(f){
+  if(carry&&f>=2010)return escape(p,f,eye,view.right)
   const u=ease(f,1983,2006)
   p.lerpVectors(origin,eye,u)
   // Depart along the edge of the lettering, then touch the outside
@@ -45,12 +47,16 @@ export function makeIris(texture){
  }
  function draw(renderer,n,camera,face,period){
   const {x:w,y:h}=renderer.getDrawingBufferSize(size),aspect=w/h
-  if(n>=2040)return signature.draw(renderer,n,w,h)
+  if(n>=2040){
+   signature.draw(renderer,n,w,h)
+   if(!carry||n>=2076)return
+  }
   const closed=n>=2027
   view.right=aspect;view.updateProjectionMatrix()
   uniforms.ratio.value=aspect
   uniforms.soft.value=Math.max(1.05/h,.0011)
-  if(!closed){
+  mask.visible=n<2040
+  if(!closed||carry){
    const project=(out,world)=>{
     tmp.copy(world).project(camera)
     out.set((tmp.x+1)*.5*aspect,(tmp.y+1)*.5)
@@ -58,15 +64,16 @@ export function makeIris(texture){
    project(origin,period);project(middle,face.middle);project(eye,face.right)
    const pinch=ease(n,2018,2027)
    const reveal=ease(n,1980,2004)
-   const aperture=T.MathUtils.clamp(middle.distanceTo(eye)*4.2,.09,.109)
+   const aperture=carry?T.MathUtils.clamp(middle.distanceTo(eye)*3.84,.048,.09):T.MathUtils.clamp(middle.distanceTo(eye)*4.2,.09,.109)
    end.copy(middle);end.y-=aperture*.18
-   tip.copy(path(n))
+   tip.copy(path(carry?Math.min(n,2010):n))
    uniforms.centre.value.set(.5*aspect,.5).lerp(end,ease(n,1980,2001)).lerp(tip,pinch)
    uniforms.radius.value=T.MathUtils.lerp(.5*Math.hypot(1,aspect)+.012,aperture,reveal)*(1-pinch)
   }else uniforms.radius.value=0
   for(const {o,i,u,a,seed} of sparks){
    o.visible=false
-   if(closed)continue
+   if(closed&&!carry)continue
+   if(carry)o.renderOrder=n>=2010?30:10
    if(i>=149){
     const v=(n-2010-1.9*seed)/(8+5*hash(i,4))
     if(v<=0||v>=1)continue
@@ -76,13 +83,19 @@ export function makeIris(texture){
     o.scale.setScalar(.003+.011*hash(i,6)**3)
     o.material.opacity=Math.sin(Math.PI*v)**.69
    }else{
-    const f=n-u*10.4
+    const f=n-u*(carry?10.4-3*ease(n,2011,2027):10.4)
     if(f<=1979)continue
     path(f)
-    const r=u*seed*(.007+.004*bell(f,2009,3))
+    const r=u*seed*(.007+.004*bell(f,2009,3)+(carry?.01*ease(f,2013,2028):0))
     p.x+=Math.cos(a)*r;p.y+=Math.sin(a)*r
     o.scale.setScalar(i===0?.017+.042*bell(n,1984,3.2)+.048*bell(n,2011.5,1.65)+.025*bell(n,2021,4):.002+.007*seed**2)
     o.material.opacity=(i===0?1:.58*(1-u))*ease(f,1979,1983)
+    if(carry){
+     const fade=1-ease(n,2069,2076)
+     if(i===0)o.scale.setScalar(o.scale.x+.034*ease(n,2013,2025))
+     else o.scale.multiplyScalar(1+.47*ease(n,2014,2029))
+     o.material.opacity*=fade
+    }
    }
    o.visible=true;o.position.set(p.x,p.y,0)
   }

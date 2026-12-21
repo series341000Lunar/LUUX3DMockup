@@ -210,7 +210,7 @@ function signature(stage,period,city,hello){
  },restore(){flight?.hide()},dispose(){flight?.dispose();map.dispose();for(const {o} of sparks)o.material.dispose()}}
 }
 
-export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,people=null,seventh=false,hello=false){
+export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,people=null,seventh=false,hello=false,close=false){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(),resolution=new T.Vector2()
  scene.background=new T.Color(ink)
  const stage=new T.Group();stage.position.set(-5.65,54,2.74);stage.rotation.y=-.806
@@ -231,11 +231,11 @@ export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,pe
  const line1=hello?title('Every dot',true):title('Connect')
  const line2=hello?title('says hello.',true):title('the dots.')
  const friends=hello?[]:cast(batches,revised)
- const crowd=hello?makeCrowd(batches,stage):null
+ const crowd=hello?makeCrowd(batches,stage,close):null
  const period=revised?punctuation(line2):null
  if(period)stage.add(period.dot)
  const light=signature(stage,period,sixth?(people??screens.Ilmin.mesh.parent):null,hello)
- const iris=hello?makeIris(light.map):null
+ const iris=hello?makeIris(light.map,close):null
  const dotWorld=vec()
  let finalFrame,face
  stage.add(sky,mark,line1,line2,...friends.map(f=>f.rig))

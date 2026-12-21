@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {exposure} from './connect/r9/program.js'
+import {makeSky,makeOpening} from './connect/r9/sky.js'
 import {makePortrait} from './connect/portrait.js'
 import {surface,displays,drawFlight,layoutDisplay,drawWall} from './memo-paint.js'
 
@@ -22,7 +24,7 @@ function texture(canvas,flipY){
 }
 export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials,renderer}){
  const wall=groups.People?.getObjectByName('Plaza_MemoWall')
- let bg,ink,wallMap,led,layout,previous,portrait
+ let bg,ink,wallMap,led,layout,previous,portrait,sky,opening
  function paintCity(scene,camera,cue){
   const arrival=cue?.revision>=736&&cue.revision<870
   if(!cue?.focus||(!arrival&&cue.local<=5)||cue.local>=18.88)return renderer.render(scene,camera)
@@ -56,7 +58,7 @@ export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials
  function render(cue,camera,draw){
   if(!cue)return draw()
   const {effect,time,local}=cue
-  const launch=effect==='connect'||effect==='revision'||effect==='r3'||effect==='r4'||effect==='r5'||effect==='r6'||effect==='r7'||effect==='r8'
+  const launch=effect==='connect'||effect==='revision'||effect==='r3'||effect==='r4'||effect==='r5'||effect==='r6'||effect==='r7'||effect==='r8'||effect==='r9'||effect==='r9b'
   if(!launch)prepare()
   const clock=launch?Math.min(29,local):time
   const real=cue.master!=null?(cue.master-750)/30:cue.revision==null?clock:(cue.revision-630)/30
@@ -84,15 +86,26 @@ export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials
    }
    g.setAttribute('uv',mapping.uvSet.flat)
    for(const [s] of maps)s.material.map=s.original
-   if(launch)return hover.connect(clock,screens,draw,renderer,camera,cue.revision,real,cue.master,cue.output,effect==='r5'||effect==='r6'||effect==='r7'||effect==='r8',cue.r6Frame,cue.r7Frame,cue.r8Frame)
+   if(cue.r9Frame!=null&&cue.r8Frame>=1850&&cue.r8Frame<2027){
+    sky??=makeSky(groups.People);sky.apply(cue.r8Frame)
+   }
+   if(launch){
+    const result=hover.connect(clock,screens,draw,renderer,camera,cue.revision,real,cue.master,cue.output,effect==='r5'||effect==='r6'||effect==='r7'||effect==='r8'||effect==='r9'||effect==='r9b',cue.r6Frame,cue.r7Frame,cue.r8Frame,cue.r9Frame)
+    if(cue.r9Frame<90){
+     opening??=makeOpening()
+     opening.draw(renderer,cue.r9Frame)
+    }
+    return result
+   }
    board.material.map=paint(effect,local)
    return draw()
   }finally{
+   sky?.restore()
    if(wall){wall.visible=shown;wall.material.map=old;wall.material.emissiveMap=emission}
    for(const [tint,base] of exposure)tint.copy(base)
    for(const [s,map] of maps)s.material.map=map
    g.setAttribute('uv',uv);materials.time.value=water
   }
  }
- return {render,paint:paintCity,dispose(){portrait?.dispose();hover.dispose();wallMap?.dispose();led?.dispose()}}
+ return {render,paint:paintCity,exposure,dispose(){opening?.dispose();sky?.dispose();portrait?.dispose();hover.dispose();wallMap?.dispose();led?.dispose()}}
 }

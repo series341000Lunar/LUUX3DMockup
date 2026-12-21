@@ -4,8 +4,8 @@ import wordmark from '../wordmark.json' with {type:'json'}
 // Artwork coordinates in thousandths of the wordmark width, y down.
 const W=1650,H=550
 const smooth=(n,a,b)=>T.MathUtils.smoothstep(n,a,b)
-const flight=f=>725-1450*Math.pow(1-f/36,1.45)
-const arc=x=>130*Math.sin((x+45)*.0058)-x*.036
+export const flight=f=>725-1450*Math.pow(1-f/36,1.45)
+export const arc=x=>130*Math.sin((x+45)*.0058)-x*.036
 
 // The same four curved points and amber falloff as the LED punctuation.
 function spark(){
@@ -53,7 +53,7 @@ function sweep(c,tile,f,x){
  c.restore()
 }
 
-export function makeSignature(){
+export function makeSignature(external=false){
  // Preserve the six paths, including the p descender below the cap line.
  const logo=new Path2D(),tile=spark()
  const fit=new DOMMatrix().scale(1000/847.656).translate(-606.002,-282)
@@ -93,7 +93,7 @@ export function makeSignature(){
    c.fillStyle=g
   }
   c.fill(logo,'evenodd')
-  if(f<36)sweep(c,tile,f,x)
+  if(!external&&f<36)sweep(c,tile,f,x)
  }
 
  return {draw(renderer,n,width,height){

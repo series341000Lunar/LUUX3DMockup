@@ -1,5 +1,53 @@
 # Connect the Dots · Signage Studio
 
+## R9B · 74.8초 · 펠리페의 2초 슬로모션
+
+이벤트판 연출 창의 **▶ Connect the Dots R9B**, `#r9b`, `?mode=3d&studio=r9b` 또는 **Connect-01-14-24-R9B.html**에서 재생합니다. 기존 R9은 옆의 R9 버튼에서 선택합니다.
+
+R9와 같은 30fps, 2,244프레임, 15테이크입니다. [B안 속도 곡선](connect/r9/retime.js)은 T03에서만 시간 배분을 바꿉니다. 카메라는 원본 키 사이를 샘플링해 새 출력 프레임에 기록하고, 닷츠·입자·교통도 같은 시간으로 재생합니다.
+
+| R9B 경계 | R9 대응 경계 | 동작 |
+|---|---|---|
+| N900 → 929 | N900 → 947 | 진입을 최대 1.75배까지 가속합니다. |
+| N929 → 989 | N947 → 977 | R8 N857 → 863을 0.1배속으로 2초간 재생합니다. |
+| N989 → 999 | N977 → 999 | 최대 2.5배로 빠르게 접근하고 원래 속도로 복귀합니다. |
+
+N999 → 1000의 파란 볼 전환과 이후 컷의 위치는 그대로입니다. 아래 검증은 R8 원본의 프레임과 슬로모션의 실수 시각을 함께 대조합니다.
+
+```powershell
+node tools/build-dots.mjs
+node editions/dots/connect-film.mjs "$src" "$out" video r9b
+node editions/dots/connect-review-r9.mjs "$out" "$r8"
+Copy-Item -LiteralPath "$src/LUUX_Studio.html" -Destination "$out/Connect-01-14-24-R9B.html"
+```
+
+## R9 · 74.8초 · Every dot says hello.
+
+이벤트판의 **▶ Connect the Dots R9** 버튼, `#r9`, `?mode=3d&studio=r9` 또는 **Connect-01-14-24-R9.html**로 엽니다. 이전 연출 R8부터 R1까지는 옆의 버전 버튼으로 재생합니다.
+
+30fps, 2,244프레임, 15테이크입니다. 시간 표기의 마지막 두 자리는 프레임입니다. [시간 변환](connect/r9/program.js)은 R9 프레임을 R8의 실수 시각에 대응시킵니다. 타임라인의 카메라 키 간격과 효과 시각을 함께 늘리고, 교통은 같은 속도 곡선을 따라 경과 시간을 적분합니다.
+
+| R9 번호 | R8 번호 | 연출 |
+|---|---|---|
+| N0000–0029 | 첫 프레임 고정 | 검정 화면 1초 |
+| N0030–0089 | 첫 프레임 고정 | 2초 동안 도시를 드러내는 디졸브 |
+| N0090–0946 | N0000–0856 | 기존 연출 1배속 |
+| N0947–0977 | N0857–0863 | 30개 시간 간격 동안 0.2배속으로 접근하고 N0977부터 1배속으로 복귀 |
+| N0977–2243 | N0863–2129 | R8 프레임 번호에 114를 더하면 R9 번호 |
+
+옥상에서 6마리가 [머리로 별을 튕기는 동작](connect/r9/heading.js)은 접촉 순간의 변형된 메시 위에서 시작합니다. 포물선을 따라 움직이는 빛은 접촉 때 수직 속도의 부호가 바뀝니다. N1964부터 [은하수](connect/r9/sky.js)가 보이고, LED 안 펠리페는 단체사진과 윙크에서 같은 크기를 유지합니다. N2141에 원이 닫힌 뒤 [밖으로 나온 빛](connect/r9/escape.js)이 N2154에 워드마크의 시작점에 도착합니다. N2190부터 마지막 54프레임은 고정합니다.
+
+USD는 카메라, 닷츠 208마리, 분출용 97마리, 별 궤적 및 상공 기준점의 시간 변화를 기록합니다. 디졸브와 은하수, LED 안 단체사진, 윙크, 마스크와 회사명은 HTML 및 영상에서 확인합니다.
+
+```powershell
+node tools/build-dots.mjs
+# $src는 이벤트판 dist 상위 폴더, $out은 R9 출력 폴더, $r8은 R8 샘플이 있는 폴더입니다.
+node editions/dots/connect-film.mjs "$src" "$out" video r9
+node editions/dots/connect-review-r9.mjs "$out" "$r8"
+node editions/dots/connect-film.mjs "$src" "$out" jpg r9
+Copy-Item -LiteralPath "$src/LUUX_Studio.html" -Destination "$out/Connect-01-14-24-R9.html"
+```
+
 ## 71초 수정본 R8 · Every dot says hello.
 
 이벤트판 연출 창의 **▶ Connect the Dots R8** 버튼 또는 `#r8`, `?mode=3d&studio=r8`로 시작합니다. 독립 실행본 이름은 **Connect-01-11-R8.html**입니다. R7부터 R1까지는 옆의 버전 버튼으로 재생합니다.

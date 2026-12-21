@@ -16,6 +16,16 @@ const cast=[
  ['Felipe',         .9,-17.1,  9.1, 16.0,  .08,    0, 1895,1922]
 ]
 
+// The foreground portrait holds its final size from the start of the
+// family pose. Back-row eyes sit in the gaps under the line of type.
+const closeCast=[
+ ['Todd',       -10.8, -6.35,-1.8, 16.0, .20,  .19,1894,1915],
+ ['Shades',      12.3, -7.7, -1.0, 14.4, .29,-.25,1902,1926],
+ ['Headphones',  13.6,-19.3, 12.5, 13.7, .38,-.20,1936,1950],
+ ['Iggy',        -9.0,-25.3, 13.4, 20.8,-.38, .20,1929,1945],
+ ['Alfred',       7.4,-26.9, 13.0, 21.3, .20,-.14,1935,1950],
+ ['Felipe',        .3,-17.7, 10.9, 21.4, .14,   0,1895,1922]
+]
 function finish(source){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.31,metalness:.06,
   transparent:source.transparent,opacity:source.opacity,side:source.side})
@@ -58,10 +68,10 @@ function felipeEyes(part){
  }}
 }
 
-export function makeCrowd(batches,stage){
+export function makeCrowd(batches,stage,close=false){
  const viewer=new T.Vector3()
  let eyes
- const actors=cast.map(([id,x,y,z,width,roll,yaw,enter,land])=>{
+ const actors=(close?closeCast:cast).map(([id,x,y,z,width,roll,yaw,enter,land])=>{
   const batch=batches.find(b=>b.body.name==='Dot_'+id)
   const rig=new T.Group(),hero=id==='Felipe'
   rig.name='LED · '+id
@@ -79,7 +89,7 @@ export function makeCrowd(batches,stage){
   stage.add(rig)
   const body=new T.Box3().setFromBufferAttribute(batch.body.geometry.attributes.position)
   const size=width/(body.max.x-body.min.x)
-  const side=id==='Headphones',drop=side?6:id==='Todd'?13.9:41+y
+  const side=id==='Headphones',drop=side?6:close?45+y:id==='Todd'?13.9:41+y
   function pose(n,advance){
    rig.visible=n>=enter
    const rise=1-ease(n,enter,land)
@@ -90,6 +100,13 @@ export function makeCrowd(batches,stage){
    const dodge=id==='Shades'?ease(n,1927,1939)*(1-ease(n,1946,1961)):0
    rig.position.set(x+(side?13:2)*Math.sign(x)*rise+.25*lean-3.4*dodge,
     y-drop*rise+.72*bounce+.98*dodge+1.2*look-5.3*lean,z+10.8*lean)
+   // As the iris closes, the neighbours duck behind the portrait;
+   // Felipe remains at the same distance and magnification.
+   if(close&&!hero){
+    const tuck=ease(n,1991,2003)
+    rig.position.x+=Math.sign(x)*tuck*(z>0?4.5:1.9)
+    if(z>0)rig.position.y-=6.6*tuck
+   }
    const dx=viewer.x-rig.position.x,dy=viewer.y-rig.position.y,dz=viewer.z-rig.position.z
    rig.rotation.set(Math.atan2(-dy,Math.hypot(dx,dz))-.41*look-.16*dodge,
     Math.atan2(dx,dz)+yaw+.37*look+.39*dodge-.23*rise*Math.sign(x),
@@ -102,7 +119,7 @@ export function makeCrowd(batches,stage){
  const felipe=actors.find(a=>a.hero).rig
  function apply(n,camera){
   stage.worldToLocal(viewer.setFromMatrixPosition(camera.matrixWorld))
-  const advance=ease(n,1980,2004)
+  const advance=close?0:ease(n,1980,2004)
   for(const actor of actors)actor.pose(n,advance)
   // A quick release off the four-frame hold, easing into full height.
   const release=T.MathUtils.clamp((2018-n)/7,0,1)

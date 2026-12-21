@@ -220,11 +220,11 @@ export function connect(batches,people,screens){
  let waves,astra,caress,toss,north,rise
  let fan,skyTurn,rising,roof,grip,signature5
  let stardust,gesture,palm,roof6,signature6,rising6
- let fan7,cloud7,roof7,cast7,signature7,rising7,signature8
+ let fan7,cloud7,roof7,cast7,signature7,rising7,signature8,signature9,roof9
  const roofParts=batches.filter(b=>b.motion[0].id>=1010&&b.motion[0].id<1016).flatMap(b=>b.parts)
  const masked=new Map()
  const arrivalFacing=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(new T.Vector3(-11,1.2,-10),new T.Vector3(),new T.Vector3(0,1,0)))
- function apply(t,renderer,camera,frame,master,output,fifth=false,n,seven,eight){
+ function apply(t,renderer,camera,frame,master,output,fifth=false,n,seven,eight,nine){
   const seventh=seven!=null
   const sixth=n!=null,drifting=sixth&&n>=886&&n<1110
   const fourth=output!=null,firing=fourth&&output>=burst&&output<cut
@@ -314,7 +314,10 @@ export function connect(batches,people,screens){
     palm??=makePalm(people,batches,fill)
     palm.apply(n)
    }
-   if(endCard&&eight!=null){
+   if(endCard&&nine!=null){
+    signature9??=makeFinale(screens,batches,true,titleYaw,true,people,true,true,true)
+    signature9.apply(t-24,renderer,camera,eight)
+   }else if(endCard&&eight!=null){
     signature8??=makeFinale(screens,batches,true,titleYaw,true,people,true,true)
     signature8.apply(t-24,renderer,camera,eight)
    }else if(endCard&&seventh){
@@ -387,8 +390,8 @@ export function connect(batches,people,screens){
     part.visible=false
    }
    if(seventh&&seven>=1407&&seven<=1505){
-    roof7??=makeRooftop(people,batches,fill)
-    roof7.apply(seven,camera)
+    const wave=nine!=null?(roof9??=makeRooftop(people,batches,fill,true)):(roof7??=makeRooftop(people,batches,fill))
+    wave.apply(seven,camera)
    }else{
     roof6??=makeRoof(people,batches,fill,true)
     roof6.apply(output,camera)
@@ -407,7 +410,7 @@ export function connect(batches,people,screens){
   }
  }
  function restore(){
-  signature8?.restore();fan7?.restore();cloud7?.restore();roof7?.restore();cast7?.restore();signature7?.restore();rising7?.restore()
+  signature9?.restore();roof9?.restore();signature8?.restore();fan7?.restore();cloud7?.restore();roof7?.restore();cast7?.restore();signature7?.restore();rising7?.restore()
   gesture?.restore();stardust?.restore();roof6?.restore()
   for(const [part,was] of masked)part.visible=was
   masked.clear()
@@ -425,5 +428,5 @@ export function connect(batches,people,screens){
   sparkle.sample(-1);fill.visible=false
   for(const [part,was] of parts)part.frustumCulled=was
  }
- return {apply,restore,outro:renderer=>signature8?.outro(renderer),dispose(){restore();signature8?.dispose();fan7?.dispose();cloud7?.dispose();roof7?.dispose();cast7?.dispose();signature7?.dispose();rising7?.dispose();gesture?.dispose();stardust?.dispose();roof6?.dispose();palm?.dispose();signature6?.dispose();rising6?.dispose();roof?.dispose();grip?.dispose();signature5?.dispose();rising?.dispose();fan?.dispose();skyTurn?.dispose();rise?.dispose();north?.dispose();toss?.dispose();caress?.dispose();waves?.dispose();astra?.dispose();relay?.dispose();welcome?.dispose();signature?.dispose();dust?.dispose();extension?.dispose();finale?.dispose();constellation?.dispose();landmarks?.dispose();montage?.dispose();prologue?.dispose();stars.dispose();panels.dispose();fx.dispose();sparkle.dispose();key.removeFromParent();fill.removeFromParent()}}
+ return {apply,restore,outro:(renderer,nine)=>(nine!=null?signature9:signature8)?.outro(renderer),dispose(){restore();signature9?.dispose();roof9?.dispose();signature8?.dispose();fan7?.dispose();cloud7?.dispose();roof7?.dispose();cast7?.dispose();signature7?.dispose();rising7?.dispose();gesture?.dispose();stardust?.dispose();roof6?.dispose();palm?.dispose();signature6?.dispose();rising6?.dispose();roof?.dispose();grip?.dispose();signature5?.dispose();rising?.dispose();fan?.dispose();skyTurn?.dispose();rise?.dispose();north?.dispose();toss?.dispose();caress?.dispose();waves?.dispose();astra?.dispose();relay?.dispose();welcome?.dispose();signature?.dispose();dust?.dispose();extension?.dispose();finale?.dispose();constellation?.dispose();landmarks?.dispose();montage?.dispose();prologue?.dispose();stars.dispose();panels.dispose();fx.dispose();sparkle.dispose();key.removeFromParent();fill.removeFromParent()}}
 }
