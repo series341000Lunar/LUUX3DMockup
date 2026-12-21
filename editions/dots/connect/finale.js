@@ -2,6 +2,8 @@ import * as T from 'three'
 import blossom from './blossom.json' with {type:'json'}
 import wordmark from './wordmark.json' with {type:'json'}
 import {ease,STAR_ORIGIN} from './routes.js'
+import {makeCrowd} from './r8/cast.js'
+import {makeIris} from './r8/iris.js'
 import {makeKnot} from './r7/sky.js'
 import {ilminSky,crossing} from './r6/ending.js'
 
@@ -26,14 +28,14 @@ function plane(map,width,height){
  const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false})
  return new T.Mesh(new T.PlaneGeometry(width,height),mat)
 }
-function title(text){
+function title(text,paired=false){
  const map=artwork(1600,400,(ctx,w,h)=>{
   ctx.fillStyle='#ffffff'
   ctx.font='bold 300px Arial,sans-serif';ctx.textAlign='center'
   ctx.letterSpacing='-14px'
   const metrics=ctx.measureText(text)
   ctx.translate(w/2,h/2)
-  const scale=1510/metrics.width
+  const scale=paired?1500/Math.max(ctx.measureText('Every dot').width,ctx.measureText('says hello.').width):1510/metrics.width
   ctx.scale(scale,scale)
   ctx.fillText(text,0,(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2)
  })
@@ -164,7 +166,7 @@ function cast(batches,revised){
 }
 
 // Echo the Ilmin spark. In the last beat it settles on the punctuation.
-function signature(stage,period,city){
+function signature(stage,period,city,hello){
  const map=artwork(128,128,c=>{
   const g=c.createRadialGradient(64,64,0,64,64,64)
   for(const [k,v] of [[0,'#fff'],[.09,'#fffbe8'],[.19,'#ffdf98ca'],[.43,'#f5bd4b35'],[1,'#ffad4b00']])g.addColorStop(k,v)
@@ -175,7 +177,10 @@ function signature(stage,period,city){
  })
  const end=period?.end||vec(10.54,4.39,.1)
  if(city)end.z=0 // Same plane as the printed period, including on oblique views.
- const route=new T.CatmullRomCurve3([vec(-18,-17,1),vec(-11,-21,4),vec(-2,-23,6),
+ const route=hello?new T.CatmullRomCurve3([
+  vec(-18,-21,4),vec(-12.4,-24.4,6),vec(-4,-26,10),vec(6.2,-24.9,10),
+  vec(12.2,-19,9),vec(13.6,-6.3,7),vec(12.8,2.8,4),end
+ ]):new T.CatmullRomCurve3([vec(-18,-17,1),vec(-11,-21,4),vec(-2,-23,6),
   vec(8,-21,5),vec(12,-14,3),vec(12,-4,2),end])
  const group=new T.Group();stage.add(group)
  const sparks=Array.from({length:220},(_,i)=>{
@@ -185,7 +190,7 @@ function signature(stage,period,city){
   return {o,k:i/220,seed:rnd(i,39),a:TAU*rnd(i,67)}
  })
  const flight=city&&crossing(city,stage,group,sparks,route)
- return {sample(t){
+ return {map,sample(t){
   if(period)period.dot.visible=t>=4-1e-7
   if(flight)return flight.sample(t)
   group.visible=t>2.38&&(!period||t<4+8/30)
@@ -205,7 +210,7 @@ function signature(stage,period,city){
  },restore(){flight?.hide()},dispose(){flight?.dispose();map.dispose();for(const {o} of sparks)o.material.dispose()}}
 }
 
-export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,people=null,seventh=false){
+export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,people=null,seventh=false,hello=false){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(),resolution=new T.Vector2()
  scene.background=new T.Color(ink)
  const stage=new T.Group();stage.position.set(-5.65,54,2.74);stage.rotation.y=-.806
@@ -223,11 +228,16 @@ export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,pe
   bridge.renderOrder=2000;bridge.visible=false;people.add(bridge)
   knot=makeKnot(bridge,true)
  }
- const line1=title('Connect'),line2=title('the dots.')
- const friends=cast(batches,revised)
+ const line1=hello?title('Every dot',true):title('Connect')
+ const line2=hello?title('says hello.',true):title('the dots.')
+ const friends=hello?[]:cast(batches,revised)
+ const crowd=hello?makeCrowd(batches,stage):null
  const period=revised?punctuation(line2):null
  if(period)stage.add(period.dot)
- const light=signature(stage,period,sixth?(people??screens.Ilmin.mesh.parent):null)
+ const light=signature(stage,period,sixth?(people??screens.Ilmin.mesh.parent):null,hello)
+ const iris=hello?makeIris(light.map):null
+ const dotWorld=vec()
+ let finalFrame,face
  stage.add(sky,mark,line1,line2,...friends.map(f=>f.rig))
  const ambient=new T.HemisphereLight(0xcfe6ff,0xc2a4f4,1.26)
  stage.add(ambient)
@@ -249,8 +259,9 @@ export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,pe
   }`
  })
  let active=false
- function apply(t,renderer,camera){
+ function apply(t,renderer,camera,n){
   active=true
+  if(hello){finalFrame=n;t=(n-1830)/30}
   sky.material.opacity=ease(t,MATCH,1.91)
   sky.rotation.z=.033*Math.sin(t*.71)
   if(sixth)ilmin.uniforms.angle.value=sky.rotation.z
@@ -271,6 +282,11 @@ export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,pe
   for(const f of friends)f.sample(t)
   light.sample(t)
   camera.updateMatrixWorld(true)
+  if(hello){
+   stage.updateMatrixWorld(true)
+   face=crowd.apply(n,camera)
+   dotWorld.copy(period.end).applyMatrix4(stage.matrixWorld)
+  }
   eye.copy(camera,false);eye.updateMatrixWorld(true)
   renderer.getDrawingBufferSize(resolution)
   target.setSize(resolution.x,resolution.y)
@@ -287,7 +303,11 @@ export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,pe
   light.restore()
   for(const s of [screens.Donga,screens.Ilmin])s.mesh.material=s.material
  }
- return {apply,restore,dispose(){
+ function outro(renderer){
+  if(iris&&active)iris.draw(renderer,finalFrame,eye,face,dotWorld)
+ }
+ return {apply,restore,outro,dispose(){
+  iris?.dispose();crowd?.dispose()
   restore();knot?.dispose();bridge?.removeFromParent();light.dispose();period?.dot.geometry.dispose();period?.dot.material.map.dispose();period?.dot.material.dispose();target.dispose();display.dispose()
   if(!sixth)ilmin.uniforms.image.value.dispose()
   ilmin.dispose()

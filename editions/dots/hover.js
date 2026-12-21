@@ -274,9 +274,13 @@ export function makeHover(people,night={value:0}){
  let flight
  apply(0)
  return {
-  connect(t,screens,draw,renderer,camera,revision,real=t,master,output,fifth,r6Frame,r7Frame){
+  connect(t,screens,draw,renderer,camera,revision,real=t,master,output,fifth,r6Frame,r7Frame,r8Frame){
    flight??=connect(batches,people,screens)
-   try{flight.apply(t,renderer,camera,revision,master,output,fifth,r6Frame,r7Frame);return draw()}
+   try{flight.apply(t,renderer,camera,revision,master,output,fifth,r6Frame,r7Frame,r8Frame)
+    const result=draw()
+    if(r8Frame>=1980)flight.outro(renderer)
+    return result
+   }
    finally{flight.restore();apply(real)}
   },
   dispose(){flight?.dispose()},

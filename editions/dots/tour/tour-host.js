@@ -1,6 +1,6 @@
 // All entry buttons use the same private Studio bridge, including file://.
 export function installTourHost(app,toast){
- const destinations=new Set(['demo','connect','birth','ignition','first','complete','story','montage','landmarks','mainfilm','climax','film45','finale','film50','revision','landing','r3','r4','r5','r6','r7','entrance','memo','keycaps','creator','studio'])
+ const destinations=new Set(['demo','connect','birth','ignition','first','complete','story','montage','landmarks','mainfilm','climax','film45','finale','film50','revision','landing','r3','r4','r5','r6','r7','r8','entrance','memo','keycaps','creator','studio'])
  let serial=0
  async function go(id){
   if(!destinations.has(id)||app.saving)return false
@@ -22,8 +22,8 @@ export function installTourHost(app,toast){
  })
  const params=new URLSearchParams(location.search)
  const preset=location.hash.slice(1)||params.get('studio')||
-  ({'Connect-01-06-R7.html':'r7','Connect-01-04-R6.html':'r6','Connect-01-03-R5.html':'r5','Connect-01-03-R4.html':'r4','Connect-00-56-R3.html':'r3','Connect-00-50-R2.html':'revision','Connect-23-29-R2.html':'landing','Connect-00-50.html':'film50','Connect-45-50.html':'finale','Connect-00-45.html':'film45','Connect-39-45.html':'climax','Connect-00-39.html':'mainfilm','Connect-34-39.html':'landmarks','Connect-00-34.html':'story',
+  ({'Connect-01-11-R8.html':'r8','Connect-01-06-R7.html':'r7','Connect-01-04-R6.html':'r6','Connect-01-03-R5.html':'r5','Connect-01-03-R4.html':'r4','Connect-00-56-R3.html':'r3','Connect-00-50-R2.html':'revision','Connect-23-29-R2.html':'landing','Connect-00-50.html':'film50','Connect-45-50.html':'finale','Connect-00-45.html':'film45','Connect-39-45.html':'climax','Connect-00-39.html':'mainfilm','Connect-34-39.html':'landmarks','Connect-00-34.html':'story',
    'Connect-26-34.html':'montage','Connect-00-26.html':'complete','Connect-12-26.html':'ignition',
    'Connect-the-Dots.html':'connect'})[location.pathname.split('/').at(-1)]
- if(['demo','connect','birth','ignition','first','complete','story','montage','landmarks','mainfilm','climax','film45','finale','film50','revision','landing','r3','r4','r5','r6','r7'].includes(preset))go(preset)
+ if(['demo','connect','birth','ignition','first','complete','story','montage','landmarks','mainfilm','climax','film45','finale','film50','revision','landing','r3','r4','r5','r6','r7','r8'].includes(preset))go(preset)
 }

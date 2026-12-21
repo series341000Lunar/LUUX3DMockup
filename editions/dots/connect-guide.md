@@ -1,5 +1,32 @@
 # Connect the Dots · Signage Studio
 
+## 71초 수정본 R8 · Every dot says hello.
+
+이벤트판 연출 창의 **▶ Connect the Dots R8** 버튼 또는 `#r8`, `?mode=3d&studio=r8`로 시작합니다. 독립 실행본 이름은 **Connect-01-11-R8.html**입니다. R7부터 R1까지는 옆의 버전 버튼으로 재생합니다.
+
+16:9, 30fps, 2,130프레임, 15테이크입니다. [마지막 테이크](connect/r8/program.js)에 150프레임을 더해 N1850–2129로 늘렸습니다. 기존 카메라의 마지막 자세를 유지하며 [전광판 안의 닷츠](connect/r8/cast.js)가 관객 앞으로 다가옵니다. [아이리스](connect/r8/iris.js)는 캐릭터의 눈을 카메라에 투영한 좌표를 따라갑니다. [워드마크](connect/r8/signature.js)는 기존 벡터 경로를 사용합니다.
+
+| R8 프레임 | 연출 |
+|---|---|
+| N1850–1893 | 별로 이뤄진 심볼을 전광판으로 옮기고 두 줄의 문구를 엽니다. |
+| N1894–1979 | 여섯 마리가 서로 다른 높이에서 화면 앞으로 모입니다. 일민에서 나온 빛이 N1950 마침표가 됩니다. |
+| N1980–2003 | 마침표의 잔광이 펠리페를 향합니다. 도시 화면 외곽에서 검정 아이리스가 닫히기 시작합니다. |
+| N2004–2018 | 화면 오른쪽 눈만 감았다 뜨면서 눈꼬리에서 빛과 별가루를 보냅니다. |
+| N2019–2039 | 빛 한 점으로 원이 닫힙니다. N2028–2039는 0.4초 암전입니다. |
+| N2040–2075 | 검은 바탕을 가로지르는 별이 OpenAI 사명을 드러냅니다. |
+| N2076–2129 | 흰색 워드마크를 1.8초간 고정합니다. |
+
+카메라와 거리의 닷츠, 상공 기준점, 일민에서 마침표로 향하는 별은 USD에서도 확인할 수 있습니다. 마지막 LED 안의 단체사진과 윙크, 화면 전체에 적용되는 아이리스와 워드마크는 HTML과 렌더 영상에 포함됩니다.
+
+```powershell
+node tools/build-dots.mjs
+# $src는 이벤트판 dist 상위 폴더, $out은 R8 출력 폴더, $r7은 R7 샘플이 있는 폴더입니다.
+node editions/dots/connect-film.mjs "$src" "$out" video r8
+node editions/dots/connect-review-r8.mjs "$out" "$r7"
+node editions/dots/connect-film.mjs "$src" "$out" jpg r8
+Copy-Item -LiteralPath "$src/LUUX_Studio.html" -Destination "$out/Connect-01-11-R8.html"
+```
+
 ## 66초 수정본 R7
 
 이벤트판 연출 창의 **▶ Connect the Dots R7**이나 `#r7`, `?mode=3d&studio=r7`로 시작합니다. 독립 실행본 이름은 **Connect-01-06-R7.html**입니다. 이전 R6부터 R1까지는 연출 창에서 개별 재생할 수 있습니다.
