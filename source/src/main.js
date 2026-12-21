@@ -1,4 +1,5 @@
 import {movie} from './movie.js'
+import {filmPanel} from './film-panel.js'
 import {Zip,ZipPassThrough} from 'three/addons/libs/fflate.module.js'
 import {applyIcons,icon} from './icons.js'
 import {asset,embedded,source,geometry,fullPhoto,dropFull,fromFile,free} from './assets.js'
@@ -449,6 +450,7 @@ for(const id of ['filmRate','seqRate']){
  $(id).value=30
 }
 let job=null,guided=false,program=null,stillLength='5'
+const dev=filmPanel(()=>panel.oninput(),trackControls)
 function useTrack(){
  return route==='city'&&program&&$('filmTrack').value==='timeline'
 }
@@ -458,8 +460,12 @@ function trackControls(){
  $('filmLength').value=on?String(program.seconds):stillLength
  if(on)$('filmRate').value=String(program.fps)
 }
-$('filmTrack').onchange=()=>{trackControls();panel.oninput()}
-$('filmLength').addEventListener('input',()=>{if(!useTrack())stillLength=$('filmLength').value})
+$('filmTrack').onchange=()=>{
+ trackControls()
+ if($('filmDev').checked)$('filmFrame').value=useTrack()?program.frame:0
+ panel.oninput()
+}
+$('filmLength').addEventListener('input',()=>{if(!useTrack()&&!$('filmDev').checked)stillLength=$('filmLength').value})
 function options(){
  const preset=+$('filmSize').value
  $('filmCustom').hidden=!!preset
@@ -482,12 +488,19 @@ $('filmOpen').onclick=async()=>{
  if(city.ready&&route==='city'){
   try{
    const s=await window.luuxStudio.camera('pause')
-   if(s?.total)program=s
+   if(s?.total){
+    program=s
+    if(!$('filmStars').hidden&&(s.total===2244||s.total===2325||s.total===2775||s.total===2475)){
+     const id=(await window.luuxStudio.camera('sample',0)).show?.effect
+     if((id==='r9b'&&s.total===2244)||(id==='r10'&&s.total===2325)||(id==='r11'&&s.total===2775)||(id==='r12'&&s.total===2475))program.filmVersion=id
+    }
+   }
   }catch(e){toast(e.message)}
  }
  $('filmTrackRow').hidden=!program
  $('filmTrack').value='still'
  if(program)$('filmTrack').options[1].textContent='타임라인 전체 · '+program.total+'f'
+ dev.open(city.ready&&route==='city',program)
  trackControls()
  guided=true;guide();panel.showModal()
  status.textContent=window.showDirectoryPicker?'선택한 폴더에 새 하위 폴더를 만듭니다. MP4는 짝수 크기만 지원합니다.':'폴더 쓰기 미지원 · Chrome/Edge의 HTTPS 또는 오프라인 HTML을 사용하세요.'
@@ -495,17 +508,24 @@ $('filmOpen').onclick=async()=>{
 }
 panel.oninput=()=>{
  guide()
+ const config=options()
+ let count
+ try{count=dev.configure(config)}catch(e){status.textContent=e.message;return}
  if(!window.showDirectoryPicker)return
- const {w,h,seconds,fps}=options()
- status.textContent=w+' × '+h+' · '+(fps?Math.ceil(seconds*(fps===29.97?30000/1001:fps===59.94?60000/1001:fps)-1e-8)+'장':'소스 분석 후 장수 표시')+' · 새 폴더에 저장'
+ const {w,h,seconds,fps}=config
+ status.textContent=w+' × '+h+' · '+(fps?(count??Math.ceil(seconds*(fps===29.97?30000/1001:fps===59.94?60000/1001:fps)-1e-8))+'장':'소스 분석 후 장수 표시')+' · 새 폴더에 저장'
 }
-panel.onclose=()=>{guided=$('filmGuide').checked;guide()}
+panel.onclose=()=>{dev.restore();guided=$('filmGuide').checked;guide()}
 panel.oncancel=e=>{if(job)e.preventDefault()}
 $('filmClose').onclick=()=>panel.close()
 $('filmCancel').onclick=()=>{job?.abort();status.textContent='현재 작업을 마치고 취소 중…'}
-$('filmStart').onclick=async()=>{
+$('filmStart').onclick=()=>outputFilm(false)
+$('filmCompare').onclick=()=>outputFilm(true)
+async function outputFilm(preview){
  if(saving)return
  const config=options(),{w,h}=config,isCity=route==='city'
+ try{dev.configure(config,preview)}catch(e){status.textContent=e.message;return}
+ if(preview&&(!isCity||!config.quality))return
  const cache=newCache(),resume=[],key=scene?.id
  let started=false,memoStarted=false,high=false,photo
  job=new AbortController()
@@ -514,19 +534,39 @@ $('filmStart').onclick=async()=>{
  $('filmBar').value=0
  try{
   if(![w,h].every(x=>Number.isInteger(x)&&x>=16&&x<=8192)||w*h>16777216||!(config.seconds>0&&config.seconds<=3600))throw Error('크기 16~8192px, 최대 16MP · 길이 0초 초과~3600초')
-  if(config.format==='mp4'&&(w%2||h%2||!window.VideoEncoder))throw Error('H.264는 짝수 크기와 인코더가 필요합니다. JPG/PNG도 가능합니다.')
-  const location=window.showDirectoryPicker({mode:'readwrite'})
-  location.catch(()=>{})
+  if(!preview&&config.format==='mp4'&&(w%2||h%2||!window.VideoEncoder))throw Error('H.264는 짝수 크기와 인코더가 필요합니다. JPG/PNG도 가능합니다.')
+  const location=preview?null:window.showDirectoryPicker({mode:'readwrite'})
+  location?.catch(()=>{})
   status.textContent='소스와 출력 환경 확인 중…'
   let inputs,paintFrame
   if(isCity){
    await city.film('guide',{aspect:w/h})
-   inputs=await city.film('begin',{w,h,animate:!!useTrack()});started=true
-   paintFrame=async(out,sources,time)=>{
+   inputs=await city.film('begin',{w,h,animate:!!useTrack(),quality:config.quality,compare:preview});started=true
+   paintFrame=async(out,sources,time,reference=false)=>{
     const images=[]
-    for(const [id,image] of sources)images.push([id,await createImageBitmap(image)])
-    const result=await city.film('frame',{images,w,h,time},images.map(pair=>pair[1]))
+    try{
+     for(const [id,image] of sources)images.push([id,await createImageBitmap(image)])
+    }catch(error){for(const [,image] of images)image.close();throw error}
+    const result=await city.film('frame',{images,w,h,time,reference},images.map(pair=>pair[1]))
     try{out.getContext('2d').drawImage(result,0,0)}finally{result.close()}
+   }
+   if(preview){
+    // Freeze traffic, decoder frames and camera together for both images.
+    await movie({...config,preview:true},inputs,async(_,sources,time)=>{
+     for(const [index,id] of ['filmBefore','filmAfter'].entries()){
+      job.signal.throwIfAborted()
+      status.textContent='비교 렌더링 중… '+(index+1)+' / 2'
+      const destination=$(id)
+      destination.width=w;destination.height=h
+      await paintFrame(destination,sources,time,index===0)
+      $('filmBar').value=(index+1)/2
+     }
+    },null,null,job.signal)
+    await city.film('end');started=false
+    job.signal.throwIfAborted()
+    status.textContent='비교 완료 · N'+String(config.start).padStart(4,'0')
+    dev.show(config)
+    return
    }
   }else{
    if(!scene||!$('loading').hidden||document.querySelector('.drop:disabled'))throw Error('사진과 파일 준비 후 다시 시도하세요.')
@@ -562,6 +602,11 @@ $('filmStart').onclick=async()=>{
   },job.signal)
   status.textContent='완료 · '+result.total+'장 · '+result.fps.toFixed(3)+' fps · '+result.folder
  }catch(e){
+  if(preview){
+   dev.release()
+   status.textContent=e.name==='AbortError'?'취소됨':'오류 · '+e.message
+   return
+  }
   status.textContent=(e.name==='AbortError'?'취소됨':'오류 · '+e.message+(config.format==='mp4'?' · JPG/PNG 시퀀스도 시도해 보세요.':''))+' · 미완료 폴더가 남을 수 있습니다.'
  }finally{
   if(started)await city.film('end').catch(()=>toast('3D 복원 실패'))

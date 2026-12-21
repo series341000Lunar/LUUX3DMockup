@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {starMaterial} from './star-quality.js'
 import blossom from './blossom.json' with {type:'json'}
 import wordmark from './wordmark.json' with {type:'json'}
 import {ease,STAR_ORIGIN} from './routes.js'
@@ -185,7 +186,7 @@ function signature(stage,period,city,hello){
  const group=new T.Group();stage.add(group)
  const sparks=Array.from({length:220},(_,i)=>{
   const material=new T.SpriteMaterial({map,depthWrite:false,blending:T.AdditiveBlending})
-  const o=new T.Sprite(material)
+  const o=new T.Sprite(starMaterial(material))
   o.renderOrder=4;group.add(o)
   return {o,k:i/220,seed:rnd(i,39),a:TAU*rnd(i,67)}
  })

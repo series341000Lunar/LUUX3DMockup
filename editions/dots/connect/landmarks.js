@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {starMaterial} from './star-quality.js'
 import {ease} from './routes.js'
 
 const point=(...coords)=>new T.Vector3(...coords)
@@ -22,7 +23,7 @@ function makeLight(group){
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  function star(){
   const o=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false,blending:T.AdditiveBlending}))
-  o.renderOrder=7;group.add(o)
+  starMaterial(o.material);o.renderOrder=7;group.add(o)
   return o
  }
  const head=star()

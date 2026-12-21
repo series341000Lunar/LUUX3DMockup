@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {starMaterial} from '../star-quality.js'
 import blossom from '../blossom.json' with {type:'json'}
 import {ease} from '../routes.js'
 import {diffraction} from '../r3/stars.js'
@@ -98,7 +99,7 @@ export function makeKnot(parent,led=false){
     #include <colorspace_fragment>
    }`
  })
- const mesh=new T.Points(geo,material)
+ const mesh=new T.Points(geo,starMaterial(material))
  mesh.name='R7 · Particle knot'
  mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=led?3:326
  parent.add(mesh)

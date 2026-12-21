@@ -197,6 +197,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  <div class="loading" id="cityLoading"><span class="spinner"></span><span id="cityProgress">3D 준비 중</span></div>
  <div id="cityFrame"></div>
 </main>
+<dialog id="filmAB">
+ <div class="dialogtop"><h2 id="filmCaption"></h2><button id="filmBack">닫기</button></div>
+ <div class="qualityActions"><button id="filmSplit">나란히</button><button id="filmA">원본</button><button id="filmB">적용</button><button id="filmZoom" aria-pressed="false">100%</button></div>
+ <div id="filmPair">
+  <figure><figcaption>원본</figcaption><canvas id="filmBefore"></canvas></figure>
+  <figure><figcaption>적용</figcaption><canvas id="filmAfter"></canvas></figure>
+ </div>
+</dialog>
 <dialog id="movie">
  <div class="dialogtop"><h2>영상 출력 · V6</h2><button id="filmClose">닫기</button></div>
  <fieldset>
@@ -212,6 +220,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   <p>파일 선택에서 끝 번호가 연속된 JPG·PNG를 여러 장 선택하세요. 누락·중복은 거부하며 미리보기는 첫 장입니다.</p>
   <p>현재 구도에서 중앙을 자릅니다. Front 75F·Back은 보정 영역 안에서 자릅니다. 원본 크기는 기존 PNG 저장을 사용하세요.</p>
   <label><input type="checkbox" id="filmGuide" checked>닫은 뒤에도 프레임 표시</label>
+  <section id="filmDevRow" hidden>
+   <label><input type="checkbox" id="filmDev" autocomplete="off">개발자 옵션 · 고품질 3D</label>
+   <div id="filmTools" hidden>
+    <button id="filmUHD">UHD · 3840 × 2160 · 무손실 PNG</button>
+    <label>공간 샘플<select id="filmSamples"><option value="1">1×</option><option value="4" selected>4× · 동일 시각</option></select></label>
+    <div id="filmStars" hidden>
+     <p>닷츠 연출의 별에만 적용됩니다.</p>
+     <label>중심광<input id="filmCore" type="number" min="0" max="2" step="0.05" value="1"></label>
+     <label>외곽 Glow<input id="filmGlow" type="number" min="0" max="3" step="0.05" value="1"></label>
+     <label>광선<input id="filmRays" type="number" min="0" max="2" step="0.05" value="1"></label>
+     <label>반경<input id="filmRadius" type="number" min="0.75" max="1.5" step="0.05" value="1"></label>
+     <div class="qualityActions"><button id="filmSoft">은은한 별빛</button><button id="filmReset">별빛 초기화</button></div>
+    </div>
+    <label>기준 프레임<input id="filmFrame" type="number" min="0" step="1" value="0"></label>
+    <div id="filmShots" hidden></div>
+    <label>저장 구간<select id="filmRange"><option value="one">기준 프레임 1장</option><option value="30">기준부터 최대 30장</option><option value="all">전체</option></select></label>
+    <p>프레임은 0부터 시작합니다. 4×는 장면을 네 번 그립니다.</p>
+    <button id="filmCompare">같은 프레임 비교</button>
+   </div>
+  </section>
   <button class="primary" id="filmStart">폴더 선택 후 출력</button>
  </fieldset>
  <progress id="filmBar" value="0"></progress>

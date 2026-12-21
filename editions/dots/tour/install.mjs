@@ -19,6 +19,7 @@ export function installTour(dst){
  for(const file of ['tour-player.js','tour-player.css','tour-scene.js','Seoul-Dots.json','tour-host.js']){
   fs.copyFileSync(new URL(file,import.meta.url),join(dst,file==='tour-host.js'?'source/src/':viewer,file))
  }
+ patch('source/index.html', [['id="filmStars" hidden','id="filmStars"']])
  patch('source/src/main.js',[
   ["import {movie}", "import {installTourHost} from './tour-host.js'\nimport {movie}"],
   ['display().catch(e=>','installTourHost(window.luuxStudio,toast)\ndisplay().catch(e=>']
@@ -28,17 +29,18 @@ export function installTour(dst){
  ])
  patch(viewer+'camera-track.js',[
   ['return {start,heights,take:{mode,name:',`const cue=s.cue
-  if(cue!==undefined&&!['city','wall','flight','posted','finale','connect','revision','r3','r4','r5','r6','r7','r8','r9','r9b'].includes(cue))fail('전광판 연출을 확인하세요.')
-  const newClock=cue==='r4'||cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b'
+  if(cue!==undefined&&!['city','wall','flight','posted','finale','connect','revision','r3','r4','r5','r6','r7','r8','r9','r9b','r10','r11','r12'].includes(cue))fail('전광판 연출을 확인하세요.')
+  const newClock=cue==='r4'||cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b'||cue==='r10'||cue==='r11'||cue==='r12'
   const hasClock=cue==='connect'||cue==='revision'||cue==='r3'||newClock
-  const connectOffset=hasClock?number(s.connectOffset??0,newClock?-27.5:cue==='r3'?-25:-21,(cue==='r9'||cue==='r9b')?47.3:cue==='r8'?43.5:cue==='r7'?38.5:cue==='r6'?36.5:newClock?35.5:cue==='r3'?31:29,'닷츠 시퀀스 시작점'):undefined
+  const connectOffset=hasClock?number(s.connectOffset??0,newClock?-27.5:cue==='r3'?-25:-21,cue==='r12'?55:cue==='r11'?65:cue==='r10'?50:(cue==='r9'||cue==='r9b')?47.3:cue==='r8'?43.5:cue==='r7'?38.5:cue==='r6'?36.5:newClock?35.5:cue==='r3'?31:29,'닷츠 시퀀스 시작점'):undefined
   const safeWidth=s.safeWidth===undefined?0:number(s.safeWidth,0,1.8,'세로 구도')
   return {start,heights,take:{...(cue?{cue}:{}),...(hasClock?{connectOffset}:{}),...(safeWidth?{safeWidth}:{}),mode,name:`],
   ['return b&&frame>a.frame?mix(a.hour,b.hour,','return !project.sunStep&&b&&frame>a.frame?mix(a.hour,b.hour,'],
   ['const trafficAt=frame=>project.trafficEnabled?traffic.at(frame):{seconds:0,speed:0}',`const origin=data.trafficOrigin==null?0:number(data.trafficOrigin,0,3600,'교통 시작 시각')
  if(origin)project.trafficOrigin=origin
  if(data.sunStep===true)project.sunStep=true
- const trafficTime=segments.every(x=>x.take.cue==='r9b')?trafficB(traffic.at,hz(data.fps)):
+ const trafficTime=segments.every(x=>x.take.cue==='r10'||x.take.cue==='r11'||x.take.cue==='r12')?traffic10(traffic.at,hz(data.fps)):
+   segments.every(x=>x.take.cue==='r9b')?trafficB(traffic.at,hz(data.fps)):
    segments.every(x=>x.take.cue==='r9')?trafficClock(traffic.at,hz(data.fps)):traffic.at
  function trafficAt(frame){
   if(!project.trafficEnabled)return {seconds:0,speed:0}
@@ -48,24 +50,24 @@ export function installTour(dst){
   ['return {project,total,segments,at,hourAt,trafficAt,seconds:total/hz(data.fps)}',`function sample(frame){
   const pose=at(frame),cue=segments[pose.index].take.cue
   if(cue)pose.show={effect:cue,safeWidth:segments[pose.index].take.safeWidth||0,time:(segments[pose.index].start+pose.local)/hz(data.fps),local:(segments[pose.index].take.connectOffset||0)+pose.local/hz(data.fps)}
-  if(cue==='r4'||cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b'){
-   Object.assign(pose.show,cue==='r9b'?ninthBClock(pose.show.local):cue==='r9'?ninthClock(pose.show.local):cue==='r8'?eighthClock(pose.show.local):cue==='r7'?seventhClock(pose.show.local):cue==='r6'?sixthClock(pose.show.local):outputClock(pose.show.local))
+  if(cue==='r4'||cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b'||cue==='r10'||cue==='r11'||cue==='r12'){
+   Object.assign(pose.show,cue==='r12'?twelfthClock(pose.show.local):cue==='r11'?eleventhClock(pose.show.local):cue==='r10'?tenthClock(pose.show.local):cue==='r9b'?ninthBClock(pose.show.local):cue==='r9'?ninthClock(pose.show.local):cue==='r8'?eighthClock(pose.show.local):cue==='r7'?seventhClock(pose.show.local):cue==='r6'?sixthClock(pose.show.local):outputClock(pose.show.local))
    // The third edit samples a fractional frame across the R2 cut at
    // R689. Both sides are 1:1, so keep the true time on that interval.
    const f=pose.show.revision
-   if((cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b')&&f>689&&f<690)pose.show.local=(f-630)/30
+   if((cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b'||cue==='r10'||cue==='r11'||cue==='r12')&&f>689&&f<690)pose.show.local=(f-630)/30
   }
   if(cue==='r3')Object.assign(pose.show,masterClock(pose.show.local))
   if(cue==='revision'){
    pose.show.revision=revisionFrame(pose.show.local)
    pose.show.local=(reference(pose.show.revision)-630)/30
   }
-  if(((cue==='connect'&&pose.show.local>=5)||((cue==='revision'||cue==='r3'||cue==='r4'||cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b')&&pose.show.revision>=736))&&pose.lookAt)pose.show.focus=Math.hypot(...pose.eye.map((n,i)=>n-pose.lookAt[i]))
+  if(((cue==='connect'&&pose.show.local>=5)||((cue==='revision'||cue==='r3'||cue==='r4'||cue==='r5'||cue==='r6'||cue==='r7'||cue==='r8'||cue==='r9'||cue==='r9b'||cue==='r10'||cue==='r11'||cue==='r12')&&pose.show.revision>=736))&&pose.lookAt)pose.show.focus=Math.hypot(...pose.eye.map((n,i)=>n-pose.lookAt[i]))
   return pose
  }
  return {project,total,segments,at:sample,hourAt,trafficAt,seconds:total/hz(data.fps)}`]
  ])
- fs.appendFileSync(join(dst,viewer,'camera-track.js'),"\nimport {revisionFrame,reference} from './connect/revision/timing.js'\nimport {masterClock} from './connect/r3/timing.js'\nimport {outputClock} from './connect/r4/timing.js'\nimport {sixthClock} from './connect/r6/timing.js'\nimport {seventhClock} from './connect/r7/program.js'\nimport {eighthClock} from './connect/r8/program.js'\nimport {ninthClock,trafficClock} from './connect/r9/program.js'\nimport {ninthBClock,trafficB} from './connect/r9/retime.js'\n")
+ fs.appendFileSync(join(dst,viewer,'camera-track.js'),"\nimport {revisionFrame,reference} from './connect/revision/timing.js'\nimport {masterClock} from './connect/r3/timing.js'\nimport {outputClock} from './connect/r4/timing.js'\nimport {sixthClock} from './connect/r6/timing.js'\nimport {seventhClock} from './connect/r7/program.js'\nimport {eighthClock} from './connect/r8/program.js'\nimport {ninthClock,trafficClock} from './connect/r9/program.js'\nimport {twelfthClock} from './connect/r12/program.js'\nimport {eleventhClock} from './connect/r11/program.js'\nimport {tenthClock,traffic10} from './connect/r10/program.js'\nimport {ninthBClock,trafficB} from './connect/r9/retime.js'\n")
  patch(viewer+'director.js',[
   ["import {compile,", "import {mountTour} from './tour-player.js'\nimport {compile,"],
   ['const el=panel(),ctl=api.shotControl','let tour,previewTotal=0\n const el=panel(),ctl=api.shotControl'],
@@ -105,7 +107,7 @@ export function installTour(dst){
   ['if(playing&&!el.contains(e.target))pause()', 'if(playing&&!tour.active()&&!el.contains(e.target))pause()']
  ])
  patch(viewer+'seoul.js',[
-  ["import {makeHover}", "import {tourScene} from './tour-scene.js'\nimport {makeHover}"],
+  ["import {makeHover}", "import {setStarQuality} from './connect/star-quality.js'\nimport {tourScene} from './tour-scene.js'\nimport {makeHover}"],
   ["const shotControl={",`let staging
  const shotControl={
   warmConnect(){render()},
@@ -168,6 +170,8 @@ export function installTour(dst){
   ['const pose=session.sequence(time),eye=session.eye','const pose=session.sequence(time),eye=session.eye;showCue=pose.show'],
   ['projectShot(eye,pose)','eye.aspect=showCue?w/h:camera.aspect;projectShot(eye,pose)'],
   ['eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(session.x,session.y,1))','if(!showCue)eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(session.x,session.y,1))'],
+  ['const drawSample=()=>{','if(session.quality)setStarQuality(reference?undefined:session.quality)\n    const drawSample=()=>{'],
+  ['session.quality?.dispose?.()', 'if(session.quality)setStarQuality()\n   session.quality?.dispose?.()'],
   ['previews.update(session.eye)', 'staging.render(showCue,session.eye,()=>{\n    previews.update(session.eye)'],
   ['renderer.render(scene,camera);','if(staging)staging.paint(scene,camera,tracked?.show);else renderer.render(scene,camera);'],
   ['else renderer.render(scene,session.eye)','else staging.paint(scene,session.eye,showCue)\n    })'],

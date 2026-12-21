@@ -1,5 +1,6 @@
 // node architecture/tools/connect-usd.mjs samples.json outputFolder
-// Self-contained USDA. Shared class definitions allow per-actor mesh overrides.
+// The R12 panel maps are relative to the USD. Other meshes share class definitions.
+import {extras} from './connect-extras.mjs'
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {gunzipSync} from 'node:zlib'
@@ -134,6 +135,33 @@ function visibility(show){
   const samples=[...(begin>0?[[start,off]]:[]),[start+begin,on],...(finish<frames.length?[[start+finish,off]]:[])]
   return 'token visibility = '+samples[0][1]+'\n      token visibility.timeSamples = { '+samples.map(([f,v])=>f+': '+v).join(', ')+' }'
 }
+// The bow tie and wink keep the original topology. Capture only those
+// vertices during their shots, bracketing each track with the bind shape.
+const deformations=new Map()
+for(const [i,f] of frames.entries())if(f.deform){
+  const {id,part,points,normals}=f.deform
+  const actor=actors.find(a=>a.id===id)
+  assert(actor&&['Eyes','Body'].includes(part))
+  const key=actor.name+(part==='Eyes'?'_eyes':'')
+  const {POSITION,NORMAL}=meshes.get(key).primitives[0].attributes
+  const label=id+'-'+part
+  if(!deformations.has(label)){
+    const base={points:accessor(POSITION,'VEC3',3),normals:accessor(NORMAL,'VEC3',3)}
+    deformations.set(label,{base,samples:[],first:start+i})
+  }
+  const {base,samples,first}=deformations.get(label)
+  assert.equal(first+samples.length,start+i)
+  assert(points.length===base.points.length&&normals.length===base.normals.length&&points.every(Number.isFinite)&&normals.every(Number.isFinite))
+  samples.push({points:Float32Array.from(points),normals:Float32Array.from(normals)})
+}
+function deform(id,label){
+  const track=deformations.get(id+'-'+label)
+  if(!track)return ''
+  const {first,base,samples}=track
+  const sequence=[base,...samples,base]
+  return '\n        '+animated('point3f[] points',f=>vec3(f.points),'',sequence,first-1)+
+    '\n        '+animated('normal3f[] normals',f=>vec3(f.normals),' (interpolation = "vertex")',sequence,first-1)
+}
 const actorNames=new Set()
 function actor({id,name,index,instance,burst},i){
   const label=instance===undefined ? name+'_'+String(i).padStart(3,'0') : instance
@@ -147,7 +175,7 @@ function actor({id,name,index,instance,burst},i){
       )
       {
         rel material:binding = </Connect/Looks/M${geometry(key)}>
-        ${transform(f=>f[track][i],burst?fanFrames:frames,burst?start+begin:start)}
+        ${transform(f=>f[track][i],burst?fanFrames:frames,burst?start+begin:start)}${deform(id,label)}
       }`
   return `    def Xform "${label}"
     {
@@ -203,6 +231,35 @@ function beacon(key,name,radius){
 }
 const signal=beacon('signal','Signal',1)+beacon('toss','Toss',.08)
  +beacon('hand','HandLight',.08)+beacon('returnLight','ReturnLight',.08)+beacon('roofLight','RoofLight',.08)
+// The correspondent is a dedicated copy. Do not replace one of the 208
+// street trajectories or change the stable IDs of the constellation.
+function interview(){
+ const first=frames.findIndex(f=>f.report)
+ if(first<0)return ''
+ const samples=frames.filter(f=>f.report)
+ assert(samples.every((s,i)=>s===frames[first+i]))
+ const open=start+first,close=open+samples.length
+ const part=(label,key,field)=>`    def Mesh "${label}" (
+      prepend inherits = </_${key}>
+      prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+      rel material:binding = </Connect/Looks/M${geometry(key)}>
+      ${transform(f=>f.report[field],samples,open)}
+    }`
+ return `  def Xform "FieldReport"
+  {
+    token visibility = "invisible"
+    token visibility.timeSamples = { ${start}: "invisible", ${open}: "inherited", ${close}: "invisible" }
+    ${part('Alfred','Dot_Alfred','body')}
+    ${part('AlfredEyes','Dot_Alfred_eyes','eyes')}
+    def Xform "ReporterHead"
+    {
+      ${transform(f=>f.report.gaze,samples,open)}
+    }
+  }`
+}
+const report=interview()
 const usd=`#usda 1.0
 (
     defaultPrim = "Connect"
@@ -222,6 +279,8 @@ ${[...materials].map(material).join('\n')}
   }
 ${signal}
 ${fan}
+${report}
+${extras({frames,start,folder,vec3,animated,transform})}
 ${constellation()}
   def Camera "Camera"
   {

@@ -33,7 +33,13 @@ import {ninthProgram} from './connect/r9/program.js'
 const r9=ninthProgram(r8)
 import {ninthBProgram} from './connect/r9/retime.js'
 const r9b=ninthBProgram(r9)
-const programs={demo,r9b,r9,r8,r7,r6,r5,r4,r3,revision,landing,connect:launch,birth,ignition:joined,first,complete,montage,story,landmarks,mainfilm,climax,film45,finale,film50}
+import {tenthProgram} from './connect/r10/program.js'
+const r10=tenthProgram(r9b)
+import {eleventhProgram} from './connect/r11/program.js'
+const r11=eleventhProgram(r10)
+import {twelfthProgram} from './connect/r12/program.js'
+const r12=twelfthProgram(r11)
+const programs={demo,r12,r11,r10,r9b,r9,r8,r7,r6,r5,r4,r3,revision,landing,connect:launch,birth,ignition:joined,first,complete,montage,story,landmarks,mainfilm,climax,film45,finale,film50}
 import './tour-player.css'
 
 const $=id=>document.getElementById(id)
@@ -95,7 +101,7 @@ export function mountTour(api,d,toast){
   if(saved)finish()
   show=next;last='';lastPlay=null
   $('tourJoin').hidden=show!==demo
-  const range=show===r9b?'R9B  ·  00–74.8':show===r9?'R9  ·  00–74.8':show===r8?'R8  ·  00–71':show===r7?'R7  ·  00–66':show===r6?'R6  ·  00–64':show===r5?'R5  ·  00–63':show===r4?'R4  ·  00–63':show===r3?'R3  ·  00–56':show===revision?'R2  ·  00–50':show===landing?'R2  ·  23–29':show===film50?'00–50':show===finale?'45–50':show===film45?'00–45':show===climax?'39–45':show===mainfilm?'00–39':show===landmarks?'34–39':show===story?'00–34':show===montage?'26–34':show===launch?'21–26':show===birth?'12–21':show===first?'00–12':show===complete?'00–26':'12–26'
+  const range=show===r12?'R12  ·  00–82.5':show===r11?'R11  ·  00–92.5':show===r10?'R10  ·  00–77.5':show===r9b?'R9B  ·  00–74.8':show===r9?'R9  ·  00–74.8':show===r8?'R8  ·  00–71':show===r7?'R7  ·  00–66':show===r6?'R6  ·  00–64':show===r5?'R5  ·  00–63':show===r4?'R4  ·  00–63':show===r3?'R3  ·  00–56':show===revision?'R2  ·  00–50':show===landing?'R2  ·  23–29':show===film50?'00–50':show===finale?'45–50':show===film45?'00–45':show===climax?'39–45':show===mainfilm?'00–39':show===landmarks?'34–39':show===story?'00–34':show===montage?'26–34':show===launch?'21–26':show===birth?'12–21':show===first?'00–12':show===complete?'00–26':'12–26'
   $('tourFinish').querySelector('strong').textContent=show!==demo?'CONNECT THE DOTS  ·  '+range+' s':'나의 다짐도 서울에 띄워 볼까요?'
   if(d.info().recording)throw Error('동선 녹화를 먼저 종료하세요.')
   saved={restore:d.preview(show)}
@@ -174,13 +180,16 @@ export function mountTour(api,d,toast){
  choice.add(new Option('닷츠 · R8','r8'))
  choice.add(new Option('닷츠 · R9','r9'))
  choice.add(new Option('닷츠 · R9B','r9b'))
+ choice.add(new Option('닷츠 · R10','r10'))
+ choice.add(new Option('닷츠 · R11','r11'))
+ choice.add(new Option('닷츠 · R12','r12'))
  choice.onchange=()=>d.setCue(choice.value)
  $('ctEase').after(choice)
  const playLaunch=document.createElement('button')
  playLaunch.id='ctConnect'
- playLaunch.textContent='▶  Connect the Dots R9B'
- playLaunch.title='Connect the Dots · 01:14:24'
- playLaunch.onclick=()=>visit('r9b')
+ playLaunch.textContent='▶  Connect the Dots R12'
+ playLaunch.title='Connect the Dots · 01:22:15'
+ playLaunch.onclick=()=>visit('r12')
  const original=document.createElement('button')
  original.className='ct-original'
  original.id='ctOriginal'
@@ -227,7 +236,22 @@ export function mountTour(api,d,toast){
  ninth.title='Connect the Dots · R9 · 01:14:24'
  ninth.textContent='R9'
  ninth.onclick=()=>visit('r9')
- choice.after(playLaunch,ninth,eighth,seventh,sixth,fifth,fourth,third,second,original)
+ const ninthB=original.cloneNode()
+ ninthB.id='ctNinthB'
+ ninthB.title='Connect the Dots · R9B · 01:14:24'
+ ninthB.textContent='R9B'
+ ninthB.onclick=()=>visit('r9b')
+ const tenth=original.cloneNode()
+ tenth.id='ctTenth'
+ tenth.title='Connect the Dots · R10 · 01:17:15'
+ tenth.textContent='R10'
+ tenth.onclick=()=>visit('r10')
+ const eleventh=original.cloneNode()
+ eleventh.id='ctEleventh'
+ eleventh.title='Connect the Dots · R11 · 01:32:15'
+ eleventh.textContent='R11'
+ eleventh.onclick=()=>visit('r11')
+ choice.after(playLaunch,eleventh,tenth,ninthB,ninth,eighth,seventh,sixth,fifth,fourth,third,second,original)
  const emptyLaunch=playLaunch.cloneNode(true)
  emptyLaunch.id='ctConnectEmpty'
  emptyLaunch.onclick=playLaunch.onclick

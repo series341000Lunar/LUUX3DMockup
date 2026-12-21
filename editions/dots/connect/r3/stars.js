@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {starMaterial as emitter} from '../star-quality.js'
 import {STAR_ORIGIN} from '../routes.js'
 
 // Local +Y up. The spiral terminates on (0,0), the surface emitter itself.
@@ -72,7 +73,7 @@ function starGeometry(){
 // R is the original 30 fps edit. Nothing integrates from the preceding frame.
 // The endpoints of every stage are shared by all 16,400 foreground points.
 const vertex=`
- uniform float frame,pixels,glyphScale,optic,encore;
+ uniform float frame,pixels,glyphScale,optic,encore,fountainAge;
  attribute vec4 seed,flux;
  attribute vec3 dust;
  varying vec3 tint;
@@ -103,7 +104,7 @@ const vertex=`
   float energy;
   float spray=0.;
   #ifdef LED_FLOW
-  float clock=max(0.,frame-350.);
+  float clock=fountainAge;
   float life=32.+48.*seed.z;
   if(back){
    energy=.21*smoothstep(350.,379.,frame)*(1.-.54*smoothstep(585.,636.,frame));
@@ -235,6 +236,11 @@ export const diffraction=`
   float haze=.18*exp(-p*p*2.6);
   float crossLight=exp(-min(q.x,q.y)*48.)*pow(1.-min(1.,r),2.2);
   vec3 c=mix(tint,vec3(1.),.28*core);
+  #ifdef LUUX_STAR
+   haze=.18*exp(-p*p*2.6/(starTune.w*starTune.w))*starTune.y;
+   core*=starTune.x;
+   spike*=starTune.z;
+  #endif
   return brilliance*(c*(core+haze)+spike*(2.6*crossLight+.29*exp(-r*6.))*tint);
  }
 `
@@ -294,6 +300,9 @@ const backdrop=`
     vec2 r=radius*vec2(cos(a),sin(a));
     haze+=texture2D(particles,uv+r).rgb+texture2D(particles,uv+2.4*r).rgb;
    }
+   #ifdef LUUX_STAR
+    haze*=starTune.y;
+   #endif
    light+=s+haze*vec3(.009,.021,.041);
   }
   if(frame>=348.){
@@ -311,6 +320,11 @@ const backdrop=`
    float ray=exp(-a.y*18.-r*.068);
    vec3 sun=vec3(1.,.97,.91)*(4.7*exp(-core*core*3.)+1.5*rays+.32*ray);
    sun+=vec3(.235,.55,1.)*(1.3*exp(-r*.95)+.21*exp(-r*.23)+.038*exp(-r*.08));
+   #ifdef LUUX_STAR
+    sun=vec3(1.,.97,.91)*(4.7*exp(-core*core*3.)*starTune.x+(1.5*rays+.32*ray)*starTune.z);
+    float halo=r/starTune.w;
+    sun+=vec3(.235,.55,1.)*(1.3*exp(-halo*.95)+.21*exp(-halo*.23)+.038*exp(-halo*.08))*starTune.y;
+   #endif
    light+=sun*(1.-.52*depart)+vec3(.48,.72,1.)*(hit*1.92*exp(-d*13.));
   }
   // Compress highlights only. Keep the dark channels between turns.
@@ -332,13 +346,13 @@ export function makeStars(screen){
  const uniforms={
   frame:{value:0},t:{value:0},pixels:{value:1},particles:{value:target.texture},
   aspect:{value:1},star:{value:new T.Vector2()},glyphScale:{value:1},
-  optic:{value:1},footprint:{value:1},encore:{value:0}
+  optic:{value:1},footprint:{value:1},encore:{value:0},fountainAge:{value:0}
  }
- const starMaterial=defines=>new T.ShaderMaterial({
+ const starMaterial=defines=>emitter(new T.ShaderMaterial({
   defines,
   uniforms,vertexShader:vertex,fragmentShader:fragment,depthWrite:false,depthTest:false,
   blending:T.AdditiveBlending,transparent:true
- })
+ }))
  const original=starMaterial({})
  let flow
  const stars=new T.Points(starGeometry(),original)
@@ -351,12 +365,13 @@ export function makeStars(screen){
    void main(){clip=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=clip;}`,
   fragmentShader:backdrop
  })
+ emitter(display)
  let shared=null,previous=null
  function releaseIlmin(){
   if(shared?.material===display)shared.material=previous
   shared=previous=null
  }
- function apply(seconds,renderer,camera,fifth=false,ilmin=null){
+ function apply(seconds,renderer,camera,fifth=false,ilmin=null,age){
   releaseIlmin()
   if(!Number.isFinite(seconds))return restore()
   const f=630+seconds*30
@@ -372,6 +387,7 @@ export function makeStars(screen){
   const scale=frame>=350&&frame<550?1+1.05*T.MathUtils.smoothstep(depth,60,122):1
   const optic=Math.tan(23*Math.PI/180)*camera.projectionMatrix.elements[5]
   uniforms.encore.value=fifth?1:0
+  uniforms.fountainAge.value=age??Math.max(0,frame-350)
   uniforms.frame.value=frame
   uniforms.t.value=(frame-360-T.MathUtils.clamp(frame-379,0,11))/30
   uniforms.star.value.set(.5+.5*cameraRay.x,.5+.5*cameraRay.y)

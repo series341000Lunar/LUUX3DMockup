@@ -68,7 +68,7 @@ async function writable(dir,name){
  if((await handle.getFile()).size)throw Error('기존 파일이 있습니다. 새 폴더에서 다시 시도하세요.')
  return handle.createWritable()
 }
-export async function movie({w,h,seconds,seq,fps,format,loop},inputs,paint,root,progress,signal){
+export async function movie({w,h,seconds,seq,fps,format,loop,start=0,count,preview=false},inputs,paint,root,progress,signal){
  const cleanup=[]
  let output,stream,done=false
  try{
@@ -80,15 +80,17 @@ export async function movie({w,h,seconds,seq,fps,format,loop},inputs,paint,root,
   }
   const original=sources[0]?.fps
   const [n,d]=rate(fps||(Number.isFinite(original)&&original>0?original:30))
-  const total=Math.ceil(seconds*n/d-1e-8)
-  const canvas=document.createElement('canvas')
-  canvas.width=w;canvas.height=h
-  const avc=format==='mp4',bitrate=Math.round(Math.max(1000000,Math.min(100000000,w*h*n/d*.21)))
+  const length=Math.ceil(seconds*n/d-1e-8)
+  if(!Number.isInteger(start)||start<0||start>=length||count!=null&&(!Number.isInteger(count)||count<1))throw Error('프레임을 확인하세요.')
+  const total=Math.min(count??length,length-start)
+  const canvas=preview?null:document.createElement('canvas')
+  if(canvas){canvas.width=w;canvas.height=h}
+  const avc=!preview&&format==='mp4',bitrate=Math.round(Math.max(1000000,Math.min(100000000,w*h*n/d*.21)))
   if(avc&&(w%2||h%2||!window.VideoEncoder||!await canEncodeVideo('avc',{width:w,height:h,frameRate:n/d,bitrate})))
    throw Error('H.264 지원 불가 · 짝수 가로·세로, 낮은 해상도 또는 JPG/PNG를 선택하세요.')
-  const folder='LUUX_'+new Date().toISOString().replace(/\D/g,'')+'_'+crypto.randomUUID().slice(0,8)
+  const folder=preview?null:'LUUX_'+new Date().toISOString().replace(/\D/g,'')+'_'+crypto.randomUUID().slice(0,8)
   signal.throwIfAborted()
-  const dir=await root.getDirectoryHandle(folder,{create:true})
+  const dir=preview?null:await root.getDirectoryHandle(folder,{create:true})
   let encoder
   if(avc){
    stream=await writable(dir,'LUUX.mp4')
@@ -100,18 +102,19 @@ export async function movie({w,h,seconds,seq,fps,format,loop},inputs,paint,root,
   }
   for(let i=0;i<total;i++){
    signal.throwIfAborted()
-   const images=[],time=i*d/n
+   const images=[],time=(start+i)*d/n
    for(const src of sources){
     const t=loop?time-Math.floor(time/src.duration+1e-9)*src.duration:Math.min(time,src.duration)
     images.push([src.id,await src.at(Math.max(0,t))])
    }
    await paint(canvas,images,time)
    signal.throwIfAborted()
-   if(avc)await encoder.add(time,d/n)
+   if(preview){done=true;return}
+   if(avc)await encoder.add(i*d/n,d/n)
    else{
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,format==='jpg'?'image/jpeg':'image/png',.97))
     if(!blob)throw Error('이미지 생성 실패')
-    stream=await writable(dir,'LUUX_'+String(i).padStart(6,'0')+'.'+format)
+    stream=await writable(dir,'LUUX_'+String(start+i).padStart(6,'0')+'.'+format)
     await stream.write(blob);await stream.close();stream=null
    }
    progress(i+1,total,n/d)

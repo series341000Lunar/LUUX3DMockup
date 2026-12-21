@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {starMaterial} from '../star-quality.js'
 import {ease} from '../routes.js'
 import {escape} from '../r9/escape.js'
 import {makeSignature} from './signature.js'
@@ -28,7 +29,7 @@ export function makeIris(texture,carry=false){
  mask.frustumCulled=false;mask.renderOrder=20;scene.add(mask)
  const sparks=Array.from({length:228},(_,i)=>{
   const o=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending}))
-  o.frustumCulled=false;o.renderOrder=10;scene.add(o)
+  starMaterial(o.material);o.frustumCulled=false;o.renderOrder=10;scene.add(o)
   return {o,i,u:(i%149)/149,a:hash(i,1)*6.283185,seed:hash(i,3)}
  })
  const p=V(),tip=V()

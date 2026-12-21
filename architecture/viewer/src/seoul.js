@@ -1,3 +1,4 @@
+import {filmQuality} from './film-quality.js'
 import {studioResolve} from './studio-resolve.js';
 import {viewfinders} from './viewfinders.js';
 import {makeOnAir} from './on-air.js';
@@ -952,7 +953,7 @@ export async function mount(container,options={}){
    mask.style.width=width+'px';mask.style.height=height+'px'
   }
  }
- function film(action,{aspect,w,h,images,time=0,animate=false,command,args}){
+ function film(action,{aspect,w,h,images,time=0,animate=false,quality,reference=false,compare=false,command,args}){
   if(action==='director'){
    if(!director)throw Error('카메라 편집기 준비 중')
    return director.command(command,args)
@@ -969,20 +970,24 @@ export async function mount(container,options={}){
    eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(x,y,1))
    eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
    const closeUp=!sequence&&!activeRig()&&groups.Donga?.visible&&eye.position.distanceTo(V(-12,1.8,-3))<18
-   session={eye,sequence,x,y,hour:settings.time,traffic:traffic.state(),playing:[],maps:new Map(),start:performance.now(),waterTime:materials.time.value,
-    resolve:closeUp?studioResolve(renderer,w,h):null}
-   controls.enabled=false
-   const inputs=[]
-   for(const [id,e] of Object.entries(display)){
-    if(e.video&&!e.video.paused){e.video.pause();session.playing.push(e.video)}
-    if(!(e.video||e.frames)||screens[id].material.map!==e.texture)continue
-    inputs.push({id,file:e.file,frames:e.frames})
-    session.maps.set(id,e.texture)
-   }
-   renderer.setPixelRatio(1);renderer.setSize(w,h,false)
-   return inputs
+   const profile=filmQuality(renderer,w,h,quality)
+   session={eye,sequence,x,y,quality:profile,hour:settings.time,traffic:traffic.state(),playing:[],maps:new Map(),start:performance.now(),waterTime:materials.time.value,
+    resolve:closeUp&&(!profile?.paint||compare)?studioResolve(renderer,w,h):null}
+   try{
+    controls.enabled=false
+    const inputs=[]
+    for(const [id,e] of Object.entries(display)){
+     if(e.video&&!e.video.paused){e.video.pause();session.playing.push(e.video)}
+     if(!(e.video||e.frames)||screens[id].material.map!==e.texture)continue
+     inputs.push({id,file:e.file,frames:e.frames})
+     session.maps.set(id,e.texture)
+    }
+    renderer.setPixelRatio(1);renderer.setSize(w,h,false)
+    return inputs
+   }catch(error){film('end',{});throw error}
   }
   if(action==='end'&&session){
+   session.quality?.dispose?.()
    for(const [id,map] of session.maps){
     const m=screens[id].material
     if(m.map!==map)m.map.dispose()
@@ -994,7 +999,13 @@ export async function mount(container,options={}){
    for(const v of session.playing)v.play().catch(()=>{})
    lighting.height(camera.position.y)
    session.resolve?.dispose();materials.time.value=session.waterTime;
-   onAir.restore();session=null;controls.enabled=!foot;resize();recapture();return
+   // Export does not change the district. Rebuilding reflection probes after
+   // a comparison changes which scene state appears in the next export.
+   const keepProbes=!!session.quality
+   onAir.restore();session=null;controls.enabled=!foot;resize()
+   if(keepProbes){lighting.sun.shadow.needsUpdate=true;requestDraw()}
+   else recapture()
+   return
   }
   if(action==='frame'&&session){
    try{
@@ -1019,9 +1030,13 @@ export async function mount(container,options={}){
     }
     if(!session.sequence)traffic.sample(session.traffic.seconds+(session.traffic.running?time*session.traffic.speed:0),true)
     onAir.movie(time);if(settings.water)materials.time.value=time;
-    previews.update(session.eye)
-    if(session.resolve)session.resolve.paint(scene,session.eye)
-    else renderer.render(scene,session.eye)
+    const drawSample=()=>{
+     previews.update(session.eye)
+     if(session.resolve&&(reference||!session.quality?.paint))session.resolve.paint(scene,session.eye)
+     else renderer.render(scene,session.eye)
+    }
+    if(!reference&&session.quality?.paint)session.quality.paint(session.eye,drawSample)
+    else drawSample()
     const gl=renderer.getContext()
     if(gl.isContextLost()||gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)throw Error('GPU 출력 실패 · 크기를 줄여 주세요.')
     const surface=new OffscreenCanvas(w,h),ctx=surface.getContext('2d')

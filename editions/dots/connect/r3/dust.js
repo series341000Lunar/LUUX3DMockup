@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {starMaterial} from '../star-quality.js'
 import blossom from '../blossom.json' with {type:'json'}
 import sites from '../revision/dust-sites.json' with {type:'json'}
 import rise from './Rise.json' with {type:'json'}
@@ -118,10 +119,15 @@ function lights(count){
     float d=dot(q,q);
     float glow=1.4*exp(-d*112.)+.36*exp(-d*21.)+.081*exp(-d*3.9);
     float rays=exp(-min(q.x,q.y)*47.)*pow(max(0.,1.-length(q)),3.);
+    #ifdef LUUX_STAR
+     float z=d/(starTune.w*starTune.w);
+     glow=starTune.x*1.4*exp(-d*112.)+starTune.y*(.36*exp(-z*21.)+.081*exp(-z*3.9));
+     rays*=starTune.z;
+    #endif
     gl_FragColor=vec4(rgb*(glow+spike*rays),1.);
    }`
  })
- const mesh=new T.Points(geo,mat)
+ const mesh=new T.Points(geo,starMaterial(mat))
  mesh.frustumCulled=false;mesh.renderOrder=324
  let i=0
  function put(point,c,radius,intensity,spike=0){

@@ -75,14 +75,15 @@ function arm(tf,s,wrist,forward,palm,lift,hug,raise=0){
 // Lateral wrist travel in mm along the measured 68 mm stroke. The point
 // of support rolls from the pinky to the ring finger halfway down.
 const cheek=[0,-1.02,-2.08,-3.20,-4.38,-5.6,-6.70,-7.32,-7.64,-7.53,-7.28,-7.84,-8.58,-9.02,-8.90,-8.68,-8.36]
-function welcomePose(f,follow){
+function welcomePose(f,follow,portrait=false){
  const open=ease(f,744,773),gather=ease(f,775,822),touch=ease(f,822,842)
  const brush=ease(f,842,850),nod=ease(f,850,859)-ease(f,859,869)
  const lean=-.036*open+.143*gather+.024*nod+.021*touch
  const spine=pivot(joints.Hips,rot(lean,-.12+.105*gather,-.024*open))
  const h=joints.Head.clone().applyMatrix4(spine)
  const pitch=.132+.593*ease(f,736,747)-.975*ease(f,756,810)+.044*ease(f,820,850)
- const head=pivot(joints.Head,rot(-pitch+.093*nod,.118+.145*open-.145*gather,-.13*ease(f,849,865)),h)
+ const glance=portrait?-.16*ease(f,783,843):0
+ const head=pivot(joints.Head,rot(-pitch+.093*nod,.118+.145*open-.145*gather+glance,-.13*ease(f,849,865)),h)
  const tf={root:M(),spine,Head:head,Neck:spine.clone()}
  for(let i=0;i<16;i++)tf.Neck.elements[i]=lerp(spine.elements[i],head.elements[i],.42)
  let point
@@ -168,7 +169,7 @@ export function makeWelcome(people,lead,fill){
  people.add(mesh,star)
  const saved=batch.parts.map(()=>M()),color=fill.color.clone(),position=V()
  let visible,lightVisible,intensity,active=false
- function apply(frame){
+ function apply(frame,portrait=false){
   if(!active){
    visible=src.visible;lightVisible=fill.visible;intensity=fill.intensity
    position.copy(fill.position);color.copy(fill.color)
@@ -178,7 +179,7 @@ export function makeWelcome(people,lead,fill){
   src.visible=false;mesh.visible=true
   const matrix=landing(frame,base)
   const follow=frame>850?inverse.clone().multiply(matrix).multiply(contact):null
-  const {point,tf}=welcomePose(frame,follow)
+  const {point,tf}=welcomePose(frame,follow,portrait)
   pose(tf)
   point.applyMatrix4(base)
   const blink=1-.945*(ease(frame,842,847)-ease(frame,851,858))

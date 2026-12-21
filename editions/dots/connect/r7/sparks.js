@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {starMaterial} from '../star-quality.js'
 import {diffraction} from '../r3/stars.js'
 
 // Use the actual LED stars' PSF, blue/ivory/amber palette and rare long
 // diffraction spikes on three-dimensional, depth-tested points.
 export function travellingStars(){
- return new T.ShaderMaterial({
+ return starMaterial(new T.ShaderMaterial({
   uniforms:{height:{value:1080},cutoff:{value:0}},transparent:true,depthWrite:false,
   blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
   vertexShader:`
@@ -38,5 +39,5 @@ export function travellingStars(){
     if(a<=max(.003,cutoff*.33))discard;
     gl_FragColor=vec4(c,min(.87,a*.76));
    }`
- })
+ }))
 }

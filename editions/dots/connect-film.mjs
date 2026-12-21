@@ -11,9 +11,12 @@ const req=createRequire(new URL('../../source/package.json',import.meta.url))
 const sharp=req('sharp')
 const {build}=await import(pathToFileURL(req.resolve('vite')).href)
 const [folder,dst,mode='video',preset='connect',from='0',through]=process.argv.slice(2)
-assert(folder&&dst,'node editions/dots/connect-film.mjs <stage-source> <out> [video|jpg] [first|complete|birth|connect|ignition|montage|story|landmarks|mainfilm|climax|film45|finale|film50|revision|landing|r3|r4|r5|r6|r7|r8|r9|r9b]')
+assert(folder&&dst,'node editions/dots/connect-film.mjs <stage-source> <out> [video|jpg] [first|complete|birth|connect|ignition|montage|story|landmarks|mainfilm|climax|film45|finale|film50|revision|landing|r3|r4|r5|r6|r7|r8|r9|r9b|r10|r11|r12]')
 const [start,total,focus,picks]=({
  finale:[1350,150,112,[0,9,19,20,28,35,41,48,54,60,66,72,80,87,94,102,114,121,134,140,149]],
+ r12:[0,2475,1580,[0,29,55,90,408,635,774,899,939,940,1145,1221,1256,1272,1278,1286,1294,1304,1312,1374,1425,1449,1455,1464,1472,1476,1487,1496,1501,1502,1516,1528,1545,1559,1578,1599,1619,1633,1642,1651,1652,1752,1851,2083,2200,2324,2354,2421,2474]],
+ r11:[0,2775,1716,[0,29,55,89,90,285,408,635,720,774,899,939,940,1145,1206,1216,1228,1243,1253,1269,1272,1278,1284,1294,1304,1312,1374,1378,1390,1416,1425,1448,1477,1501,1502,1529,1606,1641,1677,1716,1751,1793,1853,1902,1944,1951,1952,2092,2151,2220,2383,2450,2495,2624,2654,2676,2721,2774]],
+ r10:[0,2325,1374,[0,29,90,285,356,408,443,516,635,687,724,774,775,869,899,929,939,940,1030,1090,1145,1155,1164,1185,1207,1214,1220,1230,1250,1272,1293,1308,1317,1347,1374,1378,1394,1425,1448,1485,1502,1642,1701,1743,1933,2000,2045,2174,2204,2226,2271,2324]],
  r9b:[0,2244,956,[0,29,60,90,134,270,516,635,785,835,900,910,920,928,929,944,959,974,988,989,992,996,999,1000,1019,1159,1206,1308,1339,1512,1531,1546,1561,1576,1591,1606,1650,1829,1919,1964,2030,2093,2123,2136,2148,2172,2190,2243]],
  r9:[0,2244,2089,[0,29,37,60,89,91,224,516,835,945,947,952,962,972,977,980,1000,1090,1308,1513,1525,1530,1532,1540,1546,1552,1561,1568,1576,1584,1591,1598,1606,1612,1619,1650,1829,1919,1964,2010,2030,2054,2072,2093,2094,2106,2114,2118,2123,2125,2129,2132,2136,2141,2144,2148,2151,2154,2156,2161,2172,2183,2190,2243]],
  r8:[0,2130,1970,[0,68,134,251,545,695,745,842,885,925,981,1045,1092,1225,1407,1452,1506,1557,1738,1849,1857,1877,1894,1901,1908,1916,1923,1930,1938,1946,1950,1955,1959,1970,1979,1980,1984,1988,1992,1996,2000,2004,2007,2009,2011,2014,2018,2022,2025,2026,2027,2028,2037,2039,2040,2042,2048,2056,2064,2072,2076,2099,2129]],
@@ -41,7 +44,7 @@ const src=resolve(folder),out=resolve(dst)
 const pop=JSON.parse(readFileSync(new URL('./hover-population.json',import.meta.url)))
 const actors=Object.entries(pop).flatMap(([name,kinds])=>kinds.map(([id],index)=>({name,index,id})))
 assert.equal(new Set(actors.map(a=>a.id)).size,192)
-if(['landmarks','mainfilm','climax','film45','finale','film50','revision','r3','r4','r5','r6','r7','r8','r9','r9b'].includes(preset)){
+if(['landmarks','mainfilm','climax','film45','finale','film50','revision','r3','r4','r5','r6','r7','r8','r9','r9b','r10','r11','r12'].includes(preset)){
  const sites=[
   ['OpenStudio','Todd','Felipe','Iggy','Headphones','Alfred','Shades'],
   ['Rooftop','Felipe','Todd','Iggy','Alfred','Headphones','Shades'],
@@ -65,7 +68,7 @@ try{
  await f.click('#tourEdit');await wait(2600)
  const project=await p.evaluate(()=>luuxStudio.camera('project'))
  assert.equal(project.takes.reduce((n,t)=>n+t.frames,0),total)
- assert(project.takes.every(t=>t.cue===(preset==='r9b'?'r9b':preset==='r9'?'r9':preset==='r8'?'r8':preset==='r7'?'r7':preset==='r6'?'r6':preset==='r5'?'r5':preset==='r4'?'r4':preset==='r3'?'r3':preset==='revision'||preset==='landing'?'revision':'connect')))
+ assert(project.takes.every(t=>t.cue===(preset==='r12'?'r12':preset==='r11'?'r11':preset==='r10'?'r10':preset==='r9b'?'r9b':preset==='r9'?'r9':preset==='r8'?'r8':preset==='r7'?'r7':preset==='r6'?'r6':preset==='r5'?'r5':preset==='r4'?'r4':preset==='r3'?'r3':preset==='revision'||preset==='landing'?'revision':'connect')))
  if(mode==='jpg'){
   const dir=dest('Fusion_4K')
   mkdirSync(dir,{recursive:true})
@@ -105,7 +108,7 @@ try{
     if(!body||!eyes||index>=body.count||index>=eyes.count)throw Error('Missing actor '+key)
     return [body,eyes,index]
    })
-   const ninth=preset==='r9'||preset==='r9b'
+   const twelfth=preset==='r12',eleventh=twelfth||preset==='r11',tenth=eleventh||preset==='r10',ninth=tenth||preset==='r9'||preset==='r9b'
    const seventh=ninth||preset==='r7'||preset==='r8',sixth=seventh||preset==='r6'
    const roof=sixth?refs.filter((_,i)=>actors[i].id>=1010&&actors[i].id<=1015):[]
    const sign=(sixth||preset==='r5')?a.scene.getObjectByName('D06_South_DongA')?.children.find(o=>o.material?.name==='opalCI'):null
@@ -130,23 +133,125 @@ try{
     const pos=bronze.geometry.attributes.position
     const stamps=ninth?{trafficSeconds:a.traffic.state().seconds,...(show?{crowns:wave.userData.crowns}:{})}:{}
     return {...stamps,jump:show?wave.userData.action:-1,icons:show?wave.children.filter(o=>o.visible).length:0,
-      bronze:bronze.geometry!==bronzeRest,arm:n>=(ninth?1620:1506)&&n<(ninth?1674:1560)?[pos.getX(13929),pos.getY(13929),pos.getZ(13929)]:undefined,
+      bronze:bronze.geometry!==bronzeRest,arm:n>=(twelfth?1851:eleventh?2151:tenth?1701:ninth?1620:1506)&&n<(twelfth?1905:eleventh?2205:tenth?1755:ninth?1674:1560)?[pos.getX(13929),pos.getY(13929),pos.getZ(13929)]:undefined,
       knot:!!(glyph?.parent.visible&&glyph.visible),
       roofLight:show?capturePoint(a.groups.People.getObjectByName('Connect · Beacon').children[0]):hidden}
    }
-   function world(mesh,i){mesh.getMatrixAt(i,mat);return mat.premultiply(mesh.matrixWorld).toArray()}
+   // A close-up parks the underlying instance for this draw only. Record
+   // the active rigid transform, never a zero-scale placeholder.
+   const doubles=new Map()
+   function world(mesh,i){
+    if(tenth){
+     const id=doubles.get(mesh)?.get(i)
+     if(id!=null){
+      const replacement=a.groups.People.getObjectByName(id)
+      if(replacement?.visible&&replacement.parent?.visible)return replacement.matrixWorld.toArray()
+     }
+    }
+    mesh.getMatrixAt(i,mat)
+    return mat.premultiply(mesh.matrixWorld).toArray()
+   }
+   if(tenth)for(const [j,{id}] of actors.entries()){
+    const label=({45:'Ilmin · Felipe close-up',287:'R10 · Todd',215:'R10 · wink eyes'})[id]
+    if(!label)continue
+    const mesh=refs[j][id===215?1:0]
+    if(!doubles.has(mesh))doubles.set(mesh,new Map())
+    doubles.get(mesh).set(refs[j][2],label)
+   }
+   // R12 adds two animated people, a rigid biscuit and seven independent
+   // pieces of artwork. Capture the evaluated meshes rather than the parked
+   // instanced originals. The panels are rendered after the beauty pass.
+   const panelMaps=new Set()
+   function panels(scene,row){
+    if(!row?.report||scene.children[0]?.name!=='R12 · line 0')return
+    const cards={}
+    for(const o of scene.children){
+     if(!o.isMesh||!o.visible)continue
+     const u=o.material.uniforms
+     if(u.opacity.value<.001)continue
+     const name=o.name.replace('R12 · ','').replace(' ','_')
+     const {x:w,y:h}=u.extent.value
+     const k=o.geometry.parameters.width/(w+u.margin.value*2)
+     const item={matrix:o.matrixWorld.toArray(),size:[w*k,h*k],opacity:u.opacity.value}
+     if(!panelMaps.has(name)){
+      const art=u.art.value.image
+      const canvas=document.createElement('canvas')
+      canvas.width=art.width;canvas.height=art.height
+      const ctx=canvas.getContext('2d')
+      ctx.scale(art.width/w,art.height/h)
+      ctx.fillStyle=name==='line_1'?'#fff0bd':'#ecf5ff'
+      ctx.beginPath();ctx.roundRect(0,0,w,h,u.rad.value);ctx.fill()
+      ctx.drawImage(art,0,0,w,h)
+      item.png=canvas.toDataURL().split(',')[1]
+      panelMaps.add(name)
+     }
+     cards[name]=item
+    }
+    row.report.panels=cards
+   }
+   function triangleMesh(mesh,base){
+    const g=mesh.geometry,p=g.attributes.position
+    const result={matrix:mesh.matrixWorld.toArray(),points:Array.from(p.array),normals:Array.from(g.attributes.normal.array)}
+    if(base){
+     result.indices=g.index?Array.from(g.index.array):Array.from({length:p.count},(_,i)=>i)
+     const c=g.attributes.color
+     if(c){
+      result.rgb=[]
+      for(let i=0;i<p.count;i++)result.rgb.push(c.getX(i),c.getY(i),c.getZ(i))
+     }else result.rgb=mesh.material.color.toArray()
+    }
+    return result
+   }
+   function performanceShot(n){
+    if(n<1272||n>=1502||n>=1317&&n<1449)return
+    const beat=n<1317,first=n===(beat?1272:1449)
+    const find=k=>a.groups.People.getObjectByName(k)
+    const mesh=find(beat?'R11 · same beat':'R12 · Baker 143')
+    if(!mesh?.visible)throw Error('Missing R12 performance '+n)
+    const sample={label:beat?'Music':'Baker',...triangleMesh(mesh,first)}
+    if(!beat){
+     const prop=find('R12 · cookie')
+     if(!prop?.visible)throw Error('Missing cookie '+n)
+     sample.cookie=prop.matrixWorld.toArray()
+     if(first)sample.details=prop.children.map(m=>triangleMesh(m,true))
+    }
+    return sample
+   }
    window.frames3D=[]
    r.render=function(scene,c){
     const result=original.call(this,scene,c)
+    if(twelfth&&scene!==a.scene)panels(scene,frames3D.at(-1))
     if(scene===a.scene&&c.isPerspectiveCamera&&c!==a.camera&&Math.abs(c.aspect-16/9)<.00001){
      const glow=a.groups.People.getObjectsByProperty('name','Connect · Constellation').find(o=>o.visible)
      const fan=a.groups.People.getObjectByName('Connect R4 · Burst')
      const rows=fan?.visible?fan.userData.rows:null
-     window.frames3D.push({hour:a.settings.time,camera:{matrix:c.matrixWorld.toArray(),fov:c.fov,near:c.near,far:c.far,
+     let deform
+     if(tenth){
+      const key=frames3D.length
+      const name=key>=1164&&key<1272?'R10 · Todd':key>=1317&&key<1449?'R10 · wink eyes':null
+      if(name){
+       const obj=a.groups.People.getObjectByName(name)
+       if(!obj?.visible||!obj.parent?.visible)throw Error('Missing R10 close-up '+key)
+       const {position,normal}=obj.geometry.attributes
+       deform={id:key<1272?287:215,part:key<1272?'Body':'Eyes',points:Array.from(position.array),normals:Array.from(normal.array)}
+      }
+     }
+     const expression=tenth?a.groups.People.getObjectByName('R10 · expressions'):null
+     const phoneImage=tenth?a.groups.People.getObjectByName('R10 · wink photo'):null
+     let report
+     if(eleventh&&frames3D.length>=1502&&frames3D.length<(twelfth?1652:1952)){
+      const at=key=>a.groups.People.getObjectByName(key)
+      const spot=at(twelfth?'R12 · Cheonggye interview':'R11 · Cheonggye interview')
+      if(!spot?.visible)throw Error('Interview set missing')
+      const capture=key=>spot.getObjectByName(key).matrixWorld.toArray()
+      report={body:capture('Press · Dot_Alfred'),eyes:capture('Press · Dot_Alfred_eyes'),
+       gaze:capture('Reporter · gaze'),spark:capturePoint('Press · spark')}
+     }
+     window.frames3D.push({report,performance:twelfth?performanceShot(frames3D.length):undefined,...(tenth?{deform,face:!!expression?.visible,picture:!!(phoneImage?.visible&&phoneImage?.parent?.visible)}:{}),hour:a.settings.time,camera:{matrix:c.matrixWorld.toArray(),fov:c.fov,near:c.near,far:c.far,
         ...(sixth?{offset:c.projectionMatrix.elements.slice(8,10)}:{})},
       ...(seventh?recordSeventh(frames3D.length):{}),
       ...(sixth?{roof:roof.map(([o])=>o.visible),
-        hand:frames3D.length>=(ninth?1620:seventh?1506:1446)?capturePoint(a.groups.People.getObjectByName('Connect · Beacon')?.children[0]):hidden,
+        hand:frames3D.length>=(twelfth?1851:eleventh?2151:tenth?1701:ninth?1620:seventh?1506:1446)?capturePoint(a.groups.People.getObjectByName('Connect · Beacon')?.children[0]):hidden,
         returnLight:capturePoint(a.groups.People.getObjectByName('Ilmin → LUUX')?.emitter),
         heart:capturePoint('Connect R6 · cheek heart'),
         dust:!!a.groups.People.getObjectByName('Connect R6 · flight dust')?.visible}:{}),
@@ -156,7 +261,7 @@ try{
        matrices:rows.map(r=>world(r.parts[0],r.index)),eyes:rows.map(r=>world(r.eyes,r.index))
       }}:{}),
       ...(sign?{letters:Array.isArray(sign.material)?sign.material.map(m=>m.emissiveIntensity):null,
-       selfie:!!a.groups.People.getObjectByName('Selfie · two hands')?.visible}:{}),
+       selfie:!!a.groups.People.getObjectByName(tenth?'R10 · selfie grandfather':'Selfie · two hands')?.visible}:{}),
       signal:capturePoint('Ilmin · Signal'),toss:capturePoint('Connect R3 · Toss'),
       matrices:refs.map(([b,_,i])=>world(b,i)),eyes:refs.map(([_,b,i])=>world(b,i))})
     }
