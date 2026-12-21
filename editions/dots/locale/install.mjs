@@ -79,7 +79,7 @@ export function cityViewer(message){`],
   ["q.fillText(s,x,y)","q.fillText(s==='닷생본부'?s:translate(s),x,y,980)"]
  ])
  patch(viewer+'tour-player.js',[
-  ['import show from',"import {translate} from './dots-lang.js'\nimport show from"],
+  ['import demo from',"import {translate} from './dots-lang.js'\nimport demo from"],
   ["confirm('시연을 연출 편집기로 가져올까요? 이전 작업은 실행 취소로 돌아갈 수 있습니다.')","confirm(translate('시연을 연출 편집기로 가져올까요? 이전 작업은 실행 취소로 돌아갈 수 있습니다.'))"]
  ])
 }

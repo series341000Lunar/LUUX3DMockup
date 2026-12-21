@@ -1,4 +1,27 @@
-import show from './Seoul-Dots.json' with {type:'json'}
+import demo from './Seoul-Dots.json' with {type:'json'}
+import launch from './connect/Connect-the-Dots.json' with {type:'json'}
+import birth from './connect/Ignition.json' with {type:'json'}
+const joined={...birth,takes:birth.takes.concat(launch.takes)}
+import first from './connect/First-Light.json' with {type:'json'}
+const complete={...first,takes:first.takes.concat(joined.takes)}
+import montage from './connect/Encounters.json' with {type:'json'}
+const story={...complete,takes:complete.takes.concat(montage.takes)}
+import landmarks from './connect/Landmarks.json' with {type:'json'}
+const mainfilm={...story,takes:story.takes.concat(landmarks.takes),
+ sun:story.sun.concat(landmarks.sun.map(k=>({...k,frame:1020+k.frame})))}
+import climax from './connect/Constellation.json' with {type:'json'}
+const film45={...mainfilm,takes:mainfilm.takes.concat(climax.takes),
+ sun:mainfilm.sun.concat(climax.sun.map(k=>({...k,frame:1170+k.frame})))}
+import finale from './connect/Finale.json' with {type:'json'}
+const film50={...film45,takes:film45.takes.concat(finale.takes)}
+import {revisionProgram,excerpt} from './connect/revision/program.js'
+const revision=revisionProgram(film50)
+const landing=excerpt(revision,1,4)
+import {masterProgram} from './connect/r3/program.js'
+const r3=masterProgram(revision)
+import {fourthProgram} from './connect/r4/program.js'
+const r4=fourthProgram(r3)
+const programs={demo,r4,r3,revision,landing,connect:launch,birth,ignition:joined,first,complete,montage,story,landmarks,mainfilm,climax,film45,finale,film50}
 import './tour-player.css'
 
 const $=id=>document.getElementById(id)
@@ -22,7 +45,7 @@ export function mountTour(api,d,toast){
  <div id="tourFinish" hidden><strong>나의 다짐도 서울에 띄워 볼까요?</strong>
  <div><button id="tourAgain">다시 보기</button><button id="tourJoin">메모 쓰러 가기 →</button></div></div>`
  document.body.append(panel)
- let saved=null,last='',lastPlay=null
+ let saved=null,last='',lastPlay=null,show=demo
  const active=()=>!!saved
  function sync(){
   if(!saved)return
@@ -55,8 +78,13 @@ export function mountTour(api,d,toast){
   prior.restore()
   if(!document.hidden)api.renderer.domElement.focus({preventScroll:true})
  }
- function start(){
-  if(saved){restart();return true}
+ function start(next){
+  if(saved&&show===next){restart();return true}
+  if(saved)finish()
+  show=next;last='';lastPlay=null
+  $('tourJoin').hidden=show!==demo
+  const range=show===r4?'R4  ·  00–63':show===r3?'R3  ·  00–56':show===revision?'R2  ·  00–50':show===landing?'R2  ·  23–29':show===film50?'00–50':show===finale?'45–50':show===film45?'00–45':show===climax?'39–45':show===mainfilm?'00–39':show===landmarks?'34–39':show===story?'00–34':show===montage?'26–34':show===launch?'21–26':show===birth?'12–21':show===first?'00–12':show===complete?'00–26':'12–26'
+  $('tourFinish').querySelector('strong').textContent=show!==demo?'CONNECT THE DOTS  ·  '+range+' s':'나의 다짐도 서울에 띄워 볼까요?'
   if(d.info().recording)throw Error('동선 녹화를 먼저 종료하세요.')
   saved={restore:d.preview(show)}
   panel.hidden=false;document.body.classList.add('touring')
@@ -70,10 +98,15 @@ export function mountTour(api,d,toast){
    return marker
   }))
   $('tourPlay').focus({preventScroll:true})
+  if(show!==demo){
+   // Compile the morph targets and ribbon shader before starting playback.
+   try{d.seek(0);api.shotControl.warmConnect()}
+   catch(error){finish();throw error}
+  }
   d.play();sync();return true
  }
  function visit(id){
-  if(id==='demo')return start()
+  if(Object.hasOwn(programs,id))return start(programs[id])
   if(!['memo','keycaps','creator','entrance','studio'].includes(id))throw Error('잘못된 체험 위치입니다.')
   finish()
   d.close()
@@ -100,7 +133,7 @@ export function mountTour(api,d,toast){
   const at=d.info().frame
   finish()
   d.load(show);d.open();d.layout(false);d.seek(at)
-  toast('서울 시연 10컷을 불러왔습니다. 컷과 전광판 연출을 편집할 수 있습니다.')
+  toast(show===demo?'서울 시연 10컷을 불러왔습니다. 컷과 전광판 연출을 편집할 수 있습니다.':'Connect the Dots · '+d.info().seconds+' s')
  }
  window.addEventListener('keydown',e=>{
   if(!active()||e.metaKey||e.altKey||e.ctrlKey)return
@@ -119,7 +152,37 @@ export function mountTour(api,d,toast){
  for(const [value,name] of [['','내 전광판'],['city','기본 광고'],['wall','메모 벽'],['flight','메모 모아 붙이기'],['posted','메모 고정'],['finale','메모 한 장']]){
   choice.add(new Option(name,value))
  }
+ choice.add(new Option('닷츠 비행','connect'))
+ choice.add(new Option('닷츠 · R2','revision'))
+ choice.add(new Option('닷츠 · R3','r3'))
+ choice.add(new Option('닷츠 · R4','r4'))
  choice.onchange=()=>d.setCue(choice.value)
  $('ctEase').after(choice)
- return {sync,finish,active,visit,project:()=>structuredClone(show)}
+ const playLaunch=document.createElement('button')
+ playLaunch.id='ctConnect'
+ playLaunch.textContent='▶  Connect the Dots R4'
+ playLaunch.title='Connect the Dots · 01:03'
+ playLaunch.onclick=()=>visit('r4')
+ const original=document.createElement('button')
+ original.className='ct-original'
+ original.id='ctOriginal'
+ original.title='Connect the Dots · 첫 편집본 00–50 s'
+ original.textContent='R1'
+ original.onclick=()=>visit('film50')
+ const second=original.cloneNode()
+ second.id='ctSecond'
+ second.title='Connect the Dots · R2 · 00–50 s'
+ second.textContent='R2'
+ second.onclick=()=>visit('revision')
+ const third=original.cloneNode()
+ third.id='ctThird'
+ third.title='Connect the Dots · R3 · 00–56 s'
+ third.textContent='R3'
+ third.onclick=()=>visit('r3')
+ choice.after(playLaunch,third,second,original)
+ const emptyLaunch=playLaunch.cloneNode(true)
+ emptyLaunch.id='ctConnectEmpty'
+ emptyLaunch.onclick=playLaunch.onclick
+ $('ctDemo').after(emptyLaunch)
+ return {sync,finish,active,visit,project:()=>structuredClone(saved?show:demo)}
 }

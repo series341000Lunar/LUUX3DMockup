@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "fps": 30,
+  "sunEnabled": true,
+  "trafficEnabled": true,
+  "sun": [
+    {
+      "frame": 0,
+      "hour": 19.87
+    }
+  ],
+  "traffic": [
+    {
+      "frame": 0,
+      "speed": 1
+    }
+  ],
+  "takes": [
+    {
+      "mode": "fly",
+      "name": "01 · One more wink",
+      "frames": 18,
+      "cue": "connect",
+      "safeWidth": 1.23,
+      "connectOffset": 5,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -83.05,
+            1.51,
+            -125.85
+          ],
+          "lookAt": [
+            -84.31,
+            1.56,
+            -124.89
+          ],
+          "fov": 35,
+          "near": 0.09,
+          "ease": "smooth"
+        },
+        {
+          "frame": 17,
+          "eye": [
+            -82.94,
+            1.54,
+            -125.77
+          ],
+          "lookAt": [
+            -84.31,
+            1.59,
+            -124.88
+          ],
+          "fov": 36,
+          "near": 0.065,
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "mode": "fly",
+      "name": "02 · A wave by the water",
+      "frames": 54,
+      "cue": "connect",
+      "safeWidth": 1.23,
+      "connectOffset": 5.6,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            96.96,
+            -2.26,
+            45.53
+          ],
+          "lookAt": [
+            97.51,
+            -2.12,
+            43.31
+          ],
+          "fov": 37,
+          "near": 0.065,
+          "ease": "linear"
+        },
+        {
+          "frame": 53,
+          "eye": [
+            97.43,
+            -2.05,
+            44.98
+          ],
+          "lookAt": [
+            97.5,
+            -2.03,
+            43.3
+          ],
+          "fov": 34,
+          "near": 0.065,
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "mode": "fly",
+      "name": "03 · Same beat",
+      "frames": 54,
+      "cue": "connect",
+      "safeWidth": 1.23,
+      "connectOffset": 7.4,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            49.72,
+            1.43,
+            36.62
+          ],
+          "lookAt": [
+            51.37,
+            1.72,
+            35.99
+          ],
+          "fov": 39,
+          "near": 0.065,
+          "ease": "linear"
+        },
+        {
+          "frame": 53,
+          "eye": [
+            49.98,
+            1.64,
+            37.04
+          ],
+          "lookAt": [
+            51.39,
+            1.67,
+            36.03
+          ],
+          "fov": 36,
+          "near": 0.065,
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "mode": "fly",
+      "name": "04 · In the picture",
+      "frames": 57,
+      "cue": "connect",
+      "safeWidth": 1.23,
+      "connectOffset": 9.2,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            -82.86,
+            1.73,
+            -37.01
+          ],
+          "lookAt": [
+            -84.29,
+            1.72,
+            -36.13
+          ],
+          "fov": 34,
+          "near": 0.065,
+          "ease": "linear"
+        },
+        {
+          "frame": 13,
+          "eye": [
+            -83.22,
+            1.83,
+            -37.34
+          ],
+          "lookAt": [
+            -84.19,
+            1.83,
+            -36.06
+          ],
+          "fov": 37,
+          "near": 0.065,
+          "ease": "linear"
+        },
+        {
+          "frame": 26,
+          "eye": [
+            -83.63,
+            1.87,
+            -37.52
+          ],
+          "lookAt": [
+            -84.13,
+            1.74,
+            -36.09
+          ],
+          "fov": 34,
+          "near": 0.065,
+          "ease": "smooth"
+        },
+        {
+          "frame": 56,
+          "eye": [
+            -83.65,
+            1.89,
+            -37.55
+          ],
+          "lookAt": [
+            -84.13,
+            1.74,
+            -36.09
+          ],
+          "fov": 33,
+          "near": 0.065,
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "mode": "fly",
+      "name": "05 · From the heart",
+      "frames": 57,
+      "cue": "connect",
+      "safeWidth": 1.23,
+      "connectOffset": 11.1,
+      "keys": [
+        {
+          "frame": 0,
+          "eye": [
+            18.97,
+            1.38,
+            19.4
+          ],
+          "lookAt": [
+            19.27,
+            1.7,
+            21.06
+          ],
+          "fov": 37,
+          "near": 0.065,
+          "ease": "linear"
+        },
+        {
+          "frame": 56,
+          "eye": [
+            18.54,
+            1.5,
+            19.62
+          ],
+          "lookAt": [
+            19.19,
+            1.91,
+            21.11
+          ],
+          "fov": 39,
+          "near": 0.065,
+          "ease": "smooth"
+        }
+      ]
+    }
+  ]
+}

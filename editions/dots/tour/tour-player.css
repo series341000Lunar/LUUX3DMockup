@@ -22,7 +22,15 @@
 #tourFinish strong{font-size:19px}
 #tourFinish>div{display:flex;justify-content:center;gap:10px;margin-top:14px}
 #tourFinish button{padding:0 15px;background:#374968}
+@media(min-width:1000px){
+ #tourFinish:has(#tourJoin[hidden]){align-self:flex-start;text-align:left;padding:12px 16px}
+ #tourFinish:has(#tourJoin[hidden]) strong{font-size:14px}
+ #tourFinish:has(#tourJoin[hidden])>div{justify-content:flex-start;margin-top:8px}
+}
 #director #ctSceneCue{max-width:130px;border-color:#54857f;color:#a7f3de}
+#director .ct-edit #ctConnect:not(#ctRemove){width:auto;padding:0 10px;background:#294268;color:#d3e7ff}
+#director .ct-edit button.ct-original:not(#ctRemove){width:auto;padding:0 9px;color:#c5daee;background:#24344e}
+#director .ct-edit #ctConnect:hover{background:#365a89}
 @media(max-width:700px){
  #luux-tour{padding-inline:10px}
  #luux-tour .tour-caption{top:14px;left:12px;padding:9px 13px;gap:3px}

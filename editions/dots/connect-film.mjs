@@ -1,0 +1,162 @@
+// Capture the actual matrices during Studio rendering, including eyelids.
+// Run from repository root with a stage built by tools/build-dots.mjs.
+import {stage} from '../../source/tools/stage.mjs'
+import {createRequire} from 'node:module'
+import {writeFileSync,readFileSync,mkdirSync,existsSync} from 'node:fs'
+import {resolve,join} from 'node:path'
+import {execFileSync} from 'node:child_process'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const req=createRequire(new URL('../../source/package.json',import.meta.url))
+const sharp=req('sharp')
+const {build}=await import(pathToFileURL(req.resolve('vite')).href)
+const [folder,dst,mode='video',preset='connect',from='0']=process.argv.slice(2)
+assert(folder&&dst,'node editions/dots/connect-film.mjs <stage-source> <out> [video|jpg] [first|complete|birth|connect|ignition|montage|story|landmarks|mainfilm|climax|film45|finale|film50|revision|landing|r3|r4]')
+const [start,total,focus,picks]=({
+ finale:[1350,150,112,[0,9,19,20,28,35,41,48,54,60,66,72,80,87,94,102,114,121,134,140,149]],
+ r4:[0,1890,865,[0,44,68,93,104,134,154,195,280,410,530,543,545,583,693,744,745,804,831,839,849,856,865,875,882,885,886,890,899,915,934,989,1085,1168,1237,1326,1346,1366,1388,1468,1506,1557,1583,1608,1625,1650,1669,1685,1698,1715,1739,1760,1822,1860,1889]],
+ r3:[0,1680,965,[0,18,28,42,61,69,88,119,120,210,301,353,455,468,470,485,505,535,610,650,669,670,699,724,756,765,779,789,790,809,810,855,882,922,942,960,966,977,989,990,1045,1117,1152,1186,1197,1206,1226,1246,1268,1284,1287,1309,1326,1350,1377,1392,1393,1397,1420,1440,1464,1486,1505,1529,1550,1606,1649,1650,1679]],
+ revision:[0,1500,835,[0,70,165,255,308,335,348,364,450,538,584,632,644,652,680,689,690,721,736,750,777,803,822,837,856,873,895,945,997,1042,1066,1079,1107,1125,1146,1175,1193,1213,1234,1275,1302,1321,1349,1370,1417,1453,1469,1470,1479,1499]],
+ landing:[690,180,145,[0,18,32,45,46,58,75,90,105,126,132,138,145,155,163,169,175,179]],
+ film50:[0,1500,1453,[0,45,106,161,215,246,280,327,360,435,532,558,605,639,661,705,726,751,774,791,813,829,860,891,920,945,963,986,1008,1019,1025,1039,1059,1073,1088,1103,1118,1131,1140,1152,1169,1196,1218,1242,1268,1284,1307,1326,1349,1369,1398,1417,1429,1447,1479,1499]],
+ climax:[1170,180,143,[0,10,20,30,39,48,57,66,75,84,93,102,111,120,129,138,147,156,165,179,86]],
+ film45:[0,1350,1317,[0,45,106,161,215,246,280,327,360,435,532,558,605,639,661,705,726,751,774,791,813,829,860,891,920,945,963,986,1008,1019,1025,1039,1059,1073,1088,1103,1118,1131,1140,1152,1169,1196,1218,1242,1268,1284,1307,1326,1349]],
+ landmarks:[1020,150,72,[0,5,14,24,34,44,50,56,64,71,80,89,98,111,120,129,137,149]],
+ mainfilm:[0,1170,1138,[0,45,106,161,215,246,280,327,360,435,532,558,605,639,661,705,726,751,774,791,813,829,860,891,920,945,963,986,1008,1019,1025,1039,1059,1073,1088,1103,1118,1131,1140,1152,1161,1169]],
+ montage:[780,240,93,[0,10,19,32,44,63,78,92,106,123,132,147,158,166,177,193,214,232]],
+ story:[0,1020,879,[0,47,95,143,216,232,263,292,336,360,435,530,556,605,639,661,678,705,726,751,774,791,813,829,860,891,920,945,963,986,1008,1018]],
+ first:[0,360,154,[0,34,62,86,106,142,172,215,231,243,257,278,301,327,355]],
+ complete:[0,780,256,[0,44,67,90,121,149,171,216,232,248,263,287,305,327,347,360,435,530,556,605,639,661,678,705,726,751,774]],
+ birth:[360,270,171,[0,17,35,54,76,95,129,146,173,197,230,260]],
+ connect:[630,150,74,[0,17,29,41,53,60,73,86,99,115,124,148]],
+ ignition:[360,420,171,[0,17,37,56,76,93,117,140,163,186,208,225,244,255,270,281,303,322,347,366,394]]
+})[preset]
+const src=resolve(folder),out=resolve(dst)
+const pop=JSON.parse(readFileSync(new URL('./hover-population.json',import.meta.url)))
+const actors=Object.entries(pop).flatMap(([name,kinds])=>kinds.map(([id],index)=>({name,index,id})))
+assert.equal(new Set(actors.map(a=>a.id)).size,192)
+if(['landmarks','mainfilm','climax','film45','finale','film50','revision','r3','r4'].includes(preset)){
+ const sites=[
+  ['OpenStudio','Todd','Felipe','Iggy','Headphones','Alfred','Shades'],
+  ['Rooftop','Felipe','Todd','Iggy','Alfred','Headphones','Shades'],
+  ['Admiral','Felipe','Todd','Alfred','Headphones']
+ ]
+ sites.forEach(([site,...names],level)=>names.forEach((name,i)=>actors.push({
+  id:1000+level*10+i,name:'Dot_'+name,index:0,instance:site+'_'+name
+ })))
+ assert.equal(actors.length,208)
+}
+mkdirSync(out,{recursive:true})
+const dest=name=>join(out,name)
+process.chdir(src)
+assert(existsSync('dist/3d/index.html'))
+const app=await stage('studio-web-connect',1600,900)
+const {p,f,wait,errors,outside}=app
+try{
+ assert.equal(await p.evaluate(id=>luuxEvent.go(id),preset),true)
+ await p.evaluate(()=>luuxStudio.camera('pause'))
+ await p.evaluate(frame=>luuxStudio.camera('seek',frame),focus)
+ await f.click('#tourEdit');await wait(2600)
+ const project=await p.evaluate(()=>luuxStudio.camera('project'))
+ assert.equal(project.takes.reduce((n,t)=>n+t.frames,0),total)
+ assert(project.takes.every(t=>t.cue===(preset==='r4'?'r4':preset==='r3'?'r3':preset==='revision'||preset==='landing'?'revision':'connect')))
+ if(mode==='jpg'){
+  const dir=dest('Fusion_4K')
+  mkdirSync(dir,{recursive:true})
+  await f.evaluate(()=>{seoul200.film('guide',{aspect:16/9});seoul200.film('begin',{w:3840,h:2160,animate:true})})
+  const resume=Number(from)
+  assert(Number.isInteger(resume)&&resume>=0&&resume<total,'Invalid resume frame')
+  for(let index=resume;index<total;index++){
+   const data=await f.evaluate(index=>{
+    const w=3840,h=2160,canvas=document.createElement('canvas')
+    canvas.width=w;canvas.height=h
+    const frame=seoul200.film('frame',{w,h,images:[],time:index/30})
+    canvas.getContext('2d').drawImage(frame,0,0);frame.close()
+    return canvas.toDataURL('image/jpeg',.97).split(',')[1]
+   },index)
+   const bytes=Buffer.from(data,'base64')
+   assert.equal((await sharp(bytes).metadata()).width,3840)
+   writeFileSync(join(dir,'CTD_'+String(start+index).padStart(4,'0')+'.jpg'),bytes)
+   if(index%25===0)console.log('JPG',index)
+  }
+  await f.evaluate(()=>{seoul200.film('end',{});seoul200.film('guide',{aspect:0})})
+ }else{
+  await p.screenshot({path:dest('Studio.png')})
+  writeFileSync(dest('Connect-the-Dots.json'),JSON.stringify(project,null,2))
+  const code=(await build({configFile:false,publicDir:false,build:{write:false,lib:{entry:'tools/video-fixture.js',formats:['iife'],name:'videoTest'}}}))[0].output[0].code
+  await p.evaluate(()=>{
+   const iframe=document.createElement('iframe');iframe.hidden=true;iframe.name='validator';document.body.append(iframe)
+   window.showDirectoryPicker=()=>navigator.storage.getDirectory()
+  })
+  const lab=p.frame({name:'validator'})
+  await lab.addScriptTag({content:code})
+  await f.evaluate(actors=>{
+   const a=seoul200,r=a.renderer,original=r.render
+   const refs=actors.map(({name,index,instance})=>{
+    const key=instance||name,body=a.groups.People.getObjectByName(key),eyes=a.groups.People.getObjectByName(key+'_eyes')
+    if(!body||!eyes||index>=body.count||index>=eyes.count)throw Error('Missing actor '+key)
+    return [body,eyes,index]
+   })
+   const mat=a.camera.matrix.clone()
+   const hidden={matrix:mat.clone().identity().toArray(),visible:false}
+   function capturePoint(name){
+    const obj=a.groups.People.getObjectByName(name)
+    if(!obj)return hidden
+    for(let n=obj;n;n=n.parent)if(!n.visible)return hidden
+    return {matrix:obj.matrixWorld.toArray(),visible:true}
+   }
+   function world(mesh,i){mesh.getMatrixAt(i,mat);return mat.premultiply(mesh.matrixWorld).toArray()}
+   window.frames3D=[]
+   r.render=function(scene,c){
+    const result=original.call(this,scene,c)
+    if(scene===a.scene&&c.isPerspectiveCamera&&c!==a.camera&&Math.abs(c.aspect-16/9)<.00001){
+     const glow=a.groups.People.getObjectsByProperty('name','Connect · Constellation').find(o=>o.visible)
+     const fan=a.groups.People.getObjectByName('Connect R4 · Burst')
+     const rows=fan?.visible?fan.userData.rows:null
+     window.frames3D.push({hour:a.settings.time,camera:{matrix:c.matrixWorld.toArray(),fov:c.fov,near:c.near,far:c.far},
+      ...(glow?.visible?{lights:glow.userData.lights.map(x=>x.slice())}:{}),
+      ...(rows?{burst:{
+       cast:rows.map(r=>({name:r.name,index:r.index,hero:!!r.hero})),
+       matrices:rows.map(r=>world(r.parts[0],r.index)),eyes:rows.map(r=>world(r.eyes,r.index))
+      }}:{}),
+      signal:capturePoint('Ilmin · Signal'),toss:capturePoint('Connect R3 · Toss'),
+      matrices:refs.map(([b,_,i])=>world(b,i)),eyes:refs.map(([_,b,i])=>world(b,i))})
+    }
+    return result
+   }
+  },actors)
+  await p.click('#filmOpen')
+  await p.selectOption('#filmSize','0');await p.fill('#filmW','1920');await p.fill('#filmH','1080')
+  await p.selectOption('#filmTrack','timeline');await p.selectOption('#filmType','mp4')
+  await wait(300);await p.click('#filmStart')
+  await p.waitForFunction(()=>!document.querySelector('#filmClose').disabled,null,{timeout:600000})
+  const status=await p.textContent('#filmStatus')
+  console.log(status);assert.match(status,/^완료/)
+  const frames=[]
+  const count=await f.evaluate(()=>frames3D.length)
+  console.log('Film transforms',count)
+  assert.equal(count,total)
+  for(let j=0;j<total;j+=10)frames.push(...await f.evaluate(j=>frames3D.slice(j,j+10),j))
+  const input=dest('samples.json')
+  writeFileSync(input,JSON.stringify({fps:30,start,actors,frames}))
+  execFileSync(process.execPath,[fileURLToPath(new URL('../../architecture/tools/connect-usd.mjs',import.meta.url)),input,out],{stdio:'inherit'})
+  const data=await lab.evaluate(async({total,markers})=>{
+   const name=parent.document.querySelector('#filmStatus').textContent.split(' · ').at(-1)
+   const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle(name)
+   const file=await (await dir.getFileHandle('LUUX.mp4')).getFile()
+   const picks=[]
+   await videoTest.inspect(file,1920,1080,total,30,(c,i)=>{if(markers.includes(i))picks.push(c.toDataURL('image/jpeg',.98).split(',')[1])})
+   return {picks,mp4:await new Promise(r=>{const a=new FileReader();a.onload=()=>r(a.result.split(',')[1]);a.readAsDataURL(file)})}
+  },{total,markers:picks})
+  writeFileSync(dest('Connect-the-Dots.mp4'),Buffer.from(data.mp4,'base64'))
+  const thumbs=[]
+  for(const [i,b] of data.picks.entries()){
+   const input=await sharp(Buffer.from(b,'base64')).resize(640).png().toBuffer()
+   thumbs.push({input,left:i%3*640,top:Math.floor(i/3)*360})
+  }
+  await sharp({create:{width:1920,height:360*Math.ceil(thumbs.length/3),channels:3,background:'#111'}}).composite(thumbs).png().toFile(dest('Frames.png'))
+  writeFileSync(dest('film-check.json'),JSON.stringify({status,errors,outside,count,actors:actors.length},null,2))
+ }
+ assert.deepEqual(errors,[]);assert.deepEqual(outside,[])
+ console.log('PASS',mode)
+}finally{await app.close()}

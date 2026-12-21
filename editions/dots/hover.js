@@ -1,6 +1,7 @@
 import {SpotLight,Color,Vector4,DynamicDrawUsage,Matrix4,InstancedMesh,Vector3,Group,Euler,Quaternion} from 'three'
 import rigs from './rigs.json' with {type:'json'}
 import population from './hover-population.json' with {type:'json'}
+import {connect} from './connect/swarm.js'
 
 // Stateless samples let the movie renderer seek to arbitrary frames.
 const TAU=2*Math.PI
@@ -232,7 +233,7 @@ export function makeHover(people,night={value:0}){
   eyes.geometry.computeBoundingBox()
   const bounds=eyes.geometry.boundingBox
   batches.push({body,eyes,tint,parts,eyeY:(bounds.min.y+bounds.max.y)/2,
-    rest:body.instanceMatrix.array.slice(),motion:kinds.map(profile)})
+    rest:body.instanceMatrix.array.slice(),kinds,motion:kinds.map(profile)})
  }
  const building=people?.parent?.getObjectByName('Donga')
  const guests=building&&landmarkDots(people,batches)
@@ -270,8 +271,15 @@ export function makeHover(people,night={value:0}){
    for(const o of parts)if(!roof||o===eyes)o.instanceMatrix.needsUpdate=true
   }
  }
+ let flight
  apply(0)
  return {
+  connect(t,screens,draw,renderer,camera,revision,real=t,master,output){
+   flight??=connect(batches,people,screens)
+   try{flight.apply(t,renderer,camera,revision,master,output);return draw()}
+   finally{flight.restore();apply(real)}
+  },
+  dispose(){flight?.dispose()},
   get active(){return enabled&&batches.length>0&&people.visible},
   setActive(on){enabled=on},
   live(now){epoch??=now;elapsed=(now-epoch)/1000;apply(elapsed)},

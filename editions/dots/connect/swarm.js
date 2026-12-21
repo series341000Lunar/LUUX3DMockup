@@ -1,0 +1,339 @@
+import * as T from 'three'
+import {route,ease,sidewalkShift} from './routes.js'
+import {flightTime} from './revision/timing.js'
+import {makeDust} from './revision/dust.js'
+import {makeWelcome} from './revision/welcome.js'
+import {makeExtension} from './revision/extension.js'
+import {makeRelay} from './revision/relay.js'
+import {makePanels} from './panels.js'
+import {makeBurst} from './r4/burst.js'
+import {makeAstral} from './r4/astral.js'
+import {burst,cut,resume} from './r4/timing.js'
+import {makeWaves} from './r3/waves.js'
+import {makeStars as makeAstra} from './r3/stars.js'
+import {makeWelcome as makeCaress} from './r3/welcome.js'
+import {makeToss} from './r3/toss.js'
+import {makeNorth} from './r3/north.js'
+import {makeDust as makeRise} from './r3/dust.js'
+import {firstToss,firstRoof} from './r3/timing.js'
+import {makeStars} from './stars.js'
+import {makePrologue} from './prologue.js'
+import {makeFinale,MATCH} from './finale.js'
+import {makeConstellation} from './constellation.js'
+import {makeLandmarks} from './landmarks.js'
+import {makeMontage} from './montage.js'
+import {makeGreetings} from './greetings.js'
+import variants from './variants.json' with {type:'json'}
+
+const colors={Felipe:0x62cfff,Todd:0xbfff58,Alfred:0xffda53,Iggy:0xff6ddd,Headphones:0xff76b7,Shades:0x71faff}
+const vec=()=>new T.Vector3()
+const SEG=19
+// One short, warm reflection where the visitor meets the raised palm.
+function contact(people){
+ const image=document.createElement('canvas')
+ image.width=image.height=128
+ const c=image.getContext('2d')
+ const glow=c.createRadialGradient(64,64,0,64,64,64)
+ glow.addColorStop(0,'#fff');glow.addColorStop(.12,'#fffdd3');glow.addColorStop(.36,'#ffb93a88');glow.addColorStop(1,'#ff912000')
+ c.fillStyle=glow;c.fillRect(0,0,128,128)
+ c.fillStyle='#fffde3';c.translate(64,64)
+ c.beginPath();c.moveTo(0,-61)
+ for(let i=0;i<4;i++){
+  c.quadraticCurveTo(3,-3,61,0)
+  c.rotate(Math.PI/2)
+ }
+ c.fill()
+ const tex=new T.CanvasTexture(image)
+ const motes=Array.from({length:9},()=>{
+  const o=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,blending:T.AdditiveBlending}))
+  o.visible=false;people.add(o);return o
+ })
+ function sample(t){
+  for(const [i,s] of motes.entries()){
+   const u=(t-3.965-.011*i)/.57
+   s.visible=u>=0&&u<1
+   if(!s.visible)continue
+   const a=i*2.4,r=i===0?0:(.25+.24*(i%3)/2)*(1-(1-u)**3)
+   s.position.set(-84.21+.53*r*Math.cos(a),1.575+r*Math.sin(a)+u*.08,-125.102+.84*r*Math.cos(a))
+   s.scale.setScalar((i===0?.31:.083)*Math.min(1,u*12)*(1-u))
+   s.material.rotation=i+.9*u
+   s.material.opacity=1-u*u
+  }
+ }
+ return {sample,dispose(){tex.dispose();for(const s of motes){s.material.dispose();s.removeFromParent()}}}
+}
+// Camera-facing tapered strips. The GPU widens the faint halo independently
+// of resolution. Depth test is left enabled so roofs and bodies occlude them.
+function trails(flights){
+ const geo=new T.BufferGeometry(),indices=[],n=flights.length*(SEG+1)*2
+ function attribute(key,size){
+  const a=new T.BufferAttribute(new Float32Array(n*size),size)
+  geo.setAttribute(key,a)
+  return a
+ }
+ const pos=attribute('position',3),delta=attribute('tangentPath',3),tint=attribute('trailColor',3)
+ const param=attribute('section',3)
+ for(const a of [pos,delta,param])a.setUsage(T.DynamicDrawUsage)
+ let v=0
+ for(const actor of flights){
+  const rgb=new T.Color(colors[actor.color])
+  for(let j=0;j<=SEG;j++){
+   for(let k=0;k<2;k++)tint.setXYZ(v+k,rgb.r,rgb.g,rgb.b)
+   if(j<SEG)indices.push(v,v+1,v+2,v+1,v+3,v+2)
+   v+=2
+  }
+ }
+ geo.setIndex(indices)
+ const guard=new T.Vector4()
+ const material=new T.ShaderMaterial({
+  uniforms:{guard:{value:guard}},
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+  vertexShader:`
+   attribute vec3 tangentPath, trailColor, section;
+   uniform vec4 guard;
+   varying vec3 clip;
+   varying vec3 col; varying vec2 uv2d;
+   void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    vec3 d=mat3(modelViewMatrix)*tangentPath;
+    vec2 along=p.xy*d.z-d.xy*p.z;
+    p.xy+=vec2(-along.y,along.x)/max(.0001,length(along))*section.x*section.y;
+    gl_Position=projectionMatrix*p;
+    clip=gl_Position.xyw;
+    col=trailColor;uv2d=section.xz;
+   }`,
+  fragmentShader:`
+   uniform vec4 guard;
+   varying vec3 clip;
+   varying vec3 col; varying vec2 uv2d;
+   void main(){
+    float u=abs(uv2d.x);
+    float line=exp(-200.*u*u);
+    float glow=exp(-6.*u*u);
+    float gain=1.;
+    if(guard.w>0.){
+     float r=length((clip.xy/clip.z-guard.xy)*vec2(guard.z,1.));
+     gain=mix(.025,1.,smoothstep(.86*guard.w,1.66*guard.w,r));
+    }
+    gl_FragColor=vec4(mix(col,vec3(1.),.36*line),(.65*line+.36*glow)*uv2d.y*gain);
+   }`
+ })
+ material.forceSinglePass=true
+ const mesh=new T.Mesh(geo,material)
+ mesh.name='Connect · light trails';mesh.frustumCulled=false;mesh.visible=false
+ const a=vec(),b=vec(),d=vec()
+ function sample(time,frame,camera){
+  guard.set(0,0,0,0)
+  if(frame>=648&&frame<736){
+   camera.updateMatrixWorld(true)
+   const hero=flights.find(o=>o.path.hero).path
+   hero.point(time,a).applyMatrix4(camera.matrixWorldInverse)
+   const dist=-a.z
+   a.applyMatrix4(camera.projectionMatrix)
+   const k=camera.projectionMatrix.elements
+   guard.set(a.x,a.y,k[5]/k[0],k[5]*hero.scale(time)*.32/dist)
+  }
+  let i=0
+  for(const {path} of flights){
+   const t=flightTime(path,time,frame)
+   const fade=ease(t,path.start,path.start+.13)*(1-ease(t,path.arrival-.71,path.arrival-.05))
+   const span=path.hero?.36:.255
+   path.point(t,a)
+   for(let j=0;j<=SEG;j++){
+    const u=j/SEG
+    path.point(t-span*(u+1/SEG),b)
+    d.subVectors(a,b)
+    const w=fade*(path.hero?2.6:1.25)*(.9-.67*u)
+    for(const side of [-1,1]){
+     pos.setXYZ(i,a.x,a.y,a.z);delta.setXYZ(i,d.x,d.y,d.z)
+     param.setXYZ(i,side,w,fade*(1-u)**1.4*(path.hero?1:frame==null?.83:.60))
+     i++
+    }
+    a.copy(b)
+   }
+  }
+  for(const a of [pos,delta,param])a.needsUpdate=true
+  mesh.visible=true
+ }
+ return {mesh,sample,dispose(){mesh.removeFromParent();geo.dispose();material.dispose()}}
+}
+
+export function connect(batches,people,screens){
+ const actors=[],times=new Map(),parts=new Map(),panels=makePanels(screens)
+ const greet=makeGreetings(people)
+ const moves=[[78,'Disaster_Woman01__palm',1],[79,'Disaster_Man01__cradle',0]].map(([id,name,i])=>{
+  const actor=people.getObjectByName(name),k=i*16+12
+  return {actor,k,origin:actor.instanceMatrix.array[k],shift:sidewalkShift(id)}
+ })
+ function shiftPeople(enabled){
+  for(const {actor,k,origin,shift} of moves){
+   actor.instanceMatrix.array[k]=origin+(enabled?shift:0)
+   actor.instanceMatrix.needsUpdate=true
+  }
+ }
+ const m=new T.Matrix4(),p=vec(),q=new T.Quaternion(),s=vec()
+ for(const batch of batches){
+  if(!batch.body.name.startsWith('Dot_'))continue
+  for(const part of batch.parts)parts.set(part,part.frustumCulled)
+  batch.motion.forEach(({id},index)=>{
+   m.fromArray(batch.rest,index*16).decompose(p,q,s)
+   const path=route(id,batch.kinds[index][1],p.clone(),variants[id])
+   times.set(id,path.arrival)
+   actors.push({batch,index,path,color:batch.body.name.slice(4)})
+  })
+ }
+ if(actors.length!==192||times.size!==192)throw Error('Unexpected Connect cast')
+ const fx=trails(actors)
+ const sparkle=contact(people)
+ people.add(fx.mesh)
+ const bq=new T.Quaternion(),tmp=new T.Matrix4(),tweak=new T.Matrix4(),e=new T.Euler(0,0,0,'YXZ')
+ const key=new T.DirectionalLight(0xfff3dd,1.12)
+ key.position.set(-30,45,27);key.visible=false;people.add(key)
+ const fill=new T.PointLight(0xffecd1,0,2.55,2)
+ fill.position.set(-83.83,1.89,-125.38);fill.visible=false;people.add(fill)
+ const arrival=id=>times.get(id)
+ const stars=makeStars(screens.Donga)
+ const lead=actors.find(a=>a.path.hero)
+ let prologue,montage,landmarks,constellation,finale
+ let dust,extension,welcome,relay,signature
+ let waves,astra,caress,toss,north,rise
+ let fan,skyTurn
+ const arrivalFacing=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(new T.Vector3(-11,1.2,-10),new T.Vector3(),new T.Vector3(0,1,0)))
+ function apply(t,renderer,camera,frame,master,output){
+  const fourth=output!=null,firing=fourth&&output>=burst&&output<cut
+  const third=master!=null,opening=third&&master<120,passing=third&&master>=firstToss&&master<firstRoof
+  const revised=frame!=null,landing=revised&&frame>=736&&frame<870
+  if(revised){
+   extension??=makeExtension(people)
+   extension.apply(Math.max(0,frame))
+  }
+  // Bring up the exterior fill before the cut, including both light types
+  // in the earlier pass so there is no new city shader at the burst.
+  key.visible=true;key.intensity=1.12*ease(t,-1.7,-.22)
+  fill.visible=true;fill.intensity=0
+  const endCard=t>=24+MATCH-1e-7
+  if(opening){
+   waves??=makeWaves(people,screens)
+   waves.apply(master,camera,fourth&&master<55)
+  }else if(!endCard){
+   panels.apply(Math.min(5,Math.max(-9,t)))
+   if(third){
+    astra??=makeAstra(screens.Donga)
+    astra.apply(t,renderer,camera)
+   }else stars.apply(t,renderer,camera,revised)
+  }
+  if(!landing)greet.apply(t>=13&&t<13+5/30?13:t,arrival)
+  shiftPeople(true)
+  if(!firing)fx.sample(t,frame,camera)
+  sparkle.sample(revised?-1:t)
+  fill.intensity=(revised&&t<5?0:ease(t,3.6,4))*(.63+1.3*Math.exp(-((t-4.09)**2)/.009))
+  for(const o of parts.keys())o.frustumCulled=false
+  const clock=t
+  for(const {batch,index,path} of actors){
+   const t=flightTime(path,clock,frame)
+   const {id,start,arrival:end,phase,hero}=path
+   batch.body.getMatrixAt(index,m)
+   m.decompose(p,q,s)
+   const fly=1-ease(t,end-.51,end)
+   const face=1-ease(t,end-.67,end-.03)
+   const u=t-start
+   const pulse=Math.sin(phase+u*6)
+   e.set(-.08+Math.sin(u*4+phase)*.145,hero?-.78-1.63*ease(t,1.28,2.02):-.69+.57*pulse,
+     Math.sin(u*5+phase)*.26)
+   bq.setFromEuler(e)
+   q.slerp(bq,face)
+   if(hero&&fourth&&output>=cut&&output<resume)q.slerp(arrivalFacing,1-ease(output,cut+6,resume-4))
+   // Use one rigid delta for body, accessories and the already blinking eyes.
+   const nod=ease(t,end-.03,end+.14)*(1-ease(t,end+.14,end+.39))
+   bq.setFromEuler(e.set(.22*nod,0,nod*(id%2?.16:-.16)))
+   q.multiply(bq)
+   path.point(t,p).lerp(vec().setFromMatrixPosition(m),1-fly)
+   p.x+=sidewalkShift(id)*(1-fly)
+   p.y-=nod*.039
+   if(hero){
+    const greet=ease(t,3.54,4.01)
+    q.multiply(bq.setFromEuler(e.set(.085*greet,.83*greet+.10*ease(t,4.22,4.83),-.13*greet)))
+   }
+   s.multiplyScalar(path.scale(t)*(revised&&hero?1+.20*ease(frame,718,735):1))
+   tweak.compose(p,q,s).multiply(m.invert())
+   for(const part of batch.parts){
+    part.getMatrixAt(index,tmp)
+    part.setMatrixAt(index,tmp.premultiply(tweak))
+    part.instanceMatrix.needsUpdate=true
+   }
+  }
+  if(firing){
+   fan??=makeBurst(people,batches)
+   fan.apply(output,renderer)
+  }
+  if(fourth&&output>=cut-14&&output<cut+16){
+   fan??=makeBurst(people,batches)
+   fan.grade(output)
+  }
+  let point
+  if(passing){
+   toss??=makeToss(people,batches,fill)
+   toss.apply(master-firstToss,camera)
+  }else if(landing&&third){
+   caress??=makeCaress(people,lead,fill)
+   point=caress.apply(frame)
+  }else if(landing){
+   welcome??=makeWelcome(people,lead,fill)
+   point=welcome.apply(frame)
+  }else if(t>=13+5/30-1e-7){
+   landmarks??=makeLandmarks(people,batches,fill)
+   landmarks.apply(t-13)
+   if(endCard&&revised){
+    signature??=makeFinale(screens,batches,true)
+    signature.apply(t-24,renderer,camera)
+   }else if(endCard){
+    finale??=makeFinale(screens,batches)
+    finale.apply(t-24,renderer,camera)
+   }else if(t>=18&&revised&&!third){
+    dust??=makeDust(people,batches)
+    dust.apply(t-18,renderer)
+   }else if(t>=18&&!third){
+    constellation??=makeConstellation(people,batches)
+    constellation.apply(t-18,renderer)
+   }
+  }else if(t>=5){
+   montage??=makeMontage(people,actors,fill)
+   montage.apply(t-5)
+  }
+  if(third){
+   north??=makeNorth(people,batches,fill)
+   north.apply(frame)
+   if(t>=18&&!endCard){
+    if(fourth){
+     skyTurn??=makeRise(people,batches,makeAstral)
+     skyTurn.apply(t-18,renderer,output)
+    }else{
+     rise??=makeRise(people,batches)
+     rise.apply(t-18,renderer)
+    }
+   }
+  }
+  if(t< -9&&!opening){
+   prologue??=makePrologue(people,screens.Ilmin,actors.find(a=>a.path.hero))
+   prologue.apply(t+21,renderer,revised)
+  }
+  if(revised&&frame>=632&&frame<(third?1067:1086)&&(!fourth||output>=cut+12)){
+   relay??=makeRelay(people,lead)
+   relay.apply(frame,camera,point,third)
+  }
+ }
+ function restore(){
+  fan?.restore();skyTurn?.restore();rise?.restore();north?.restore();toss?.restore();caress?.restore()
+  relay?.restore();welcome?.restore();signature?.restore();dust?.restore();extension?.restore()
+  finale?.restore()
+  constellation?.restore()
+  landmarks?.restore()
+  montage?.restore()
+  prologue?.restore()
+  stars.restore();astra?.restore();waves?.restore()
+  panels.restore();greet.restore();shiftPeople(false);fx.mesh.visible=false;key.visible=false
+  sparkle.sample(-1);fill.visible=false
+  for(const [part,was] of parts)part.frustumCulled=was
+ }
+ return {apply,restore,dispose(){restore();fan?.dispose();skyTurn?.dispose();rise?.dispose();north?.dispose();toss?.dispose();caress?.dispose();waves?.dispose();astra?.dispose();relay?.dispose();welcome?.dispose();signature?.dispose();dust?.dispose();extension?.dispose();finale?.dispose();constellation?.dispose();landmarks?.dispose();montage?.dispose();prologue?.dispose();stars.dispose();panels.dispose();fx.dispose();sparkle.dispose();key.removeFromParent();fill.removeFromParent()}}
+}

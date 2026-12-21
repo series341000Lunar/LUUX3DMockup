@@ -6,6 +6,7 @@ import {join} from 'node:path'
 // instead of silently losing a hook when the common editor changes.
 export function installTour(dst){
  const viewer='architecture/viewer/src/'
+ fs.cpSync(new URL('../connect/',import.meta.url),join(dst,viewer,'connect'),{recursive:true})
  function patch(name,edits){
   const file=join(dst,name)
   let js=fs.readFileSync(file,'utf8')
@@ -27,16 +28,35 @@ export function installTour(dst){
  ])
  patch(viewer+'camera-track.js',[
   ['return {start,heights,take:{mode,name:',`const cue=s.cue
-  if(cue!==undefined&&!['city','wall','flight','posted','finale'].includes(cue))fail('전광판 연출을 확인하세요.')
+  if(cue!==undefined&&!['city','wall','flight','posted','finale','connect','revision','r3','r4'].includes(cue))fail('전광판 연출을 확인하세요.')
+  const hasClock=cue==='connect'||cue==='revision'||cue==='r3'||cue==='r4'
+  const connectOffset=hasClock?number(s.connectOffset??0,cue==='r4'?-27.5:cue==='r3'?-25:-21,cue==='r4'?35.5:cue==='r3'?31:29,'닷츠 시퀀스 시작점'):undefined
   const safeWidth=s.safeWidth===undefined?0:number(s.safeWidth,0,1.8,'세로 구도')
-  return {start,heights,take:{...(cue?{cue}:{}),...(safeWidth?{safeWidth}:{}),mode,name:`],
+  return {start,heights,take:{...(cue?{cue}:{}),...(hasClock?{connectOffset}:{}),...(safeWidth?{safeWidth}:{}),mode,name:`],
+  ['return b&&frame>a.frame?mix(a.hour,b.hour,','return !project.sunStep&&b&&frame>a.frame?mix(a.hour,b.hour,'],
+  ['const trafficAt=frame=>project.trafficEnabled?traffic.at(frame):{seconds:0,speed:0}',`const origin=data.trafficOrigin==null?0:number(data.trafficOrigin,0,3600,'교통 시작 시각')
+ if(origin)project.trafficOrigin=origin
+ if(data.sunStep===true)project.sunStep=true
+ function trafficAt(frame){
+  if(!project.trafficEnabled)return {seconds:0,speed:0}
+  const value=traffic.at(frame)
+  return origin?{...value,seconds:value.seconds+origin}:value
+ }`],
   ['return {project,total,segments,at,hourAt,trafficAt,seconds:total/hz(data.fps)}',`function sample(frame){
   const pose=at(frame),cue=segments[pose.index].take.cue
-  if(cue)pose.show={effect:cue,safeWidth:segments[pose.index].take.safeWidth||0,time:(segments[pose.index].start+pose.local)/hz(data.fps),local:pose.local/hz(data.fps)}
+  if(cue)pose.show={effect:cue,safeWidth:segments[pose.index].take.safeWidth||0,time:(segments[pose.index].start+pose.local)/hz(data.fps),local:(segments[pose.index].take.connectOffset||0)+pose.local/hz(data.fps)}
+  if(cue==='r4')Object.assign(pose.show,outputClock(pose.show.local))
+  if(cue==='r3')Object.assign(pose.show,masterClock(pose.show.local))
+  if(cue==='revision'){
+   pose.show.revision=revisionFrame(pose.show.local)
+   pose.show.local=(reference(pose.show.revision)-630)/30
+  }
+  if(((cue==='connect'&&pose.show.local>=5)||((cue==='revision'||cue==='r3'||cue==='r4')&&pose.show.revision>=736))&&pose.lookAt)pose.show.focus=Math.hypot(...pose.eye.map((n,i)=>n-pose.lookAt[i]))
   return pose
  }
  return {project,total,segments,at:sample,hourAt,trafficAt,seconds:total/hz(data.fps)}`]
  ])
+ fs.appendFileSync(join(dst,viewer,'camera-track.js'),"\nimport {revisionFrame,reference} from './connect/revision/timing.js'\nimport {masterClock} from './connect/r3/timing.js'\nimport {outputClock} from './connect/r4/timing.js'\n")
  patch(viewer+'director.js',[
   ["import {compile,", "import {mountTour} from './tour-player.js'\nimport {compile,"],
   ['const el=panel(),ctl=api.shotControl','let tour,previewTotal=0\n const el=panel(),ctl=api.shotControl'],
@@ -79,6 +99,7 @@ export function installTour(dst){
   ["import {makeHover}", "import {tourScene} from './tour-scene.js'\nimport {makeHover}"],
   ["const shotControl={",`let staging
  const shotControl={
+  warmConnect(){render()},
   checkpoint(){
    const state={current,moved,tracked,foot:foot&&{...foot},backup,clipOrigin,beforeNight,
     disabled:LAYERS.filter(id=>groups[id]&&!settings.visible[id]),outline:settings.outline,
@@ -118,7 +139,7 @@ export function installTour(dst){
     notify();requestDraw()
    }
   },`],
-  ['if(options.simple)monochrome(true);',`staging=tourScene({groups,screens,mapping,onAir,hover,popScene,materials})
+  ['if(options.simple)monochrome(true);',`staging=tourScene({groups,screens,mapping,onAir,hover,popScene,materials,renderer})
  if(options.simple)monochrome(true);`],
   ['c.fov=pose.fov;c.near=pose.near;c.updateProjectionMatrix()',`c.fov=pose.fov;c.near=pose.near;c.updateProjectionMatrix()
   if(pose.show?.safeWidth>c.aspect){
@@ -127,7 +148,7 @@ export function installTour(dst){
    c.projectionMatrix.elements[5]*=zoom
   }`],
   ['function render(clean=false){',`function render(clean=false){
-  if(tracked?.show&&staging)return staging.render(tracked.show,()=>renderView(clean))
+  if(tracked?.show&&staging)return staging.render(tracked.show,camera,()=>renderView(clean))
   return renderView(clean)
  }
  function renderView(clean=false){`],
@@ -138,8 +159,9 @@ export function installTour(dst){
   ['const pose=session.sequence(time),eye=session.eye','const pose=session.sequence(time),eye=session.eye;showCue=pose.show'],
   ['projectShot(eye,pose)','eye.aspect=showCue?w/h:camera.aspect;projectShot(eye,pose)'],
   ['eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(session.x,session.y,1))','if(!showCue)eye.projectionMatrix.premultiply(new T.Matrix4().makeScale(session.x,session.y,1))'],
-  ['previews.update(session.eye)', 'staging.render(showCue,()=>{\n    previews.update(session.eye)'],
-  ['else renderer.render(scene,session.eye)','else renderer.render(scene,session.eye)\n    })'],
+  ['previews.update(session.eye)', 'staging.render(showCue,session.eye,()=>{\n    previews.update(session.eye)'],
+  ['renderer.render(scene,camera);','if(staging)staging.paint(scene,camera,tracked?.show);else renderer.render(scene,camera);'],
+  ['else renderer.render(scene,session.eye)','else staging.paint(scene,session.eye,showCue)\n    })'],
   ['pedestrians.dispose();','staging?.dispose();pedestrians.dispose();']
  ])
 }
