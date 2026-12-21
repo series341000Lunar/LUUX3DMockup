@@ -9,6 +9,8 @@ const report={browser:t.browser.version(),tests:[]}
 const pass=x=>{console.log('PASS',x);report.tests.push(x)}
 try{
  await t.goto();await t.legacy()
+ const english=await p.locator('html').getAttribute('lang')==='en'
+ const complete=english?/^Done ·/:/^완료 ·/
  await p.evaluate(()=>{const f=document.createElement('iframe');f.hidden=true;f.name='fixture';document.body.append(f)})
  const lab=p.frame({name:'fixture'})
  await lab.addScriptTag({content:code})
@@ -69,7 +71,7 @@ try{
     ctx.drawImage(c,(b.x-a.x)*c.width/a.width,(b.y-a.y)*c.height/a.height,b.width*c.width/a.width,b.height*c.height/a.height,0,0,target.width,target.height)
     return target.toDataURL().split(',')[1]
    })
-   assert.match(await start(),/^완료/)
+   assert.match(await start(),complete)
    const actual=await p.evaluate(async ext=>{
     const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle(document.querySelector('#filmStatus').textContent.split(' · ').at(-1))
     const file=await (await dir.getFileHandle('LUUX_000000.'+ext)).getFile()
@@ -109,10 +111,10 @@ try{
   }
   await p.click('#filmCancel')
   await p.waitForFunction(()=>!document.querySelector('#filmClose').disabled)
-  assert.match(await p.textContent('#filmStatus'),/취소됨/)
+  assert.match(await p.textContent('#filmStatus'),english?/^Canceled/:/^취소됨/)
   assert(await frame.evaluate(()=>testClips().every(v=>!v.paused)))
   await p.fill('#filmLength','2')
-  assert.match(await start(),/^완료/)
+  assert.match(await start(),complete)
   const data=await lab.evaluate(()=>videoTest.result({w:640,h:360,count:60}))
   writeFileSync(t.folder+mode+'.mp4',Buffer.from(data,'base64'))
   assert(await frame.evaluate(()=>testClips().every(v=>!v.paused)))

@@ -31,6 +31,22 @@
 #director .ct-edit #ctConnect:not(#ctRemove){width:auto;padding:0 10px;background:#294268;color:#d3e7ff}
 #director .ct-edit button.ct-original:not(#ctRemove){width:auto;padding:0 9px;color:#c5daee;background:#24344e}
 #director .ct-edit #ctConnect:hover{background:#365a89}
+#director .ct-edit #ctA2:not(#ctRemove),#director #ctA2Empty{background:var(--mint);color:#102c34;width:auto;padding:0 11px}
+#director #ctSound[aria-pressed=true],#luux-tour #tourSound[aria-pressed=true]{color:#ffb484}
+#luux-tour #tourListen{position:absolute;top:64%;transform:translateY(-50%);padding:8px 22px;background:#b4f7df;color:#071127;font-size:16px;font-weight:700;box-shadow:0 8px 30px #02091760}
+#luux-tour.a2-mode{background:none}
+/* Keep the master gate while touring, including in portrait windows. */
+body.a2-show{background:#000}
+body.a2-show #scene{margin:auto;width:min(100vw,177.777778vh);height:min(100vh,56.25vw)}
+body.a2-show .map-credits{left:auto;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom))}
+body.a2-show .map-credits .luux-credit{display:none}
+#luux-tour.a2-mode :is(.tour-caption,.tour-controls){transition:opacity .24s}
+#luux-tour.a2-mode.cinema :is(.tour-caption,.tour-controls){opacity:0;pointer-events:none}
+#luux-tour.a2-mode.cinema{cursor:none}
+body.touring.a2-masked .map-credits{visibility:hidden}
+#ctEmpty:has(#ctA2Empty){flex-wrap:wrap;overflow:auto}
+@media(max-width:1100px){#ctEmpty:has(#ctA2Empty)>span{display:none}}
+@media(max-width:580px){#director #ctA2Empty,#director #ctConnectEmpty{padding:0 5px;height:25px;font-size:11px}}
 @media(max-width:700px){
  #luux-tour{padding-inline:10px}
  #luux-tour .tour-caption{top:14px;left:12px;padding:9px 13px;gap:3px}

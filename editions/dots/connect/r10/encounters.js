@@ -1,4 +1,5 @@
 import {makeFelipe} from './felipe.js'
+import {makeFelipe12} from '../a2/felipe.js'
 import {makeFrog} from './frog.js'
 import {makeSelfie10} from './selfie.js'
 import {makeMusic} from '../r11/music.js'
@@ -9,14 +10,14 @@ import {makeFaces} from './faces.js'
 // These overrides exist only for one draw. Never advance an actor by dt.
 // Restore the masks before the earlier takes restore their own instance data.
 export function makeEncounters(context){
- let felipe,frog,selfie,faces,music,baker,cookie
+ let felipe,felipeA2,frog,selfie,faces,music,baker,cookie
  const stack=[]
- function apply(n,camera,renderer,revised=false,short=false){
+ function apply(n,camera,renderer,revised=false,short=false,a2=false){
   function use(rig,pose,version){
    stack.push(rig)
    return rig.apply(n,camera,renderer,pose,version)
   }
-  if(n>=285&&n<635)use(felipe??=makeFelipe(context))
+  if(n>=285&&n<635)use(a2?(felipeA2??=makeFelipe12(context)):(felipe??=makeFelipe(context)))
   if(n<1030||n>=1502)return
   let actor
   const photo=revised&&camera.userData?.luuxReportPhoto===true
@@ -39,7 +40,7 @@ export function makeEncounters(context){
  }
  function dispose(){
   restore()
-  for(const rig of [faces,cookie,baker,music,selfie,frog,felipe])rig?.dispose()
+  for(const rig of [faces,cookie,baker,music,selfie,frog,felipe,felipeA2])rig?.dispose()
  }
  return {apply,restore,dispose}
 }

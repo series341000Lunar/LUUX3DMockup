@@ -405,11 +405,16 @@ body[data-page=home] .luux-credit{position:relative;left:calc((100% - var(--wide
 .dh-loc,.dh-actions,.dh-desk,.dh-trips button{display:flex;align-items:center}
 .dh-loc{gap:5px;font-size:16px;font-weight:680}
 .dh-loc span{font:700 11px/1.2 Arial;letter-spacing:.12em;border-left:1px solid #a8adbb;padding-left:13px;margin-left:8px;color:#3752ac}
-#home h1{font-size:min(8.7vw,115px);line-height:1.14;letter-spacing:-.088em;margin:16px 0 12px -.04em;font-weight:900}
+#home h1{font-size:min(8.7vw,115px);line-height:1.14;letter-spacing:-.044em;margin:16px 0 12px -.04em;font-weight:900}
 .dh-copy p{color:#495169;font-size:clamp(16px,1.45vw,21px);line-height:1.52;font-weight:510}
 .dh-actions{margin-top:clamp(22px,4vh,44px);gap:12px}
 .dh-actions button{border-radius:50px;height:56px;font-size:16px;font-weight:700;padding:0 20px;border:1px solid #c9cdd6}
 .dh-actions small{font-weight:520;color:#5d6680}
+#home .dh-film{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 19px;margin-top:12px;border-radius:24px;height:44px;background:#152340;color:white;font-size:16px;letter-spacing:-.03em}
+#home .dh-film:hover{background:#284278}
+#home .dh-film small{font-size:12px;font-weight:650;letter-spacing:.015em;color:#bfdaff}
+#home .dh-film svg:first-child{color:#90f3d4}
+@media(max-width:800px){#home .dh-film{margin-top:10px;font-size:15px;height:41px;width:min(100%,437px)}}
 #home [data-event-go=entrance]{background:#234de7;color:white;padding:0 26px;border:none;gap:15px;font-size:18px}
 #home [data-event-go=entrance]:hover{background:#143bc2}
 #home [data-event-go=demo]:hover,#home .choice:hover{background:#fff;border-color:#9daeca}
@@ -420,7 +425,7 @@ body[data-page=home] .luux-credit{position:relative;left:calc((100% - var(--wide
 .dh-green{width:23%;left:15%;bottom:-12%;transform:rotate(8deg)}
 .dh-gold{width:22%;right:-4%;top:-9%;transform:rotate(13deg)}
 .dh-trips{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-#home .dh-trips button{padding:0 5% 0 3%;gap:3%;border-radius:22px;min-height:100px;text-align:left;background:#dde8ff;color:var(--ink);font-size:clamp(19px,1.8vw,26px);letter-spacing:-.055em;font-weight:790;line-height:1.4}
+#home .dh-trips button{padding:0 5% 0 3%;gap:3%;border-radius:22px;min-height:100px;text-align:left;background:#dde8ff;color:var(--ink);font-size:clamp(19px,1.8vw,26px);letter-spacing:-.035em;font-weight:790;line-height:1.4}
 #home .dh-trips button+button{background:#ffe1ed}
 .dh-trips small{display:block;font-size:14px;color:#454c63;font-weight:520;letter-spacing:-.03em;margin-top:4px}
 .dh-trips button>svg,.dh-trips img{width:24%;height:clamp(98px,14vh,137px);object-fit:contain;transition:transform .22s}

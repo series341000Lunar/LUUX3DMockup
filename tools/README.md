@@ -13,6 +13,8 @@ node tools/verify.mjs --full
 
 ## 이벤트판과 정규판
 
+이벤트 화면에 새 한글을 추가하면 저장소의 Noto Sans KR에서 공용 글꼴을 다시 만듭니다. `fonttools[woff]`가 설치된 Python에서 `python editions/dots/locale/font.py`를 실행하고 이벤트판을 빌드합니다. `node editions/dots/check-home.mjs <이벤트판-source-경로>`와 같은 명령 끝에 `offline`을 붙인 검사는 첫 언어, 언어 선택 저장, 주요 한국어 문구에 적용된 폰트를 확인합니다.
+
 두 판의 배포 파일과 모델은 매번 검사한다. 기본 Chrome 검사 대상은 루트의 닷츠 이벤트판이다. 정규판도 별도 실행한다. 결과의 `edition`과 `tree`를 대조한 뒤 같은 커밋으로 배포한다. `--failed`는 원래 보고서에 기록된 판을 따른다.
 
 ```powershell

@@ -226,7 +226,7 @@ export function connect(batches,people,screens){
  const roofParts=batches.filter(b=>b.motion[0].id>=1010&&b.motion[0].id<1016).flatMap(b=>b.parts)
  const masked=new Map()
  const arrivalFacing=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(new T.Vector3(-11,1.2,-10),new T.Vector3(),new T.Vector3(0,1,0)))
- function apply(t,renderer,camera,frame,master,output,fifth=false,n,seven,eight,nine,ten,eleven,twelve){
+ function apply(t,renderer,camera,frame,master,output,fifth=false,n,seven,eight,nine,ten,eleven,twelve,a2){
   const frog=ten>=1164&&ten<1272,selfie=ten>=1317&&ten<1449
   const seventh=seven!=null
   const sixth=n!=null,drifting=sixth&&n>=886&&n<1110
@@ -417,7 +417,7 @@ export function connect(batches,people,screens){
   }
   if(ten!=null){
    encounters??=makeEncounters({people,batches,actors,lead,fill})
-   encounters.apply(ten,camera,renderer,eleven!=null,twelve!=null)
+   encounters.apply(ten,camera,renderer,eleven!=null,twelve!=null,a2)
   }
  }
  function restore(){

@@ -47,7 +47,10 @@ try{
    if(await f.locator('.mn-type-row').isHidden())await f.click('.mn-type')
    await f.fill('.mn-type-row input','LUUX '+(i+1))
    await f.click('.mn-insert');await f.click('.mn-attach')
-   await f.waitForFunction(n=>document.querySelector('.mn-total').textContent===n+'장',i+1)
+   await f.waitForFunction(n=>{
+    const count=document.documentElement.lang==='en'?n+(n===1?' note':' notes'):n+'장'
+    return document.querySelector('.mn-total').textContent===count
+   },i+1)
   }
   await f.selectOption('.mn-speed','3000')
   for(const [idx,id] of ['Donga','Ilmin'].entries()){
@@ -103,7 +106,7 @@ try{
     await p.click('#filmStart')
     await p.waitForFunction(()=>!document.querySelector('#filmClose').disabled,null,{timeout:90000})
     const result=await p.textContent('#filmStatus')
-    assert.match(result,/^완료/)
+    assert.match(result,await p.locator('html').getAttribute('lang')==='en'?/^Done ·/:/^완료 ·/)
     const frames=await p.evaluate(async()=>{
      if(window.savedFrames)return window.savedFrames
      const folder=await (await navigator.storage.getDirectory()).getDirectoryHandle(document.querySelector('#filmStatus').textContent.split(' · ').at(-1))

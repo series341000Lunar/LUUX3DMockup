@@ -39,7 +39,10 @@ import {eleventhProgram} from './connect/r11/program.js'
 const r11=eleventhProgram(r10)
 import {twelfthProgram} from './connect/r12/program.js'
 const r12=twelfthProgram(r11)
-const programs={demo,r12,r11,r10,r9b,r9,r8,r7,r6,r5,r4,r3,revision,landing,connect:launch,birth,ignition:joined,first,complete,montage,story,landmarks,mainfilm,climax,film45,finale,film50}
+import {a2Program} from './connect/a2/program.js'
+import {makePlayback,scoreURL} from './connect/a2/playback.js'
+const a2=a2Program(r12)
+const programs={demo,a2,r12,r11,r10,r9b,r9,r8,r7,r6,r5,r4,r3,revision,landing,connect:launch,birth,ignition:joined,first,complete,montage,story,landmarks,mainfilm,climax,film45,finale,film50}
 import './tour-player.css'
 
 const $=id=>document.getElementById(id)
@@ -55,19 +58,52 @@ export function mountTour(api,d,toast){
  <div class="tour-controls">
   ${button('tourRestart','처음부터','M5 5v14M19 5 8 12l11 7Z')}
   ${button('tourPlay','일시정지','M8 5v14M16 5v14')}
+  <button id="tourSound" type="button" hidden></button>
   <output id="tourClock"></output>
   <div class="tour-rail"><div id="tourTicks"></div><input type="range" min="0" step="1" id="tourSeek" aria-label="시연 위치"></div>
   <button id="tourEdit">연출에서 열기</button>
   ${button('tourStop','시연 종료','M5 5l14 14M19 5 5 19')}
  </div>
+ <button id="tourListen" type="button" hidden>소리와 함께 재생</button>
  <div id="tourFinish" hidden><strong>나의 다짐도 서울에 띄워 볼까요?</strong>
  <div><button id="tourAgain">다시 보기</button><button id="tourJoin">메모 쓰러 가기 →</button></div></div>`
  document.body.append(panel)
  let saved=null,last='',lastPlay=null,show=demo
  const active=()=>!!saved
+ const sound=makePlayback(blocked=>{
+  d.pause()
+  if(saved&&show===a2)$('tourListen').hidden=false
+  if(!blocked)toast('음악을 불러오지 못했습니다. 다시 재생해 주세요.')
+  else if(!saved)toast('재생을 눌러 소리를 켜 주세요.')
+ })
+ const monitor=document.createElement('button')
+ monitor.id='ctSound'
+ $('ctNext').after(monitor)
+ function volume(){
+  for(const btn of [monitor,$('tourSound')]){
+   const label=sound.muted?'소리 켜기':'음소거'
+   btn.title=label;btn.setAttribute('aria-label',label);btn.setAttribute('aria-pressed',String(sound.muted))
+   btn.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9'+(sound.muted?'l6 6m0-6-6 6':'a4.5 4.5 0 0 1 0 6m3-9a9 9 0 0 1 0 12')+'"/></svg>'
+  }
+ }
+ monitor.onclick=$('tourSound').onclick=()=>{sound.muted=!sound.muted;volume()}
+ $('tourListen').onclick=()=>{d.play();sync()}
+ volume()
+ let idle
+ function reveal(){
+  clearTimeout(idle);panel.classList.remove('cinema')
+  if(saved&&show===a2&&d.info().playing)idle=setTimeout(()=>panel.classList.add('cinema'),2100)
+ }
+ for(const event of ['pointermove','pointerdown','focusin','keydown'])panel.addEventListener(event,reveal)
  function sync(){
+  const info=d.info()
+  monitor.hidden=!info.a2Score
   if(!saved)return
-  const {frame,total,fps,take,playing}=d.info()
+  $('tourSound').hidden=show!==a2
+  if(show!==a2||!sound.blocked)$('tourListen').hidden=true
+  if(show===a2&&lastPlay!==info.playing)reveal()
+  const {frame,total,fps,take,playing}=info
+  if(show===a2)document.body.classList.toggle('a2-masked',frame<30||frame>=2335)
   const title=show.takes[take].name
   const final=frame>=total-1&&!playing
   $('tourFinish').hidden=!final
@@ -92,7 +128,8 @@ export function mountTour(api,d,toast){
  function finish(){
   if(!saved)return
   const prior=saved;saved=null
-  panel.hidden=true;document.body.classList.remove('touring')
+  reveal();panel.classList.remove('a2-mode')
+  panel.hidden=true;document.body.classList.remove('touring','a2-masked','a2-show')
   prior.restore()
   if(!document.hidden)api.renderer.domElement.focus({preventScroll:true})
  }
@@ -101,11 +138,13 @@ export function mountTour(api,d,toast){
   if(saved)finish()
   show=next;last='';lastPlay=null
   $('tourJoin').hidden=show!==demo
-  const range=show===r12?'R12  ·  00–82.5':show===r11?'R11  ·  00–92.5':show===r10?'R10  ·  00–77.5':show===r9b?'R9B  ·  00–74.8':show===r9?'R9  ·  00–74.8':show===r8?'R8  ·  00–71':show===r7?'R7  ·  00–66':show===r6?'R6  ·  00–64':show===r5?'R5  ·  00–63':show===r4?'R4  ·  00–63':show===r3?'R3  ·  00–56':show===revision?'R2  ·  00–50':show===landing?'R2  ·  23–29':show===film50?'00–50':show===finale?'45–50':show===film45?'00–45':show===climax?'39–45':show===mainfilm?'00–39':show===landmarks?'34–39':show===story?'00–34':show===montage?'26–34':show===launch?'21–26':show===birth?'12–21':show===first?'00–12':show===complete?'00–26':'12–26'
+  panel.classList.toggle('a2-mode',show===a2)
+  const range=show===a2?'A2  ·  00–90':show===r12?'R12  ·  00–82.5':show===r11?'R11  ·  00–92.5':show===r10?'R10  ·  00–77.5':show===r9b?'R9B  ·  00–74.8':show===r9?'R9  ·  00–74.8':show===r8?'R8  ·  00–71':show===r7?'R7  ·  00–66':show===r6?'R6  ·  00–64':show===r5?'R5  ·  00–63':show===r4?'R4  ·  00–63':show===r3?'R3  ·  00–56':show===revision?'R2  ·  00–50':show===landing?'R2  ·  23–29':show===film50?'00–50':show===finale?'45–50':show===film45?'00–45':show===climax?'39–45':show===mainfilm?'00–39':show===landmarks?'34–39':show===story?'00–34':show===montage?'26–34':show===launch?'21–26':show===birth?'12–21':show===first?'00–12':show===complete?'00–26':'12–26'
   $('tourFinish').querySelector('strong').textContent=show!==demo?'CONNECT THE DOTS  ·  '+range+' s':'나의 다짐도 서울에 띄워 볼까요?'
   if(d.info().recording)throw Error('동선 녹화를 먼저 종료하세요.')
   saved={restore:d.preview(show)}
   panel.hidden=false;document.body.classList.add('touring')
+  document.body.classList.toggle('a2-show',show===a2)
   const {total}=d.info()
   $('tourSeek').max=total-1
   let n=0
@@ -183,6 +222,7 @@ export function mountTour(api,d,toast){
  choice.add(new Option('닷츠 · R10','r10'))
  choice.add(new Option('닷츠 · R11','r11'))
  choice.add(new Option('닷츠 · R12','r12'))
+ choice.add(new Option('닷츠 · A2','a2'))
  choice.onchange=()=>d.setCue(choice.value)
  $('ctEase').after(choice)
  const playLaunch=document.createElement('button')
@@ -190,6 +230,11 @@ export function mountTour(api,d,toast){
  playLaunch.textContent='▶  Connect the Dots R12'
  playLaunch.title='Connect the Dots · 01:22:15'
  playLaunch.onclick=()=>visit('r12')
+ const finalLaunch=document.createElement('button')
+ finalLaunch.id='ctA2'
+ finalLaunch.textContent='▶  Connect the Dots A2 · 1:30'
+ finalLaunch.title='최종본 · 음악과 효과음 포함'
+ finalLaunch.onclick=()=>visit('a2')
  const original=document.createElement('button')
  original.className='ct-original'
  original.id='ctOriginal'
@@ -251,10 +296,12 @@ export function mountTour(api,d,toast){
  eleventh.title='Connect the Dots · R11 · 01:32:15'
  eleventh.textContent='R11'
  eleventh.onclick=()=>visit('r11')
- choice.after(playLaunch,eleventh,tenth,ninthB,ninth,eighth,seventh,sixth,fifth,fourth,third,second,original)
+ choice.after(finalLaunch,playLaunch,eleventh,tenth,ninthB,ninth,eighth,seventh,sixth,fifth,fourth,third,second,original)
  const emptyLaunch=playLaunch.cloneNode(true)
  emptyLaunch.id='ctConnectEmpty'
  emptyLaunch.onclick=playLaunch.onclick
- $('ctDemo').after(emptyLaunch)
- return {sync,finish,active,visit,project:()=>structuredClone(saved?show:demo)}
+ const finalEmpty=finalLaunch.cloneNode(true)
+ finalEmpty.id='ctA2Empty';finalEmpty.onclick=finalLaunch.onclick
+ $('ctDemo').after(finalEmpty,emptyLaunch)
+ return {sync,finish,active,visit,sound,scoreURL,project:()=>structuredClone(saved?show:demo)}
 }

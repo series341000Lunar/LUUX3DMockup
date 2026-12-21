@@ -91,7 +91,10 @@ try{
  await p.waitForFunction(()=>!document.querySelector('#saveOffline').disabled)
  console.log('to save',await p.locator('#saveOffline').textContent())
  await p.click('#saveOffline')
- await p.waitForFunction(()=>document.querySelector('#saveOffline').textContent.includes('완료'),null,{timeout:150000})
+ await p.waitForFunction(()=>{
+  const label=document.documentElement.lang==='en'?'All files saved ✓':'전체 저장 완료 ✓'
+  return document.querySelector('#saveOffline').textContent===label
+ },null,{timeout:150000})
  console.log('complete',await report())
  if(!process.argv.includes('--update-only')){
  await p.close()

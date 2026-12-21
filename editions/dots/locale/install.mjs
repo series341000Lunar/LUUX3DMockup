@@ -5,6 +5,10 @@ import assert from 'node:assert/strict'
 export function installLocale(dst){
  const studio='source/src/',viewer='architecture/viewer/src/'
  const asset=name=>new URL(name,import.meta.url)
+ // The event copy gets the same Noto Sans KR glyph set on both sides of the iframe.
+ for(const path of ['art/Seoul.woff2','3d/assets/site.woff2']){
+  fs.copyFileSync(asset('DotsUI.woff2'),join(dst,'source/public',path))
+ }
  function patch(name,changes){
   const path=join(dst,name)
   let text=fs.readFileSync(path,'utf8')
@@ -14,6 +18,13 @@ export function installLocale(dst){
   }
   fs.writeFileSync(path,text)
  }
+ patch('source/index.html',[
+  ['<html lang="ko">','<html lang="en">'],
+  ['청계천로 1 동아미디어센터와 일민미술관의 사이니지를 현장 사진 또는 3D 모델에서 확인하고 저장합니다.','Explore Dots HQ in Seoul, watch Connect the Dots with the A2 soundtrack, and preview your artwork in Signage Studio.'],
+  ['닷츠 광장을 준비하고 있어요…','Preparing Dots Plaza…'],
+  ['>다시 불러오기</button>','>Reload</button>']
+ ])
+ patch('architecture/viewer/index.html',[['<html lang="ko">','<html lang="en">']])
  for(const dir of [studio,viewer]){
   for(const name of ['dots-lang.js','labels.json'])fs.copyFileSync(asset(name),join(dst,dir,name))
   fs.appendFileSync(join(dst,dir+(dir===studio?'studio.css':'style.css')),'\n'+fs.readFileSync(asset(dir===studio?'studio.css':'viewer.css'),'utf8')+'\n')

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {makeCredits} from './connect/a2/credits.js'
+import {duration as body} from './connect/r12/program.js'
 import {field} from './connect/r12/interview.js'
 import {makeFieldReport,makeTitle} from './connect/r11/report.js'
 import {exposure} from './connect/r9/program.js'
@@ -26,7 +28,7 @@ function texture(canvas,flipY){
 }
 export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials,renderer}){
  const wall=groups.People?.getObjectByName('Plaza_MemoWall')
- let fieldReport,report,title,bg,ink,wallMap,led,layout,previous,portrait,sky,opening
+ let fieldReport,report,title,bg,ink,wallMap,led,layout,previous,portrait,sky,opening,credits
  function paintCity(scene,camera,cue){
   const arrival=cue?.revision>=736&&cue.revision<870
   if(!cue?.focus||(!arrival&&cue.local<=5)||cue.local>=18.88)return renderer.render(scene,camera)
@@ -60,7 +62,11 @@ export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials
  }
  function render(cue,camera,draw){
   if(!cue)return draw()
-  const {effect,time,local}=cue
+  if(cue.a2Frame>=body){
+   credits??=makeCredits()
+   return credits.draw(renderer,cue.a2Frame)
+  }
+  const {time,local}=cue,effect=cue.effect==='a2'?'r12':cue.effect
   const launch=effect==='connect'||effect==='revision'||effect==='r3'||effect==='r4'||effect==='r5'||effect==='r6'||effect==='r7'||effect==='r8'||effect==='r9'||effect==='r9b'||effect==='r10'||effect==='r11'||effect==='r12'
   if(!launch)prepare()
   const clock=launch?Math.min(29,local):time
@@ -102,7 +108,7 @@ export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials
     return report.render(renderer,camera,cue.reportFrame,draw)
    }
    if(launch){
-    const result=hover.connect(clock,screens,draw,renderer,camera,cue.revision,real,cue.master,cue.output,effect==='r5'||effect==='r6'||effect==='r7'||effect==='r8'||effect==='r9'||effect==='r9b'||effect==='r10'||effect==='r11'||effect==='r12',cue.r6Frame,cue.r7Frame,cue.r8Frame,cue.r9Frame,cue.r10Frame,cue.r11Frame,cue.r12Frame)
+    const result=hover.connect(clock,screens,draw,renderer,camera,cue.revision,real,cue.master,cue.output,effect==='r5'||effect==='r6'||effect==='r7'||effect==='r8'||effect==='r9'||effect==='r9b'||effect==='r10'||effect==='r11'||effect==='r12',cue.r6Frame,cue.r7Frame,cue.r8Frame,cue.r9Frame,cue.r10Frame,cue.r11Frame,cue.r12Frame,cue.a2Frame!=null)
     if(cue.r9Frame<90){
      opening??=makeOpening()
      opening.draw(renderer,cue.r9Frame)
@@ -123,5 +129,5 @@ export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials
    g.setAttribute('uv',uv);materials.time.value=water
   }
  }
- return {render,paint:paintCity,exposure,dispose(){fieldReport?.dispose();report?.dispose();title?.dispose();opening?.dispose();sky?.dispose();portrait?.dispose();hover.dispose();wallMap?.dispose();led?.dispose()}}
+ return {render,paint:paintCity,exposure,dispose(){credits?.dispose();fieldReport?.dispose();report?.dispose();title?.dispose();opening?.dispose();sky?.dispose();portrait?.dispose();hover.dispose();wallMap?.dispose();led?.dispose()}}
 }

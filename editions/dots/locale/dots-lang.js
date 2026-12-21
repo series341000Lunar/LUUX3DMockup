@@ -9,7 +9,7 @@ function initial(){
  const preferred=query.get('lang')
  if(valid(preferred))return preferred
  try{const k=localStorage.getItem(prefs);if(valid(k))return k}catch{}
- return 'ko'
+ return 'en'
 }
 let current=initial()
 export const language=()=>current

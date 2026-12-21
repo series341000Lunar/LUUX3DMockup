@@ -122,7 +122,8 @@ for(const variant of ['web','offline']){
    await p.click('#filmStart')
    await p.waitForFunction(()=>!document.querySelector('#filmClose').disabled,null,{timeout:60000})
    report.output=await p.textContent('#filmStatus')
-   assert.match(report.output,/^완료 · 15장/)
+   const english=await p.locator('html').getAttribute('lang')==='en'
+   assert.match(report.output,english?/^Done · 15 frames ·/:/^완료 · 15장 ·/)
    const stamps=await f.evaluate(()=>window.stamps)
    assert.equal(stamps.length,15)
    assert(stamps.every((row,i)=>row.length===10&&row.every(t=>Math.abs(t-i/30)<1e-8)))
