@@ -8,6 +8,12 @@
 
 ## Connect the Dots · A2
 
+Connect the Dots is an independent, non-commercial fan project by LUNARGAGARIN. The creator’s original contributions to the film, artwork and documentation are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) only to the extent that the creator holds the applicable rights. This license excludes software, OpenAI names and logos, Dots characters, related brand assets, recreations of those assets and third-party materials. Their respective rights holders retain their rights. This project is not affiliated with, sponsored by or endorsed by OpenAI.
+
+직접 제작하고 권리를 보유한 영상·아트·문서의 창작 부분만 비영리 공유와 수정이 가능합니다. 자체 소스코드는 별도 허락이 없는 한 권리를 유보합니다. 지도 데이터는 © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright)이며 외부 자료는 각자의 조건을 따릅니다.
+
+[License and exclusions](LICENSE.md) · [Credits](credits.txt)
+
 이벤트판은 영어로 시작합니다. 홈에서 한국어·영어·중국어를 선택하면 다음 방문에도 해당 언어를 사용합니다. 주소에 `?lang=ko`, `?lang=en`, `?lang=zh`를 붙이면 저장된 설정을 바꾸지 않고 해당 언어로 열 수 있습니다.
 
 닷츠 이벤트 홈에서 **Connect the Dots A2 · 1:30**을 선택하면 3D 장면이 A2 음악과 효과음에 맞춰 재생됩니다. 기존 자동 시연과 **연출 → Connect the Dots R12**는 그대로 사용할 수 있습니다. 웹에서는 `?studio=a2`, 단일 HTML에서는 파일명 `Connect-01-30-A2.html`로 바로 시작할 수 있습니다. 자동재생이 제한된 환경에서는 **소리와 함께 재생**을 누르세요.
