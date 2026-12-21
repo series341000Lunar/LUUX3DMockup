@@ -43,7 +43,9 @@ body[data-page=home] .luux-credit{position:relative;left:calc((100% - var(--wide
 #home .choice:before,#home .choice:after,#event-access:empty{display:none}
 #home #event-access{margin:0 0 0 auto;font-size:12px}
 #home #event-access select{background:white;color:#253254;border:1px solid #cdd2dc;padding:6px;border-radius:10px;margin-left:4px;color-scheme:light}
-#home .place{margin:0;color:#596177}
+#home .place{margin:0;color:#596177;align-items:flex-start}
+#home .dh-notices{display:grid;gap:3px;min-width:0}
+#home .dh-notices:lang(zh){word-break:normal}
 #home .place a:hover{color:#2048c4}
 @media(max-width:1060px){
  .dh-actions{gap:7px}.dh-actions button,#home [data-event-go=entrance]{height:48px;padding:0 14px;font-size:15px;gap:6px}
