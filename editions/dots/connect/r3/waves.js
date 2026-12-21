@@ -9,6 +9,16 @@ const gates=[
  ['Donga',v(-13.7,54,-10.52),27,67,33],
  ['Koreana',v(-101.29,64.8,106.39),42,78,29]
 ]
+// Radii are metres on the Ilmin plane. Ease out of the gap in depth
+// before the second crest crosses the narrow visible edge of K-Vision.
+function ledRadius(age,second){
+ const u=Math.max(0,age)
+ if(!second)return u*(.5+u*(.09+.00066*u))
+ if(u<=8)return u*(.65+u*(.09+.016*u))
+ if(u>=15)return 90+2.3*(u-15)
+ const t=(u-8)/7
+ return T.MathUtils.lerp(19.152,90,ease(t,0,1))+7*t*(1-t)*((1-t)*5.162-t*2.3)
+}
 const sheetVertex=`
  varying vec3 world;
  void main(){
@@ -21,6 +31,8 @@ const sheetFragment=`
  uniform float frame,slot,span;
  uniform vec3 origin;
  uniform vec2 beats;
+ uniform vec3 emitter;
+ uniform float sharedRadius;
  float hash(vec2 p){
   vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
   v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);
@@ -55,7 +67,25 @@ const sheetFragment=`
    float g=b+.073*sin(3.71*p.x+.61*wind+fi*.26)+fi*.013;
    sky+=vec3(.023,.076,.143)*exp(-abs(g)*165.);
   }
-  vec3 c=sky+beat(frame-beats.x,r,p)+beat(frame-beats.y,r,p);
+  vec3 c;
+  if(sharedRadius<0.){
+   c=sky+beat(frame-beats.x,r,p)+beat(frame-beats.y,r,p);
+  }else{
+   // Intersect every sightline with the same plane through Ilmin. This
+   // keeps the circle unbroken across the returns and the gaps in depth.
+   vec3 eye=(viewMatrix*vec4(world,1.)).xyz;
+   vec2 xy=eye.xy*(emitter.z/eye.z)-emitter.xy;
+   float radius=length(xy);
+   float d=radius-sharedRadius;
+   float width=.72+.056*sharedRadius;
+   float crest=exp(-abs(d)/width)+.85*exp(-abs(d)*4./width);
+   float echo=exp(-abs(d/width+1.7+.2*sin(.76*xy.x-.38*frame))*4.);
+   float flash=exp(-radius*1.2)+exp(-min(abs(xy.x),abs(xy.y))*22.-radius*.4);
+   float age=frame-(frame<55.?16.:59.);
+   c=sky+smoothstep(-1.9,1.4,age)*(
+     vec3(.12,.47,1.)*(crest+.35*echo)*(.58+.42*exp(-.049*age))+
+     vec3(6.,3.88,1.74)*flash*exp(-abs(age-1.8)*.136));
+  }
   float settle=smoothstep(87.,118.,frame);
   vec3 rest=slot<.5?vec3(.0004,.0008,.003):vec3(.0009,.0029,.008);
   gl_FragColor=vec4(mix(c,rest,settle),1.);
@@ -114,7 +144,7 @@ function glint(){
  return map
 }
 export function makeWaves(people,screens){
- const times={frame:{value:0}}
+ const times={frame:{value:0},emitter:{value:v()},sharedRadius:{value:-1}}
  const group=new T.Group(),front=wavefront(times),map=glint()
  group.name='Connect R3 · crossing';group.visible=false;group.add(front);people.add(group)
  const faces=gates.map(([id,point,first,second,width],slot)=>{
@@ -128,19 +158,24 @@ export function makeWaves(people,screens){
   return {screen:screens[id],material,star,first,second}
  })
  const a=v(),b=v(),z=v()
- function apply(frame,camera,screensOnly=false){
+ function apply(frame,camera,screensOnly=false,sixth=false){
   group.visible=true;times.frame.value=frame
   camera.updateMatrixWorld(true)
+  // The opening uses the retimed master clock. Accelerate across the
+  // intersection as K-Vision approaches the edge of the camera frustum.
+  const second=frame>=55,age=frame-(second?59:16)
+  times.emitter.value.copy(gates[0][1]).applyMatrix4(camera.matrixWorldInverse)
+  times.sharedRadius.value=sixth?ledRadius(age,second):-1
   for(const face of faces){
    const {screen,material,star,first,second}=face
-   face.previous=screen.mesh.material;screen.mesh.material=material
+   if(screen.mesh.material!==material)face.previous=screen.mesh.material
+   screen.mesh.material=material
    const age=frame-(frame<55?first:second)
    const power=ease(age,-2,1.2)*(1-ease(age,1,12))
    star.visible=!screensOnly&&power>0
    star.material.opacity=power
    star.scale.setScalar((screen===screens.Koreana?26:screen===screens.Donga?15:13)*(.36+.64*power))
   }
-  const second=frame>=55,age=frame-(second?59:16)
   front.visible=!screensOnly&&age>0&&age<36
   if(!front.visible)return
   // Angular distances from three measured points make the ring hit the

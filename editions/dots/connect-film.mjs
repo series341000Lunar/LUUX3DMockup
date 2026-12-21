@@ -10,10 +10,13 @@ import assert from 'node:assert/strict'
 const req=createRequire(new URL('../../source/package.json',import.meta.url))
 const sharp=req('sharp')
 const {build}=await import(pathToFileURL(req.resolve('vite')).href)
-const [folder,dst,mode='video',preset='connect',from='0']=process.argv.slice(2)
-assert(folder&&dst,'node editions/dots/connect-film.mjs <stage-source> <out> [video|jpg] [first|complete|birth|connect|ignition|montage|story|landmarks|mainfilm|climax|film45|finale|film50|revision|landing|r3|r4]')
+const [folder,dst,mode='video',preset='connect',from='0',through]=process.argv.slice(2)
+assert(folder&&dst,'node editions/dots/connect-film.mjs <stage-source> <out> [video|jpg] [first|complete|birth|connect|ignition|montage|story|landmarks|mainfilm|climax|film45|finale|film50|revision|landing|r3|r4|r5|r6|r7]')
 const [start,total,focus,picks]=({
  finale:[1350,150,112,[0,9,19,20,28,35,41,48,54,60,66,72,80,87,94,102,114,121,134,140,149]],
+ r7:[0,1980,1452,[0,68,134,251,545,695,745,842,855,870,884,886,899,913,943,975,981,991,1005,1024,1045,1067,1082,1092,1107,1194,1307,1399,1407,1413,1417,1420,1423,1428,1432,1437,1441,1447,1452,1462,1467,1473,1477,1482,1488,1492,1497,1502,1505,1506,1512,1517,1523,1527,1531,1536,1540,1545,1549,1553,1554,1555,1557,1584,1640,1685,1715,1759,1779,1796,1815,1835,1849,1851,1864,1909,1923,1950]],
+ r6:[0,1920,1497,[0,44,68,104,134,141,153,170,180,195,208,225,251,264,300,426,475,543,545,575,628,678,695,703,722,740,744,745,780,831,842,855,865,880,885,886,899,913,925,943,975,976,981,991,1004,1027,1083,1087,1092,1099,1107,1155,1172,1194,1225,1238,1306,1307,1388,1396,1398,1399,1400,1407,1419,1423,1428,1445,1446,1454,1458,1464,1476,1487,1492,1497,1501,1517,1547,1575,1605,1625,1655,1677,1699,1700,1722,1745,1789,1790,1810,1840,1849,1856,1863,1872,1882,1890,1919]],
+ r5:[0,1890,1397,[0,44,104,134,149,170,195,265,329,389,411,421,426,430,445,485,543,545,581,610,642,675,682,696,712,731,744,745,792,831,842,857,865,880,885,886,893,905,917,925,934,956,975,997,1062,1090,1140,1194,1213,1225,1237,1242,1306,1307,1326,1366,1388,1396,1401,1407,1410,1414,1418,1423,1432,1445,1469,1517,1549,1572,1597,1625,1646,1669,1690,1715,1742,1759,1760,1794,1819,1844,1860,1889]],
  r4:[0,1890,865,[0,44,68,93,104,134,154,195,280,410,530,543,545,583,693,744,745,804,831,839,849,856,865,875,882,885,886,890,899,915,934,989,1085,1168,1237,1326,1346,1366,1388,1468,1506,1557,1583,1608,1625,1650,1669,1685,1698,1715,1739,1760,1822,1860,1889]],
  r3:[0,1680,965,[0,18,28,42,61,69,88,119,120,210,301,353,455,468,470,485,505,535,610,650,669,670,699,724,756,765,779,789,790,809,810,855,882,922,942,960,966,977,989,990,1045,1117,1152,1186,1197,1206,1226,1246,1268,1284,1287,1309,1326,1350,1377,1392,1393,1397,1420,1440,1464,1486,1505,1529,1550,1606,1649,1650,1679]],
  revision:[0,1500,835,[0,70,165,255,308,335,348,364,450,538,584,632,644,652,680,689,690,721,736,750,777,803,822,837,856,873,895,945,997,1042,1066,1079,1107,1125,1146,1175,1193,1213,1234,1275,1302,1321,1349,1370,1417,1453,1469,1470,1479,1499]],
@@ -35,7 +38,7 @@ const src=resolve(folder),out=resolve(dst)
 const pop=JSON.parse(readFileSync(new URL('./hover-population.json',import.meta.url)))
 const actors=Object.entries(pop).flatMap(([name,kinds])=>kinds.map(([id],index)=>({name,index,id})))
 assert.equal(new Set(actors.map(a=>a.id)).size,192)
-if(['landmarks','mainfilm','climax','film45','finale','film50','revision','r3','r4'].includes(preset)){
+if(['landmarks','mainfilm','climax','film45','finale','film50','revision','r3','r4','r5','r6','r7'].includes(preset)){
  const sites=[
   ['OpenStudio','Todd','Felipe','Iggy','Headphones','Alfred','Shades'],
   ['Rooftop','Felipe','Todd','Iggy','Alfred','Headphones','Shades'],
@@ -59,14 +62,16 @@ try{
  await f.click('#tourEdit');await wait(2600)
  const project=await p.evaluate(()=>luuxStudio.camera('project'))
  assert.equal(project.takes.reduce((n,t)=>n+t.frames,0),total)
- assert(project.takes.every(t=>t.cue===(preset==='r4'?'r4':preset==='r3'?'r3':preset==='revision'||preset==='landing'?'revision':'connect')))
+ assert(project.takes.every(t=>t.cue===(preset==='r7'?'r7':preset==='r6'?'r6':preset==='r5'?'r5':preset==='r4'?'r4':preset==='r3'?'r3':preset==='revision'||preset==='landing'?'revision':'connect')))
  if(mode==='jpg'){
   const dir=dest('Fusion_4K')
   mkdirSync(dir,{recursive:true})
   await f.evaluate(()=>{seoul200.film('guide',{aspect:16/9});seoul200.film('begin',{w:3840,h:2160,animate:true})})
   const resume=Number(from)
   assert(Number.isInteger(resume)&&resume>=0&&resume<total,'Invalid resume frame')
-  for(let index=resume;index<total;index++){
+  const stop=through===undefined?total-1:Number(through)
+  assert(Number.isInteger(stop)&&resume<=stop&&stop<total,'Invalid final frame')
+  for(let index=resume;index<=stop;index++){
    const data=await f.evaluate(index=>{
     const w=3840,h=2160,canvas=document.createElement('canvas')
     canvas.width=w;canvas.height=h
@@ -90,20 +95,36 @@ try{
   })
   const lab=p.frame({name:'validator'})
   await lab.addScriptTag({content:code})
-  await f.evaluate(actors=>{
+  await f.evaluate(({actors,preset})=>{
    const a=seoul200,r=a.renderer,original=r.render
    const refs=actors.map(({name,index,instance})=>{
     const key=instance||name,body=a.groups.People.getObjectByName(key),eyes=a.groups.People.getObjectByName(key+'_eyes')
     if(!body||!eyes||index>=body.count||index>=eyes.count)throw Error('Missing actor '+key)
     return [body,eyes,index]
    })
+   const seventh=preset==='r7',sixth=seventh||preset==='r6'
+   const roof=sixth?refs.filter((_,i)=>actors[i].id>=1010&&actors[i].id<=1015):[]
+   const sign=(sixth||preset==='r5')?a.scene.getObjectByName('D06_South_DongA')?.children.find(o=>o.material?.name==='opalCI'):null
+   if((sixth||preset==='r5')&&!sign)throw Error('Missing R5 lettering')
    const mat=a.camera.matrix.clone()
    const hidden={matrix:mat.clone().identity().toArray(),visible:false}
    function capturePoint(name){
-    const obj=a.groups.People.getObjectByName(name)
+    const obj=typeof name==='string'?a.groups.People.getObjectByName(name):name
     if(!obj)return hidden
     for(let n=obj;n;n=n.parent)if(!n.visible)return hidden
     return {matrix:obj.matrixWorld.toArray(),visible:true}
+   }
+   const bronze=seventh?a.scene.getObjectByName('Admiral_Yi'):null
+   const bronzeRest=bronze?.geometry
+   function recordSeventh(n){
+    const wave=a.groups.People.getObjectByName('R7 · Rooftop reactions')
+    const show=wave?.visible
+    const glyph=a.groups.People.getObjectByName('R7 · Particle knot')
+    const pos=bronze.geometry.attributes.position
+    return {jump:show?wave.userData.action:-1,icons:show?wave.children.filter(o=>o.visible).length:0,
+      bronze:bronze.geometry!==bronzeRest,arm:n>=1506&&n<1560?[pos.getX(13929),pos.getY(13929),pos.getZ(13929)]:undefined,
+      knot:!!(glyph?.parent.visible&&glyph.visible),
+      roofLight:show?capturePoint(a.groups.People.getObjectByName('Connect · Beacon').children[0]):hidden}
    }
    function world(mesh,i){mesh.getMatrixAt(i,mat);return mat.premultiply(mesh.matrixWorld).toArray()}
    window.frames3D=[]
@@ -113,18 +134,27 @@ try{
      const glow=a.groups.People.getObjectsByProperty('name','Connect · Constellation').find(o=>o.visible)
      const fan=a.groups.People.getObjectByName('Connect R4 · Burst')
      const rows=fan?.visible?fan.userData.rows:null
-     window.frames3D.push({hour:a.settings.time,camera:{matrix:c.matrixWorld.toArray(),fov:c.fov,near:c.near,far:c.far},
+     window.frames3D.push({hour:a.settings.time,camera:{matrix:c.matrixWorld.toArray(),fov:c.fov,near:c.near,far:c.far,
+        ...(sixth?{offset:c.projectionMatrix.elements.slice(8,10)}:{})},
+      ...(seventh?recordSeventh(frames3D.length):{}),
+      ...(sixth?{roof:roof.map(([o])=>o.visible),
+        hand:frames3D.length>=(seventh?1506:1446)?capturePoint(a.groups.People.getObjectByName('Connect · Beacon')?.children[0]):hidden,
+        returnLight:capturePoint(a.groups.People.getObjectByName('Ilmin → LUUX')?.emitter),
+        heart:capturePoint('Connect R6 · cheek heart'),
+        dust:!!a.groups.People.getObjectByName('Connect R6 · flight dust')?.visible}:{}),
       ...(glow?.visible?{lights:glow.userData.lights.map(x=>x.slice())}:{}),
       ...(rows?{burst:{
        cast:rows.map(r=>({name:r.name,index:r.index,hero:!!r.hero})),
        matrices:rows.map(r=>world(r.parts[0],r.index)),eyes:rows.map(r=>world(r.eyes,r.index))
       }}:{}),
+      ...(sign?{letters:Array.isArray(sign.material)?sign.material.map(m=>m.emissiveIntensity):null,
+       selfie:!!a.groups.People.getObjectByName('Selfie · two hands')?.visible}:{}),
       signal:capturePoint('Ilmin · Signal'),toss:capturePoint('Connect R3 · Toss'),
       matrices:refs.map(([b,_,i])=>world(b,i)),eyes:refs.map(([_,b,i])=>world(b,i))})
     }
     return result
    }
-  },actors)
+  },{actors,preset})
   await p.click('#filmOpen')
   await p.selectOption('#filmSize','0');await p.fill('#filmW','1920');await p.fill('#filmH','1080')
   await p.selectOption('#filmTrack','timeline');await p.selectOption('#filmType','mp4')

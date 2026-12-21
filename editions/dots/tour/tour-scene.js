@@ -56,7 +56,7 @@ export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials
  function render(cue,camera,draw){
   if(!cue)return draw()
   const {effect,time,local}=cue
-  const launch=effect==='connect'||effect==='revision'||effect==='r3'||effect==='r4'
+  const launch=effect==='connect'||effect==='revision'||effect==='r3'||effect==='r4'||effect==='r5'||effect==='r6'||effect==='r7'
   if(!launch)prepare()
   const clock=launch?Math.min(29,local):time
   const real=cue.master!=null?(cue.master-750)/30:cue.revision==null?clock:(cue.revision-630)/30
@@ -84,7 +84,7 @@ export function tourScene({groups,screens,mapping,onAir,hover,popScene,materials
    }
    g.setAttribute('uv',mapping.uvSet.flat)
    for(const [s] of maps)s.material.map=s.original
-   if(launch)return hover.connect(clock,screens,draw,renderer,camera,cue.revision,real,cue.master,cue.output)
+   if(launch)return hover.connect(clock,screens,draw,renderer,camera,cue.revision,real,cue.master,cue.output,effect==='r5'||effect==='r6'||effect==='r7',cue.r6Frame,cue.r7Frame)
    board.material.map=paint(effect,local)
    return draw()
   }finally{

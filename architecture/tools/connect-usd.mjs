@@ -153,7 +153,8 @@ function actor({id,name,index,instance,burst},i){
     {
       custom int64 actorId = ${id}
       custom int64 sourceIndex = ${index}
-      ${!burst&&fanFrames.length&&id<1000?visibility(false):''}
+      ${!burst&&fanFrames.length&&id<1000?visibility(false):!burst&&frames[0].roof&&id>=1010&&id<=1015?
+         animated('token visibility',f=>f.roof[id-1010]?'"inherited"':'"invisible"'):''}
 ${part('Body',name,'matrices')}
 ${part('Eyes',name+'_eyes','eyes')}
 ${meshes.has(name+'_tint')?part('Tint',name+'_tint','matrices'):''}
@@ -201,6 +202,7 @@ function beacon(key,name,radius){
   }`
 }
 const signal=beacon('signal','Signal',1)+beacon('toss','Toss',.08)
+ +beacon('hand','HandLight',.08)+beacon('returnLight','ReturnLight',.08)+beacon('roofLight','RoofLight',.08)
 const usd=`#usda 1.0
 (
     defaultPrim = "Connect"
@@ -226,6 +228,8 @@ ${constellation()}
         uniform token projection = "perspective"
         float horizontalAperture = 36
         float verticalAperture = 20.25
+        ${frames[0].camera.offset?animated('float horizontalApertureOffset',f=>18*f.camera.offset[0])+'\n        '+
+          animated('float verticalApertureOffset',f=>10.125*f.camera.offset[1]):''}
         ${animated('float focalLength',f=>10.125/Math.tan(f.camera.fov*Math.PI/360))}
         ${animated('float2 clippingRange',f=>tuple([f.camera.near,f.camera.far]))}
         ${transform(f=>f.camera.matrix)}

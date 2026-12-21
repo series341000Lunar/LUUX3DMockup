@@ -1,7 +1,9 @@
 import * as T from 'three'
 import blossom from './blossom.json' with {type:'json'}
 import wordmark from './wordmark.json' with {type:'json'}
-import {ease} from './routes.js'
+import {ease,STAR_ORIGIN} from './routes.js'
+import {makeKnot} from './r7/sky.js'
+import {ilminSky,crossing} from './r6/ending.js'
 
 // The end artwork lives inside the two physical LED meshes. A matched
 // cut at local frame 20 replaces the aerial mark with the same vector.
@@ -162,7 +164,7 @@ function cast(batches,revised){
 }
 
 // Echo the Ilmin spark. In the last beat it settles on the punctuation.
-function signature(stage,period){
+function signature(stage,period,city){
  const map=artwork(128,128,c=>{
   const g=c.createRadialGradient(64,64,0,64,64,64)
   for(const [k,v] of [[0,'#fff'],[.09,'#fffbe8'],[.19,'#ffdf98ca'],[.43,'#f5bd4b35'],[1,'#ffad4b00']])g.addColorStop(k,v)
@@ -171,8 +173,10 @@ function signature(stage,period){
   for(let i=0;i<4;i++){c.quadraticCurveTo(2,-2,64,0);c.rotate(Math.PI/2)}
   c.fillStyle='#fff';c.fill()
  })
+ const end=period?.end||vec(10.54,4.39,.1)
+ if(city)end.z=0 // Same plane as the printed period, including on oblique views.
  const route=new T.CatmullRomCurve3([vec(-18,-17,1),vec(-11,-21,4),vec(-2,-23,6),
-  vec(8,-21,5),vec(12,-14,3),vec(12,-4,2),period?.end||vec(10.54,4.39,.1)])
+  vec(8,-21,5),vec(12,-14,3),vec(12,-4,2),end])
  const group=new T.Group();stage.add(group)
  const sparks=Array.from({length:220},(_,i)=>{
   const material=new T.SpriteMaterial({map,depthWrite:false,blending:T.AdditiveBlending})
@@ -180,8 +184,10 @@ function signature(stage,period){
   o.renderOrder=4;group.add(o)
   return {o,k:i/220,seed:rnd(i,39),a:TAU*rnd(i,67)}
  })
+ const flight=city&&crossing(city,stage,group,sparks,route)
  return {sample(t){
   if(period)period.dot.visible=t>=4-1e-7
+  if(flight)return flight.sample(t)
   group.visible=t>2.38&&(!period||t<4+8/30)
   if(!group.visible)return
   for(const {o,k,seed,a} of sparks){
@@ -196,23 +202,32 @@ function signature(stage,period){
    o.scale.setScalar(k===0?3.5+3.75*bell(t,4.01,.12):.26+.57*seed)
    o.material.opacity=period?(k===0?1:(1-k)*.61)*(1-ease(t,4.035,4+8/30)):k===0?1-.77*ease(t,4.1,4.57):(1-k)*.54
   }
- },dispose(){map.dispose();for(const {o} of sparks)o.material.dispose()}}
+ },restore(){flight?.hide()},dispose(){flight?.dispose();map.dispose();for(const {o} of sparks)o.material.dispose()}}
 }
 
-export function makeFinale(screens,batches,revised=false){
+export function makeFinale(screens,batches,revised=false,yaw=null,sixth=false,people=null,seventh=false){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(),resolution=new T.Vector2()
  scene.background=new T.Color(ink)
  const stage=new T.Group();stage.position.set(-5.65,54,2.74);stage.rotation.y=-.806
+ if(yaw!=null){stage.position.fromArray(STAR_ORIGIN);stage.rotation.y=yaw}
  scene.add(stage)
  const sky=galaxy(revised)
  const mark=plane(artwork(1280,1280,c=>{
   c.scale(1280/360,1280/360);c.translate(-178,-178);c.fillStyle='#fff';c.fill(new Path2D(blossom.path))
  }),1,1)
+ // Keep the airborne grains in the same colour space across the cut.
+ let knot,bridge
+ if(seventh){
+  bridge=new T.Group()
+  bridge.position.copy(stage.position);bridge.quaternion.copy(stage.quaternion)
+  bridge.renderOrder=2000;bridge.visible=false;people.add(bridge)
+  knot=makeKnot(bridge,true)
+ }
  const line1=title('Connect'),line2=title('the dots.')
  const friends=cast(batches,revised)
  const period=revised?punctuation(line2):null
  if(period)stage.add(period.dot)
- const light=signature(stage,period)
+ const light=signature(stage,period,sixth?(people??screens.Ilmin.mesh.parent):null)
  stage.add(sky,mark,line1,line2,...friends.map(f=>f.rig))
  const ambient=new T.HemisphereLight(0xcfe6ff,0xc2a4f4,1.26)
  stage.add(ambient)
@@ -220,15 +235,16 @@ export function makeFinale(screens,batches,revised=false){
   const l=new T.DirectionalLight(c,power)
   l.position.set(x,y,z);stage.add(l,l.target)
  }
- const ilmin=secondary()
+ const ilmin=sixth?ilminSky(sky.material.map):secondary()
  const target=new T.WebGLRenderTarget(4,4,{samples:4})
  const display=new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1.1,polygonOffsetUnits:-2,
-  uniforms:{content:{value:target.texture}},
+  uniforms:{content:{value:target.texture},inkFloor:{value:0}},
   vertexShader:`varying vec4 clip;void main(){
    clip=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=clip;
   }`,
-  fragmentShader:`uniform sampler2D content;varying vec4 clip;void main(){
+  fragmentShader:`uniform sampler2D content;uniform float inkFloor;varying vec4 clip;void main(){
    gl_FragColor=texture2D(content,clip.xy/clip.w*.5+.5);
+   if(inkFloor>0.)gl_FragColor.rgb=max(gl_FragColor.rgb,vec3(.000607,.002125,.008023)*inkFloor);
    #include <colorspace_fragment>
   }`
  })
@@ -237,9 +253,15 @@ export function makeFinale(screens,batches,revised=false){
   active=true
   sky.material.opacity=ease(t,MATCH,1.91)
   sky.rotation.z=.033*Math.sin(t*.71)
+  if(sixth)ilmin.uniforms.angle.value=sky.rotation.z
   const up=ease(t,1.12,2.41)
   mark.position.y=20.92*up
   mark.scale.setScalar(6.32+.26*up)
+  if(knot){
+   bridge.visible=t<34/30
+   knot.apply(1740+t*30,mark,renderer)
+   display.uniforms.inkFloor.value=1-ease(t,MATCH,34/30)
+  }
   for(const [i,line] of [line1,line2].entries()){
    const u=ease(t,2.01+.145*i,2.45+.145*i)
    line.visible=u>0
@@ -261,10 +283,14 @@ export function makeFinale(screens,batches,revised=false){
  function restore(){
   if(!active)return
   active=false
+  if(bridge)bridge.visible=false
+  light.restore()
   for(const s of [screens.Donga,screens.Ilmin])s.mesh.material=s.material
  }
  return {apply,restore,dispose(){
-  restore();light.dispose();period?.dot.geometry.dispose();period?.dot.material.map.dispose();period?.dot.material.dispose();target.dispose();display.dispose();ilmin.uniforms.image.value.dispose();ilmin.dispose()
+  restore();knot?.dispose();bridge?.removeFromParent();light.dispose();period?.dot.geometry.dispose();period?.dot.material.map.dispose();period?.dot.material.dispose();target.dispose();display.dispose()
+  if(!sixth)ilmin.uniforms.image.value.dispose()
+  ilmin.dispose()
   for(const o of [sky,mark,line1,line2]){o.geometry.dispose();o.material.map.dispose();o.material.dispose()}
   for(const f of friends)for(const part of f.rig.children)part.material.dispose()
  }}

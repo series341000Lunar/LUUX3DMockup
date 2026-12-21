@@ -169,8 +169,9 @@ export function makePrologue(people,screen,lead){
  root.add(flare,seed,light,key,stream.mesh)
  const dim=new T.Vector2(),bodyMatrix=new T.Matrix4(),eyeMatrix=new T.Matrix4()
  const q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),p=V(),scale=V()
- function apply(t,renderer,revision=false){
+ function apply(t,renderer,revision=false,fifth=false,sixth=false){
   root.visible=true
+  const shared=sixth&&t*30>=350-1e-6
   // Keep a single traveling seed until the screen ignites at R348.
   if(revision&&t>9.9){
    const tail=Math.min(1,(t-9.9)/1.7)
@@ -182,10 +183,12 @@ export function makePrologue(people,screen,lead){
   const look=ease(t,3.92,5.2),turn=ease(t,5.28,6.85)
   const wind=ease(t,6.44,7.29),toss=ease(t,7.27,7.74),settle=ease(t,7.74,8.48)
   const bow=pulse(t,7.3,.19),bounce=pulse(t,7.77,.19)
+  const load=fifth?pulse(t,7.29,.27):0
+  const kick=fifth?pulse(t,release,.146):0
   const z=-44.55+.56*Math.sin(2.37*t)*pop+1.18*look-.72*turn-2.4*wind+3.96*toss-1.43*settle
   const y=31.61+.21*Math.sin(t*3.82)*pop+.63*pulse(t,2.71,.27)-.94*bow+1.05*bounce
   const x=-22.64-2.95*pop-1.08*bounce
-  p.set(x,y,z)
+  p.set(x,y-.21*load,z-.38*load)
   const tilt=.21*Math.sin(t*3.14)+.29*wind-.81*toss+.49*settle
   q.setFromEuler(e.set(.34*(1-pop)-.13*look+.18*bow-.35*toss+.25*settle,
     -Math.PI/2+.09*Math.sin(t*3)+.67*look-.42*turn+.47*toss-.12*settle,tilt))
@@ -193,11 +196,12 @@ export function makePrologue(people,screen,lead){
    const f=t*30
    const gaze=-10*ease(f,161,169)-17*ease(f,169,180)+9*ease(f,180,187)+18*ease(f,187,195)+9*ease(f,195,202)-9*ease(f,202,215)
    e.y+=gaze*Math.PI/180
+   e.z+=.15*load-.08*kick
    e.x-=.22*ease(f,178,187)*(1-ease(f,195,207))
    q.setFromEuler(e)
   }
   const s=Math.max(.0001,4.87*pop*sleep*(1+.18*pulse(t,2.77,.18)))
-  const sy=1-.22*bow+.18*bounce
+  const sy=1-.22*bow+.18*bounce-.083*load+.046*kick
   scale.setFromMatrixScale(bodyMatrix.fromArray(batch.rest,index*16)).multiplyScalar(s/.5)
   scale.y*=sy;scale.z/=Math.sqrt(sy)
   bodyMatrix.compose(p,q,scale)
@@ -216,24 +220,30 @@ export function makePrologue(people,screen,lead){
   const throwPower=ease(t,4.03,5.18)*(1-ease(t,contact,11.25))
   const burst=revision?.12*pulse(t,contact,.09):pulse(t,contact,.145)
   const energy=birth+throwPower*(revision?1-.56*ease(t,10.78,10.99):1)
-  const size=energy*(.39+.08*Math.sin(7.2*t)+.26*ease(t,release,8.46))
+  const size=energy*(1-.36*load+.78*kick)*(.39+.08*Math.sin(7.2*t)+.26*ease(t,release,8.46))
   seed.position.copy(p);seed.scale.setScalar(Math.max(.0001,size))
   seed.visible=size>.0009
   flare.position.copy(p)
   flare.scale.setScalar(energy*(6.82+5.1*ease(t,release,8.31))+12*pulse(t,2.18,.19)+6*bounce+32*burst)
   if(revision)flare.scale.multiplyScalar(1-.57*ease(t,3.88,4.74)*(1-ease(t,7.62,7.95)))
+  if(fifth)flare.scale.multiplyScalar(1+.35*load+2.25*kick)
   flare.material.rotation=.12*Math.sin(t*2.8)
   flare.material.opacity=Math.min(1,energy+burst+pulse(t,2.18,.23))
   light.position.copy(p);light.position.x-=1.2
-  light.intensity=energy*9+burst*97
+  light.intensity=energy*9+burst*97+12*load+82*kick
   key.intensity=45*pop*sleep
   stream.sample(t,renderer.getDrawingBufferSize(dim).y)
   glass.uniforms.t.value=t
   glass.uniforms.after.value=screen.material.map
   glass.uniforms.center.value=(z+42.91)/9.94
-  screen.mesh.material=glass
+  // During the last ten frames of the R6 tail, only the 3D trail and
+  // lights remain here. Both panels already sample the same star field.
+  if(!shared)screen.mesh.material=glass
  }
- function restore(){root.visible=false;screen.mesh.material=screen.material}
+ function restore(){
+  root.visible=false
+  if(screen.mesh.material===glass)screen.mesh.material=screen.material
+ }
  return {apply,restore,dispose(){
   restore();root.removeFromParent();glass.dispose();map.dispose();stream.dispose()
   flare.material.dispose();seed.geometry.dispose();seed.material.dispose()

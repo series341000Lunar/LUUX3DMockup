@@ -72,7 +72,7 @@ function starGeometry(){
 // R is the original 30 fps edit. Nothing integrates from the preceding frame.
 // The endpoints of every stage are shared by all 16,400 foreground points.
 const vertex=`
- uniform float frame,pixels,glyphScale,optic;
+ uniform float frame,pixels,glyphScale,optic,encore;
  attribute vec4 seed,flux;
  attribute vec3 dust;
  varying vec3 tint;
@@ -81,6 +81,18 @@ const vertex=`
   float c=cos(a),s=sin(a);
   return mat2(c,s,-s,c);
  }
+ #ifdef LED_FLOW
+ // Same R5 launch law for the passing dust and the dust that joins the 6.
+ // The fastest outer rays continue past the LUUX edge into the Ilmin crop.
+ vec3 fountain(float clock,float age,float a,float z){
+  float reach=age*(1.32-.32*age);
+  if(age>1.)reach=1.+.68*(age-1.);
+  reach*=14.+38.*seed.w;
+  float phi=a+.134*sin(5.*a+clock*.012)+.07*sin(9.*a)+(.71*seed.z-.36)*age;
+  reach*=1.+.23*sin(3.*a)+.16*sin(7.*a+1.);
+  return vec3(cos(phi)*reach,sin(phi)*reach*.96,z*age*.86);
+ }
+ #endif
  void main(){
   float t=(frame-360.)/30.;
   float u=seed.x,phase=seed.y*6.2831853;
@@ -89,13 +101,85 @@ const vertex=`
   bool back=flux.w>.5;
   vec3 p=position;
   float energy;
+  float spray=0.;
+  #ifdef LED_FLOW
+  float clock=max(0.,frame-350.);
+  float life=32.+48.*seed.z;
   if(back){
    energy=.21*smoothstep(350.,379.,frame)*(1.-.54*smoothstep(585.,636.,frame));
+   if(seed.w<.965){
+    // Stagger the handoff to the original static sky under the forming
+    // strokes. Both sides of each wrap and handoff have zero intensity.
+    float handoff=518.+24.*seed.y;
+    if(frame<handoff){
+     bool outer=seed.w>=.77;
+     float period=outer?1.94:1.;
+     float cycle=max(0.,clock/life-seed.x*seed.x*.91)/period;
+     float age=fract(cycle)*period;
+     float a=phase+floor(cycle)*2.399963;
+     p=fountain(clock,age,a,outer?position.z*.24:position.z);
+     spray=1.-smoothstep(handoff-17.,handoff,frame);
+     float rise=outer?smoothstep(.31,.74,age):smoothstep(.01,.18,age);
+     float fade=1.-smoothstep(outer?1.32:.56,period,age);
+     energy=spray*(.76+.38*cos(a*4.))*rise*fade;
+     if(outer)spray*=1.43;
+    }else energy*=smoothstep(handoff,handoff+8.,frame);
+   }
   }else{
-   float age=clamp((frame-350.)/29.,0.,1.);
+   float density=.064+.936*smoothstep(-.87,.35,sin(u*65.+.62)+.58*cos(u*123.));
+   density*=.37+.63*smoothstep(-.8,.67,cos(u*189.+seed.z*.72));
+   // Stagger births around N678, independent of the along-stroke tag.
+   // Deflect each ray gradually, keeping its radial motion through the
+   // bend. No common hold or change of clock at the former N694 pause.
+   float launch=460.+44.*fract(17.37*seed.w+23.13*seed.z);
+   float age=max(0.,frame-launch)/life;
+   float a=phase+4.799926;
+   float z=46.*fract(seed.w*49.17+seed.y*11.45)-45.;
+   vec3 jet=fountain(clock,age,a,z);
+   float turn=smoothstep(launch+life*.32,550.,frame);
+   turn+=turn*(1.-turn)*(.26+.67*seed.y);
+   vec3 goal=position*glyphScale;
+   goal.x*=mix(1.,clamp(abs(modelViewMatrix[1].y),.88,1.),smoothstep(1.,2.,glyphScale));
+   float bend=turn*(1.-turn);
+   jet.xy=rotate2(turn*(.64+1.1*seed.z))*jet.xy;
+   p=mix(jet,goal,turn);
+   p.xy+=bend*vec2(-goal.y,goal.x)*(.46+seed.w);
+   spray=1.-turn;
+   energy=mix(.58*(.76+.38*cos(a*4.))*smoothstep(.01,.18,age),density,turn);
+  }
+  #else
+  if(back){
+   energy=.21*smoothstep(350.,379.,frame)*(1.-.54*smoothstep(585.,636.,frame));
+   // The R5 fountain uses independent seeds from the background. These
+   // particles have no spiral destination. The next birth is invisible
+   // at either end of a lifetime, including when seeking backwards.
+   if(encore>.5 && seed.w<.77 && frame<508.){
+    float clock=max(0.,frame-350.);
+    float life=32.+48.*seed.z;
+    float delay=seed.x*seed.x*life*.91;
+    float cycle=max(0.,clock-delay)/life;
+    float age=fract(cycle);
+    float a=phase+floor(cycle)*2.399963;
+    float reach=age*(1.32-.32*age)*(14.+38.*seed.w);
+    float phi=a+.134*sin(5.*a+clock*.012)+.07*sin(9.*a)+(.71*seed.z-.36)*age;
+    reach*=1.+.23*sin(3.*a)+.16*sin(7.*a+1.);
+    vec3 jet=vec3(cos(phi)*reach,sin(phi)*reach*.96,position.z*age*.86);
+    spray=1.-smoothstep(480.,507.,frame);
+    p=jet;
+    energy=spray*(.76+.38*cos(a*4.))*
+      smoothstep(.01,.18,age)*(1.-smoothstep(.56,1.,age));
+    if(frame>480.){
+     // Return to the static sky under cover of the new burst.
+     if(frame>=499.){p=position;energy=.21*smoothstep(499.,508.,frame);}
+     else energy*=1.-smoothstep(489.,499.,frame);
+    }
+   }
+  }else{
+   float age=encore>.5?clamp((frame-483.)/16.,0.,1.):clamp((frame-350.)/29.,0.,1.);
    float spread=age*(2.-age);
-   // Full stop at R379, hold through R389. Clear the long tips first.
-   float form=.21*smoothstep(390.,424.,frame)+.79*smoothstep(390.,550.,frame);
+   // R5 launches at N678. All points rest at N694–703, then
+   // converge together by N745, at the exact original cut.
+   float form=encore>.5?smoothstep(508.,550.,frame):.21*smoothstep(390.,424.,frame)+.79*smoothstep(390.,550.,frame);
    if(frame<550.){
     vec3 fan=dust*spread;
     fan.xy=rotate2((spread-1.)*(.24+.39*seed.z))*fan.xy;
@@ -124,12 +208,14 @@ const vertex=`
    energy=smoothstep(0.,.75,spread)*mix(.84,density,form)*(1.-smoothstep(.08,1.,coil));
    energy*=mix(1.,.22+.78*branch,late);
   }
+  #endif
   vec4 mv=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*mv;
   float light=.54+.28*sin(phase+t*(1.8+seed.z*3.7))+.18*cos(2.6*t+seed.w*35.);
   float rare=pow(sizeSeed,14.),shine=pow(gainSeed,7.5);
   spike=smoothstep(.995,.9995,sizeSeed)*(.57+.43*light)*smoothstep(.29,.84,gainSeed);
   float d=clamp(24.*optic*(back?1.:glyphScale)/max(2.,-mv.z),.27,1.48);
+  d=max(d,.46*spray);
   float diameter=pixels*.00424*d*(.31+sizeSeed*.65+rare*4.23);
   // Expand only the diffraction skirt of the large stars. The white
   // nucleus still occupies the same pixel radius as in the R2 shader.
@@ -140,18 +226,24 @@ const vertex=`
  }
 `
 
-const fragment=`
- varying vec3 tint;
- varying float spike,brilliance;
- void main(){
-  vec2 q=abs(gl_PointCoord-.5)*2.;
+// The same diffraction profile is used on the LED and the travelling dust.
+export const diffraction=`
+ vec3 radiance(vec2 q,vec3 tint,float spike,float brilliance){
   float r=length(q);
   float p=r*(1.+spike*4.7)*(spike>0.?1.25:1.);
   float core=1.92*exp(-p*p*8.);
   float haze=.18*exp(-p*p*2.6);
   float crossLight=exp(-min(q.x,q.y)*48.)*pow(1.-min(1.,r),2.2);
   vec3 c=mix(tint,vec3(1.),.28*core);
-  gl_FragColor=vec4(brilliance*(c*(core+haze)+spike*(2.6*crossLight+.29*exp(-r*6.))*tint),1.);
+  return brilliance*(c*(core+haze)+spike*(2.6*crossLight+.29*exp(-r*6.))*tint);
+ }
+`
+const fragment=`
+ ${diffraction}
+ varying vec3 tint;
+ varying float spike,brilliance;
+ void main(){
+  gl_FragColor=vec4(radiance(abs(gl_PointCoord-.5)*2.,tint,spike,brilliance),1.);
  }
 `
 
@@ -240,12 +332,16 @@ export function makeStars(screen){
  const uniforms={
   frame:{value:0},t:{value:0},pixels:{value:1},particles:{value:target.texture},
   aspect:{value:1},star:{value:new T.Vector2()},glyphScale:{value:1},
-  optic:{value:1},footprint:{value:1}
+  optic:{value:1},footprint:{value:1},encore:{value:0}
  }
- const stars=new T.Points(starGeometry(),new T.ShaderMaterial({
+ const starMaterial=defines=>new T.ShaderMaterial({
+  defines,
   uniforms,vertexShader:vertex,fragmentShader:fragment,depthWrite:false,depthTest:false,
   blending:T.AdditiveBlending,transparent:true
- }))
+ })
+ const original=starMaterial({})
+ let flow
+ const stars=new T.Points(starGeometry(),original)
  stars.rotation.y=-.68;stars.position.copy(world)
  stars.frustumCulled=false
  space.add(stars)
@@ -255,7 +351,13 @@ export function makeStars(screen){
    void main(){clip=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=clip;}`,
   fragmentShader:backdrop
  })
- function apply(seconds,renderer,camera){
+ let shared=null,previous=null
+ function releaseIlmin(){
+  if(shared?.material===display)shared.material=previous
+  shared=previous=null
+ }
+ function apply(seconds,renderer,camera,fifth=false,ilmin=null){
+  releaseIlmin()
   if(!Number.isFinite(seconds))return restore()
   const f=630+seconds*30
   const frame=Math.abs(f-Math.round(f))<1e-6?Math.round(f):f
@@ -269,6 +371,7 @@ export function makeStars(screen){
   // in that view. The close camera sees the native 16.9 m centreline.
   const scale=frame>=350&&frame<550?1+1.05*T.MathUtils.smoothstep(depth,60,122):1
   const optic=Math.tan(23*Math.PI/180)*camera.projectionMatrix.elements[5]
+  uniforms.encore.value=fifth?1:0
   uniforms.frame.value=frame
   uniforms.t.value=(frame-360-T.MathUtils.clamp(frame-379,0,11))/30
   uniforms.star.value.set(.5+.5*cameraRay.x,.5+.5*cameraRay.y)
@@ -278,6 +381,8 @@ export function makeStars(screen){
   uniforms.optic.value=optic
   uniforms.footprint.value=T.MathUtils.clamp(31*optic*scale/Math.max(1,depth),.34,1)
   if(frame>=350){
+   // From N745 onward run the original shader, including during the cut.
+   stars.material=ilmin&&frame<550?(flow??=starMaterial({LED_FLOW:1})):original
    target.setSize(res.x,res.y)
    stars.geometry.setDrawRange(frame>=636?glyphCount:0,frame>=636?total-glyphCount:total)
    const previous=renderer.getRenderTarget()
@@ -285,9 +390,19 @@ export function makeStars(screen){
    finally{renderer.setRenderTarget(previous)}
   }
   screen.mesh.material=display
+  // The same clip-space lookup and single additive pass span both LED
+  // meshes. Never remap or repeat the LUUX image in Ilmin's local UVs.
+  if(ilmin && frame>=350){
+   shared=ilmin.mesh
+   previous=shared.material
+   shared.material=display
+  }
  }
- function restore(){if(screen.mesh.material===display)screen.mesh.material=screen.material}
+ function restore(){
+  releaseIlmin()
+  if(screen.mesh.material===display)screen.mesh.material=screen.material
+ }
  return {apply,restore,dispose(){
-  restore();display.dispose();stars.material.dispose();stars.geometry.dispose();target.dispose()
+  restore();display.dispose();original.dispose();flow?.dispose();stars.geometry.dispose();target.dispose()
  }}
 }

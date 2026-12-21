@@ -21,7 +21,13 @@ import {masterProgram} from './connect/r3/program.js'
 const r3=masterProgram(revision)
 import {fourthProgram} from './connect/r4/program.js'
 const r4=fourthProgram(r3)
-const programs={demo,r4,r3,revision,landing,connect:launch,birth,ignition:joined,first,complete,montage,story,landmarks,mainfilm,climax,film45,finale,film50}
+import {fifthProgram} from './connect/r5/program.js'
+const r5=fifthProgram(r4)
+import {sixthProgram} from './connect/r6/program.js'
+const r6=sixthProgram(r5)
+import {seventhProgram} from './connect/r7/program.js'
+const r7=seventhProgram(r6)
+const programs={demo,r7,r6,r5,r4,r3,revision,landing,connect:launch,birth,ignition:joined,first,complete,montage,story,landmarks,mainfilm,climax,film45,finale,film50}
 import './tour-player.css'
 
 const $=id=>document.getElementById(id)
@@ -83,7 +89,7 @@ export function mountTour(api,d,toast){
   if(saved)finish()
   show=next;last='';lastPlay=null
   $('tourJoin').hidden=show!==demo
-  const range=show===r4?'R4  ·  00–63':show===r3?'R3  ·  00–56':show===revision?'R2  ·  00–50':show===landing?'R2  ·  23–29':show===film50?'00–50':show===finale?'45–50':show===film45?'00–45':show===climax?'39–45':show===mainfilm?'00–39':show===landmarks?'34–39':show===story?'00–34':show===montage?'26–34':show===launch?'21–26':show===birth?'12–21':show===first?'00–12':show===complete?'00–26':'12–26'
+  const range=show===r7?'R7  ·  00–66':show===r6?'R6  ·  00–64':show===r5?'R5  ·  00–63':show===r4?'R4  ·  00–63':show===r3?'R3  ·  00–56':show===revision?'R2  ·  00–50':show===landing?'R2  ·  23–29':show===film50?'00–50':show===finale?'45–50':show===film45?'00–45':show===climax?'39–45':show===mainfilm?'00–39':show===landmarks?'34–39':show===story?'00–34':show===montage?'26–34':show===launch?'21–26':show===birth?'12–21':show===first?'00–12':show===complete?'00–26':'12–26'
   $('tourFinish').querySelector('strong').textContent=show!==demo?'CONNECT THE DOTS  ·  '+range+' s':'나의 다짐도 서울에 띄워 볼까요?'
   if(d.info().recording)throw Error('동선 녹화를 먼저 종료하세요.')
   saved={restore:d.preview(show)}
@@ -156,13 +162,16 @@ export function mountTour(api,d,toast){
  choice.add(new Option('닷츠 · R2','revision'))
  choice.add(new Option('닷츠 · R3','r3'))
  choice.add(new Option('닷츠 · R4','r4'))
+ choice.add(new Option('닷츠 · R5','r5'))
+ choice.add(new Option('닷츠 · R6','r6'))
+ choice.add(new Option('닷츠 · R7','r7'))
  choice.onchange=()=>d.setCue(choice.value)
  $('ctEase').after(choice)
  const playLaunch=document.createElement('button')
  playLaunch.id='ctConnect'
- playLaunch.textContent='▶  Connect the Dots R4'
- playLaunch.title='Connect the Dots · 01:03'
- playLaunch.onclick=()=>visit('r4')
+ playLaunch.textContent='▶  Connect the Dots R7'
+ playLaunch.title='Connect the Dots · 01:06'
+ playLaunch.onclick=()=>visit('r7')
  const original=document.createElement('button')
  original.className='ct-original'
  original.id='ctOriginal'
@@ -179,7 +188,22 @@ export function mountTour(api,d,toast){
  third.title='Connect the Dots · R3 · 00–56 s'
  third.textContent='R3'
  third.onclick=()=>visit('r3')
- choice.after(playLaunch,third,second,original)
+ const fourth=original.cloneNode()
+ fourth.id='ctFourth'
+ fourth.title='Connect the Dots · R4 · 01:03'
+ fourth.textContent='R4'
+ fourth.onclick=()=>visit('r4')
+ const fifth=original.cloneNode()
+ fifth.id='ctFifth'
+ fifth.title='Connect the Dots · R5 · 01:03'
+ fifth.textContent='R5'
+ fifth.onclick=()=>visit('r5')
+ const sixth=original.cloneNode()
+ sixth.id='ctSixth'
+ sixth.title='Connect the Dots · R6 · 01:04'
+ sixth.textContent='R6'
+ sixth.onclick=()=>visit('r6')
+ choice.after(playLaunch,sixth,fifth,fourth,third,second,original)
  const emptyLaunch=playLaunch.cloneNode(true)
  emptyLaunch.id='ctConnectEmpty'
  emptyLaunch.onclick=playLaunch.onclick

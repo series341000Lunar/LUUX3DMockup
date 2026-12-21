@@ -1,4 +1,5 @@
 import * as T from 'three'
+import toss from './Toss.json' with {type:'json'}
 
 const V=(...a)=>new T.Vector3(...a)
 const {smoothstep:ease,lerp,clamp}=T.MathUtils
@@ -108,11 +109,25 @@ function sparkle(){
  return map
 }
 
-export function makeToss(people,batches,fill){
+// N1396 is key 89 of the moving studio camera, pose 86 of the players.
+// Store the horizontal projection at release, independent of playback order.
+function verticalExit(release){
+ const k=toss.takes[0].keys[89],gate=new T.PerspectiveCamera(k.fov,1,k.near)
+ gate.position.fromArray(k.eye);gate.lookAt(...k.lookAt);gate.updateMatrixWorld()
+ const x=release.clone().project(gate).x
+ return (p,camera)=>{
+  p.applyMatrix4(camera.matrixWorldInverse)
+  p.x=-p.z*x/camera.projectionMatrix.elements[5]
+  return p.applyMatrix4(camera.matrixWorld)
+ }
+}
+
+export function makeToss(people,batches,fill,sixth=false){
  const cast=batches.filter(b=>!b.kinds&&b.motion[0].id>=1000&&b.motion[0].id<1006)
   .sort((a,b)=>a.motion[0].id-b.motion[0].id)
  if(cast.length<4||marks.some((_,i)=>cast[i].motion[0].id!==1000+i))throw Error('Missing open studio players')
  const players=cast.slice(0,4).map(player),path=trajectory(players)
+ const exit=sixth?verticalExit(players[3].release):null
  const headBone=people.parent?.getObjectByName('Studio_0_Head')
  const headRest=new T.Quaternion(),target=V()
  const resting=cast.map(b=>new T.Matrix4().fromArray(b.rest))
@@ -167,6 +182,11 @@ export function makeToss(people,batches,fill){
    const pitch=-clamp(Math.atan2(target.y,Math.hypot(target.x,target.z)),0,.47)
    headBone.quaternion.setFromEuler(new T.Euler(pitch,yaw,.022*Math.sin(f*.13),'YXZ'))
   }
+  // Preserve all gaze and body poses. Only the light moves in the new pass.
+  if(exit&&f>86){
+   camera.updateMatrixWorld(true)
+   exit(star,camera)
+  }
   head.position.copy(star)
   head.visible=f>=8
   head.scale.setScalar(.72+.29*flash+.035*Math.sin(.31*f))
@@ -175,7 +195,13 @@ export function makeToss(people,batches,fill){
    const t=f-4.4*u
    o.visible=t>=8
    const spread=.085*u*r
-   o.position.copy(path(t)).add(V(Math.cos(phase),Math.sin(phase),Math.sin(phase*.91)).multiplyScalar(spread))
+   o.position.copy(path(t))
+   if(exit&&f>86){
+    // Blend away the compression history as the first sparks leave the cap.
+    if(t>=86)exit(o.position,camera)
+    else o.position.lerp(exit(o.position.clone(),camera),ease(f,86,89))
+   }
+   o.position.add(V(Math.cos(phase),Math.sin(phase),Math.sin(phase*.91)).multiplyScalar(spread))
    o.scale.setScalar(.042+.085*r*r)
    o.material.opacity=(1-u)*.81
   }

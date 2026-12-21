@@ -1,5 +1,86 @@
 # Connect the Dots · Signage Studio
 
+## 66초 수정본 R7
+
+이벤트판 연출 창의 **▶ Connect the Dots R7**이나 `#r7`, `?mode=3d&studio=r7`로 시작합니다. 독립 실행본 이름은 **Connect-01-06-R7.html**입니다. 이전 R6부터 R1까지는 연출 창에서 개별 재생할 수 있습니다.
+
+16:9, 30fps, 1,980프레임, 15테이크입니다. [편집 시간](connect/r7/program.js)에서 T13만 39프레임에서 99프레임으로 늘렸습니다. N1407까지 R6와 같은 번호를 쓰고 N1505 이후 R7 번호에서 60을 빼면 R6와 대응합니다. 서울 시각의 마지막 전환도 N1506으로 옮깁니다.
+
+| R7 프레임 | 연출 |
+|---|---|
+| N831–1086 | [분출과 교감](connect/r7/sparks.js)에 첫 전광판 별의 회절광을 사용합니다. 할머니의 손이 닿을 때 별을 줄이고 기존 하트로 연결합니다. |
+| N1407–1505 | [옥상 릴레이](connect/r7/roof.js)에서 15프레임 간격으로 한 마리씩 반응합니다. 각각 별 6개, 클로버 7개, 하트 6개, 번개 5개, 음표 8개, 해 7개를 띄웁니다. |
+| N1506–1557 | [동상](connect/r7/bronze.js)이 원본 기립 자세에서 손을 펴는 자세로 옮겨 갑니다. 칼과 오른손은 고정합니다. |
+| N1715–1759 | [상공의 별](connect/r7/sky.js)이 6의 중심을 축으로 3.4° 회전하며 움직입니다. |
+| N1805–1849 | 입자로만 OpenAI 심볼을 유지합니다. |
+| N1850–1864 | 전광판으로 넘어가며 입자가 인쇄된 심볼로 바뀝니다. N1950에는 일민에서 출발한 빛이 마침표가 됩니다. |
+
+기존 GLB의 본체·칼·텍스처는 유지합니다. [동상용 보정 자료](connect/r7/bronze.json)는 제작 시 원본 두 GLB와 해시를 대조한 뒤 생성했습니다. 필요할 때만 `node architecture/tools/connect-bronze.mjs <StatuePose 폴더> <새 JSON 경로>`로 재생성하고, 배포에는 원본 작업 파일이 필요하지 않습니다. USD는 닷츠와 눈, 카메라, 상공 기준점, 신호 및 별의 궤적을 담습니다. 추가한 `/Connect/RoofLight`는 옥상 릴레이의 별입니다. 동상과 시민의 변형, 이모티콘 및 발광은 HTML과 영상에서 확인합니다.
+
+```powershell
+node tools/build-dots.mjs
+# $src는 이벤트판 dist 상위 폴더, $out은 R7 출력 폴더, $r6는 R6 샘플이 있는 폴더입니다.
+node editions/dots/connect-film.mjs "$src" "$out" video r7
+node editions/dots/connect-review-r7.mjs "$out" "$r6"
+node editions/dots/connect-film.mjs "$src" "$out" jpg r7
+Copy-Item -LiteralPath "$src/LUUX_Studio.html" -Destination "$out/Connect-01-06-R7.html"
+```
+
+## 64초 수정본 R6
+
+이벤트판 연출 창에서 **▶ Connect the Dots R6**를 선택합니다. `#r6`, `?mode=3d&studio=r6` 또는 독립 실행본 **Connect-01-04-R6.html**도 같은 연출을 엽니다. R5부터 R1까지는 옆에 있는 버전 버튼으로 재생합니다.
+
+16:9, 30fps, N0000–1919, 15테이크입니다. 동상 화면에만 30프레임을 더했습니다. [시각 변환](connect/r6/timing.js)은 R6의 전역 프레임을 R5 효과 시각으로 되돌려 계산합니다. 손에 닿기 전 카메라와 별은 서로 다른 속도로 감속합니다. N1497 이후 R5의 프레임 번호에 30을 더하면 같은 동작을 찾을 수 있습니다.
+
+| R6 프레임 | 연출 |
+|---|---|
+| N44, 134, 180 | 세 LED에 이어지는 원형 파동, 0.78m의 느린 부양 뒤 일민으로 가속 |
+| N545–745 | 일민과 LUUX가 같은 별의 흐름을 공유하고 일부 별이 6의 획에 합류 |
+| N831–1109 | 분출과 비행의 [별가루](connect/r6/stardust.js), 착지 예고, 펠리페의 하트 |
+| N1155–1253 | [응원하는 시민](connect/r6/gesture.js)의 몸과 팔 방향 조정, 기존 양손 셀카 |
+| N1396–1445 | 수직 토스 후 옥상 여섯 마리 첫 등장과 동아일보 순차 점등 |
+| N1446–1497 | [손 위의 빛](connect/r6/palm.js)이 펠리페 옆에서 잠시 머문 뒤 도착 |
+| N1547–1789 | [상공 카메라](connect/r6/program.js)가 R5보다 18° 더 회전하고 N1655–1699에 6을 유지 |
+| N1790–1919 | 1080p 기준 오른쪽 34px으로 구도 이동. [일민의 빛](connect/r6/ending.js)이 LUUX에 합류하고 N1890에 마침표 점등 |
+
+USD에는 카메라의 가로·세로 렌즈 이동과 옥상 출연 시점을 기록합니다. `/Connect/HandLight`, `/Connect/ReturnLight`는 각각 동상 손과 엔딩의 별 위치입니다. 조명과 재질, 별가루, 하트와 시민의 표정은 실시간 실행본 및 렌더 영상에서 확인합니다.
+
+```powershell
+node tools/build-dots.mjs
+# $src는 이벤트판 dist 상위 폴더, $out은 R6 출력 폴더, $r5는 R5 샘플이 있는 폴더입니다.
+node editions/dots/connect-film.mjs "$src" "$out" video r6
+node editions/dots/connect-review-r6.mjs "$out" "$r5"
+node editions/dots/connect-film.mjs "$src" "$out" jpg r6
+Copy-Item -LiteralPath "$src/LUUX_Studio.html" -Destination "$out/Connect-01-04-R6.html"
+```
+
+## 63초 수정본 R5
+
+PC에서 **Connect-01-03-R5.html**을 그대로 열거나 이벤트판의 `#r5`, `?mode=3d&studio=r5`, 연출 창의 **▶ Connect the Dots R5**로 재생합니다. R4부터 R1까지는 옆의 버전 버튼으로 불러옵니다. 편집용 JSON은 R5를 지원하는 실행본에서 엽니다.
+
+R4와 같은 16:9, 30fps, N0000–1889, 15테이크입니다. 낮밤, 교통, 전체 컷 위치, 할머니와의 교감은 R4와 같습니다. [카메라](connect/r5/program.js)는 기존 [편집 시간](connect/r4/timing.js)을 사용합니다. 관객의 시선과 발사 동작은 서로 다른 시간 곡선을 따릅니다.
+
+| 출력 N | 시사 내용 |
+|---|---|
+| 139–251, 379–465 | 두 번째 파동 직후 천천히 부양해 접근합니다. 일민에서 힘을 모은 뒤 N426에 빛을 던집니다. |
+| 545–745 | 배경 별이 계속 흘러나옵니다. N678부터 숫자를 만들 별이 퍼져 잠시 정지하고, N703부터 모여 N745에 6을 완성합니다. |
+| 831–975 | 분출의 별가루를 넓히고 N885→886을 파란 볼로 이었습니다. [추적 카메라](connect/r5/Chase.json) 앞을 가리던 두 닷츠와 꼬리의 경로도 옮겼습니다. |
+| 1155–1253 | 헤드폰의 위쪽 여백을 확보하고 [셀카](connect/r5/selfie.js)에서 두 손과 플래시를 폰에 맞춥니다. |
+| 1388–1445 | 헤드폰이 힘을 모아 빛을 던집니다. [옥상](connect/r5/roof.js)에서 아래쪽부터 빛이 올라와 동·아·일·보가 N1419부터 세 프레임 간격으로 켜집니다. |
+| 1518–1759 | [상공](connect/r5/Rise.json)에서 반시계방향으로 더 돌며 상승합니다. [별 208개](connect/r5/dust.js)가 N1625–1669에 6을 유지하고 매듭으로 바뀝니다. |
+| 1760–1889 | 전광판을 바라보면서 Front Sweet Spot 기준 1.5° 회전해 물러납니다. N1860 마침표, N1869부터 마지막 21프레임은 카메라를 고정합니다. |
+
+아래 검증 명령은 R4 출력 폴더에 원본 `samples.json`이 있을 때 사용합니다. USD에는 카메라와 닷츠, 분출, 토스, 일민의 신호와 상공 기준점이 들어갑니다. 건물과 글자 점등, 시민의 손 리그, LED와 렌즈 효과는 HTML이나 영상으로 확인합니다.
+
+```powershell
+node tools/build-dots.mjs
+# $src는 이벤트판 dist 상위 폴더, $out은 새 R5 출력 폴더, $r4는 R4 기록 폴더입니다.
+node editions/dots/connect-film.mjs "$src" "$out" video r5
+node editions/dots/connect-review-r5.mjs "$out" "$r4"
+node editions/dots/connect-film.mjs "$src" "$out" jpg r5
+Copy-Item -LiteralPath "$src/LUUX_Studio.html" -Destination "$out/Connect-01-03-R5.html"
+```
+
 ## 63초 수정본 R4
 
 PC에서 **Connect-01-03-R4.html**을 열거나 이벤트판의 `#r4`, `?mode=3d&studio=r4` 또는 연출 창 **▶ Connect the Dots R4**를 선택합니다. 옆의 R3, R2, R1은 이전 버전입니다. R4는 16:9, 30fps, 1,890프레임, 15테이크입니다.
